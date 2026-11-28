@@ -240,11 +240,33 @@ h1 {
     position: relative;
     aspect-ratio: 4 / 3;
     margin-top: 16px;
+    padding: clamp(8px, 2vw, 16px);
     overflow: hidden;
     border: 1px solid var(--portal-borde);
     border-radius: 8px;
-    background: var(--portal-suave);
+    background: var(--feed-imagen-fondo, var(--portal-suave));
     cursor: zoom-in;
+}
+
+/* Tonos suaves obtenidos de los colores de las ilustraciones. */
+.feed-vacante-marco[href$="/fondo2.webp"] {
+    --feed-imagen-fondo: #e2ebf3;
+}
+
+.feed-vacante-marco[href$="/fondo3.webp"] {
+    --feed-imagen-fondo: #f3efe2;
+}
+
+.feed-vacante-marco[href$="/fondo4.webp"] {
+    --feed-imagen-fondo: #edf2df;
+}
+
+.feed-vacante-marco[href$="/fondo5.webp"] {
+    --feed-imagen-fondo: #f3e2e2;
+}
+
+.feed-vacante-marco[href$="/fondo6.webp"] {
+    --feed-imagen-fondo: #e2ebf3;
 }
 
 .feed-vacante-imagen {
@@ -253,6 +275,7 @@ h1 {
     max-width: 520px;
     height: 100%;
     margin-inline: auto;
+    border-radius: 4px;
     object-fit: cover;
 }
 
