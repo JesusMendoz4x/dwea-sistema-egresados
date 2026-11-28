@@ -204,50 +204,148 @@ h1 {
 .detalle { white-space: pre-wrap; }
 
 .feed-vacante {
+    --vacante-indicador: #59616b;
+    color: #111;
     margin-bottom: 18px;
     border-radius: 12px;
     box-shadow: 0 3px 12px #15365b0a;
 }
 
 .feed-vacante-cabecera {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: clamp(10px, 3vw, 20px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--portal-borde);
+}
+
+.feed-vacante-cabecera h3 {
+    margin: 0;
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+    font-weight: 750;
+    color: inherit;
+}
+
+.feed-vacante .feed-vacante-publicacion {
+    margin: 0;
+    color: var(--vacante-indicador);
+    font-size: .85rem;
+}
+
+.feed-vacante-marco {
+    display: block;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    margin-top: 16px;
+    overflow: hidden;
+    border: 1px solid var(--portal-borde);
+    border-radius: 8px;
+    background: var(--portal-suave);
+    cursor: zoom-in;
 }
 
 .feed-vacante-imagen {
     display: block;
-    width: clamp(76px, 18vw, 112px);
-    height: auto;
+    width: 100%;
+    max-width: 520px;
+    height: 100%;
+    margin-inline: auto;
+    object-fit: cover;
+}
+
+.feed-vacante-ampliar {
+    position: absolute;
+    inset-inline-end: 10px;
+    inset-block-end: 10px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #172c41e8;
+    color: #fff;
+    font-size: .85rem;
+}
+
+.feed-imagen-dialogo {
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    padding: 12px;
+    border: 1px solid var(--portal-borde);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.feed-imagen-dialogo::backdrop {
+    background: #081829c9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .feed-imagen-dialogo[open] {
+        animation: abrir-imagen-feed 200ms ease-out both;
+    }
+
+    @keyframes abrir-imagen-feed {
+        from { opacity: 0; transform: translateY(8px) scale(.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+}
+
+.feed-imagen-dialogo form {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
+.feed-imagen-dialogo button {
+    padding: 5px 10px;
+    border: 1px solid var(--portal-borde);
+    border-radius: 6px;
+    background: var(--portal-suave);
+    color: var(--portal-azul);
+    font: inherit;
+    cursor: pointer;
+}
+
+.feed-imagen-completa img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 105px);
+    margin-inline: auto;
     object-fit: contain;
 }
 
-.feed-vacante-titulo {
-    min-width: 0;
+.feed-vacante-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+    font-size: .9rem;
 }
 
-.feed-vacante-cabecera h3 {
-    margin-bottom: 4px;
-    font-size: clamp(1.4rem, 4vw, 1.8rem);
+.feed-vacante-datos dt,
+.feed-vacante-datos dd {
+    display: inline;
+    margin: 0;
 }
 
-.feed-vacante .feed-vacante-puesto {
-    margin-bottom: 3px;
-    font-size: 1.05rem;
+.feed-vacante-datos dt {
+    color: var(--vacante-indicador);
     font-weight: 650;
 }
 
-.feed-vacante .feed-vacante-vigencia {
-    margin: 2px 0 0;
-    color: #8a481f;
-    font-size: .85rem;
-    font-weight: 600;
+.feed-vacante-puesto {
+    flex-basis: 100%;
+    font-size: 1.05rem;
 }
 
-.feed-vacante .feed-vacante-ubicacion {
-    color: #506476;
-    font-size: .9rem;
+.feed-vacante-puesto dd {
+    font-weight: 650;
+}
+
+.feed-vacante-vigencia dd {
+    color: var(--vacante-indicador);
+    font-weight: 600;
 }
 
 .feed-vacante-cuerpo {
@@ -256,32 +354,20 @@ h1 {
     align-items: start;
     gap: 16px 24px;
     margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid var(--portal-borde);
 }
 
 .feed-vacante-cuerpo > :only-child {
     grid-column: 1 / -1;
 }
 
-.feed-vacante-requisitos {
-    justify-self: stretch;
-    padding-inline-start: 14px;
-    border-inline-start: 1px solid var(--portal-borde);
-}
-
 @media (max-width: 560px) {
     .feed-vacante-cuerpo { grid-template-columns: minmax(0, 1fr); }
-    .feed-vacante-requisitos {
-        padding-inline-start: 0;
-        border-inline-start: 0;
-    }
 }
 
 .feed-vacante-descripcion h4,
 .feed-vacante-requisitos h4 {
     margin: 0 0 6px;
-    color: var(--portal-azul);
+    color: var(--vacante-indicador);
     font-size: .9rem;
 }
 
@@ -299,7 +385,7 @@ h1 {
     border: 1px solid #b7cde4;
     border-radius: 999px;
     background: #dcebf9;
-    color: var(--portal-azul);
+    color: inherit;
     font-size: .82rem;
     font-weight: 600;
     overflow-wrap: anywhere;
@@ -422,8 +508,6 @@ h1 {
     flex-wrap: wrap;
     gap: 6px 12px;
     margin-top: 16px;
-    padding-top: 10px;
-    border-top: 1px solid var(--portal-borde);
 }
 
 .feed-vacante-acciones button {

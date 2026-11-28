@@ -2,7 +2,9 @@ package CDI;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.TimeZone;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -12,6 +14,7 @@ import javax.ejb.EJB;
 import javax.enterprise.context.RequestScoped;
 import javax.inject.Named;
 import logneg.MVacante;
+import modelo.PublicacionVacante;
 import modelo.Vacante;
 
 @Named("aPortalEgresado")
@@ -37,8 +40,16 @@ public class APortalEgresado {
         return vacantes;
     }
 
+    public Date fechaPublicacion(Vacante vacante) {
+        return vacante.getPublicacionVacanteCollection().stream()
+                .map(PublicacionVacante::getFechaPublicacion)
+                .filter(Objects::nonNull)
+                .min(Date::compareTo)
+                .orElse(null);
+    }
+
     public String fondoVacante(Integer idVacante) {
-        int fondo = idVacante == null ? 2 : 2 + Math.floorMod(idVacante - 1, 4);
+        int fondo = idVacante == null ? 2 : 2 + Math.floorMod(idVacante - 1, 5);
         return "fondo" + fondo + ".webp";
     }
 

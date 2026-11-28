@@ -32,20 +32,29 @@
             <ui:repeat value="#{aPortalEgresado.vacantes}" var="vacante">
                 <article class="vacante feed-vacante" data-vacante="#{vacante.idVacante}">
                     <header class="feed-vacante-cabecera">
-                        <div class="feed-vacante-titulo">
-                            <h3><h:outputText value="#{vacante.idEmpresa.nombre}"/></h3>
-                            <p class="feed-vacante-puesto"><h:outputText value="#{vacante.puesto}"/></p>
-                            <p class="feed-vacante-ubicacion"><h:outputText value="#{vacante.ubicacion}"/></p>
-                            <p class="feed-vacante-vigencia">
-                                Hasta el <h:outputText value="#{vacante.vigencia}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
-                                </h:outputText>
-                            </p>
-                        </div>
-                        <img class="feed-vacante-imagen"
-                             src="#{request.contextPath}/resource/img/vacantes/#{aPortalEgresado.fondoVacante(vacante.idVacante)}"
-                             width="112" height="112" loading="lazy" alt=""/>
+                        <h3><h:outputText value="#{vacante.idEmpresa.nombre}"/></h3>
+                        <p class="feed-vacante-publicacion">
+                            Publicada el <h:outputText value="#{aPortalEgresado.fechaPublicacion(vacante)}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
+                            </h:outputText>
+                        </p>
                     </header>
+                    <dl class="feed-vacante-datos">
+                        <div class="feed-vacante-puesto">
+                            <dt>Puesto:</dt>
+                            <dd><h:outputText value="#{vacante.puesto}"/></dd>
+                        </div>
+                        <div>
+                            <dt>Lugar:</dt>
+                            <dd><h:outputText value="#{vacante.ubicacion}"/></dd>
+                        </div>
+                        <div class="feed-vacante-vigencia">
+                            <dt>Vigencia:</dt>
+                            <dd>Hasta el <h:outputText value="#{vacante.vigencia}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
+                            </h:outputText></dd>
+                        </div>
+                    </dl>
                     <div class="feed-vacante-cuerpo">
                         <section class="feed-vacante-descripcion">
                             <h4>Descripción</h4>
@@ -61,6 +70,12 @@
                             </ul>
                         </h:panelGroup>
                     </div>
+                    <a class="feed-vacante-marco" href="#{request.contextPath}/resource/img/vacantes/#{aPortalEgresado.fondoVacante(vacante.idVacante)}"
+                       aria-label="Ver imagen completa">
+                        <img class="feed-vacante-imagen" src="#{request.contextPath}/resource/img/vacantes/#{aPortalEgresado.fondoVacante(vacante.idVacante)}"
+                             width="384" height="384" loading="lazy" alt=""/>
+                        <span class="feed-vacante-ampliar" aria-hidden="true">Ver imagen</span>
+                    </a>
                     <footer class="feed-vacante-acciones" hidden="hidden">
                         <button type="button" data-accion="interes" aria-pressed="false">
                             <span aria-hidden="true">♡</span> Me interesa
@@ -72,5 +87,11 @@
                 </article>
             </ui:repeat>
         </div>
+        <dialog id="feedImagenDialogo" class="feed-imagen-dialogo" aria-label="Imagen de la vacante">
+            <form method="dialog">
+                <button type="submit" autofocus="autofocus">Cerrar</button>
+            </form>
+            <div class="feed-imagen-completa"></div>
+        </dialog>
     </ui:define>
 </ui:composition>

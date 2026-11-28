@@ -27,7 +27,8 @@ public class VacanteFacade extends AbstractFacade<Vacante> {
 
     public List<Vacante> consultarVigentesPublicadas() {
         return em.createQuery(
-                "SELECT v FROM Vacante v JOIN FETCH v.idEmpresa "
+                "SELECT DISTINCT v FROM Vacante v JOIN FETCH v.idEmpresa "
+                + "JOIN FETCH v.publicacionVacanteCollection "
                 + "WHERE v.vigencia >= CURRENT_DATE AND EXISTS "
                 + "(SELECT p.idPublicacionVacante FROM PublicacionVacante p "
                 + "WHERE p.idVacante = v AND p.fechaPublicacion <= CURRENT_DATE) "
