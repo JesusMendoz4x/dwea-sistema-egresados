@@ -1,10 +1,12 @@
 package CDI;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.TimeZone;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
 import javax.enterprise.context.RequestScoped;
@@ -33,6 +35,21 @@ public class APortalEgresado {
 
     public List<Vacante> getVacantes() {
         return vacantes;
+    }
+
+    public String fondoVacante(Integer idVacante) {
+        int fondo = idVacante == null ? 2 : 2 + Math.floorMod(idVacante - 1, 4);
+        return "fondo" + fondo + ".webp";
+    }
+
+    public List<String> listarRequisitos(String requisitos) {
+        if (requisitos == null) {
+            return Collections.emptyList();
+        }
+        return Arrays.stream(requisitos.split(","))
+                .map(String::trim)
+                .filter(requisito -> !requisito.isEmpty())
+                .collect(Collectors.toList());
     }
 
     public TimeZone getZonaHoraria() {
