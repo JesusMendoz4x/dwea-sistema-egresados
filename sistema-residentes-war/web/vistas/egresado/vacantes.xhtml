@@ -39,27 +39,29 @@
                             </h:outputText>
                         </p>
                     </header>
-                    <dl class="feed-vacante-datos">
-                        <div class="feed-vacante-puesto">
-                            <dt>Puesto:</dt>
-                            <dd><h:outputText value="#{vacante.puesto}"/></dd>
-                        </div>
-                        <div>
-                            <dt>Lugar:</dt>
-                            <dd><h:outputText value="#{vacante.ubicacion}"/></dd>
-                        </div>
-                        <div class="feed-vacante-vigencia">
-                            <dt>Vigencia:</dt>
-                            <dd>Hasta el <h:outputText value="#{vacante.vigencia}">
-                                <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
-                            </h:outputText></dd>
-                        </div>
-                    </dl>
                     <div class="feed-vacante-cuerpo">
-                        <section class="feed-vacante-descripcion">
-                            <h4>Descripción</h4>
-                            <p class="detalle"><h:outputText value="#{vacante.descripcion}"/></p>
-                        </section>
+                        <div>
+                            <dl class="feed-vacante-datos">
+                                <div class="feed-vacante-puesto">
+                                    <dt>Puesto:</dt>
+                                    <dd><h:outputText value="#{vacante.puesto}"/></dd>
+                                </div>
+                                <div>
+                                    <dt>Lugar:</dt>
+                                    <dd><h:outputText value="#{vacante.ubicacion}"/></dd>
+                                </div>
+                                <div class="feed-vacante-vigencia">
+                                    <dt>Vigencia:</dt>
+                                    <dd>Hasta el <h:outputText value="#{vacante.vigencia}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
+                                    </h:outputText></dd>
+                                </div>
+                            </dl>
+                            <section class="feed-vacante-descripcion">
+                                <h4>Descripción</h4>
+                                <p class="detalle"><h:outputText value="#{vacante.descripcion}"/></p>
+                            </section>
+                        </div>
                         <h:panelGroup layout="block" styleClass="feed-vacante-requisitos"
                                       rendered="#{not empty aPortalEgresado.listarRequisitos(vacante.requisitos)}">
                             <h4>Requisitos</h4>
