@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="es"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
       xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
       xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
 <h:head>
@@ -24,22 +25,47 @@
                         pt:aria-current="#{view.viewId eq '/vistas/egresado/vacantes.xhtml' ? 'page' : 'false'}"/>
                 <h:link value="Noticias" outcome="/vistas/egresado/noticias" styleClass="barra-enlace barra-enlace-noticias"
                         pt:aria-current="#{view.viewId eq '/vistas/egresado/noticias.xhtml' ? 'page' : 'false'}"/>
-                <h:link value="Notificaciones" outcome="/vistas/egresado/notificaciones" styleClass="barra-enlace barra-enlace-notificaciones"
-                        pt:aria-current="#{view.viewId eq '/vistas/egresado/notificaciones.xhtml' ? 'page' : 'false'}"/>
                 <h:link value="Mi perfil" outcome="/vistas/egresado/perfil" styleClass="barra-enlace barra-enlace-perfil"
                         pt:aria-current="#{view.viewId eq '/vistas/egresado/perfil.xhtml' ? 'page' : 'false'}"/>
             </nav>
             <div class="barra-utilidades">
                 <ui:insert name="busquedaNavbar"/>
-                <details class="cuenta">
-                    <summary>Mi cuenta</summary>
-                    <div class="cuenta-menu">
-                        <strong><h:outputText value="#{aAcceso.usuario.nombre}"/></strong>
-                        <h:form>
-                            <h:commandButton value="Cerrar sesión" action="#{aAcceso.salir}" immediate="true"/>
-                        </h:form>
-                    </div>
-                </details>
+                <div class="barra-cuenta">
+                    <details class="portal-notificaciones">
+                        <summary class="barra-enlace-notificaciones" aria-label="Notificaciones" title="Notificaciones">
+                            <span class="portal-campana" aria-hidden="true"></span>
+                        </summary>
+                        <section class="portal-notificaciones-panel" aria-labelledby="portalAvisosTitulo">
+                            <h2 id="portalAvisosTitulo">Notificaciones</h2>
+                            <ui:repeat value="#{aPortalComunicacion.avisosRecientes}" var="aviso">
+                                <article class="portal-aviso">
+                                    <h3><h:outputText value="#{aviso.titulo}"/></h3>
+                                    <p><h:outputText value="#{aviso.cuerpo}"/></p>
+                                    <h:outputText value="#{aviso.fechaEmision}" styleClass="portal-aviso-fecha">
+                                        <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalComunicacion.zonaHoraria}"/>
+                                    </h:outputText>
+                                </article>
+                            </ui:repeat>
+                            <h:panelGroup layout="block" rendered="#{empty aPortalComunicacion.avisosRecientes and not aPortalComunicacion.errorAvisos}">
+                                Todavía no tienes avisos.
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorAvisos}">
+                                No pudimos cargar tus avisos. Recarga la página para intentarlo de nuevo.
+                            </h:panelGroup>
+                            <h:link value="Ver todas las notificaciones" outcome="/vistas/egresado/notificaciones"
+                                    styleClass="portal-notificaciones-todas"/>
+                        </section>
+                    </details>
+                    <details class="cuenta">
+                        <summary>Mi cuenta</summary>
+                        <div class="cuenta-menu">
+                            <strong><h:outputText value="#{aAcceso.usuario.nombre}"/></strong>
+                            <h:form>
+                                <h:commandButton value="Cerrar sesión" action="#{aAcceso.salir}" immediate="true"/>
+                            </h:form>
+                        </div>
+                    </details>
+                </div>
             </div>
         </div>
     </h:panelGroup>

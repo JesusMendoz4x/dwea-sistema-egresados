@@ -124,6 +124,89 @@ body {
     gap: 10px;
 }
 
+.barra-cuenta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 8px;
+}
+
+.portal-notificaciones > summary {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    color: var(--portal-azul);
+    list-style: none;
+    cursor: pointer;
+}
+
+.portal-notificaciones > summary::-webkit-details-marker {
+    display: none;
+}
+
+.portal-notificaciones > summary:hover,
+.portal-notificaciones[open] > summary {
+    border-color: var(--portal-borde);
+    background: var(--portal-suave);
+}
+
+.portal-campana {
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    mask: var(--icono-menu) center / contain no-repeat;
+}
+
+.portal-notificaciones-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline-end: 0;
+    width: min(22rem, calc(100vw - 32px));
+    max-height: min(70vh, 32rem);
+    overflow-y: auto;
+    padding: 16px;
+    border: 1px solid var(--portal-borde);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 8px 24px #15365b1a;
+    overflow-wrap: anywhere;
+}
+
+.portal-notificaciones-panel h2 {
+    margin: 0 0 12px;
+    color: var(--portal-azul);
+    font-size: 1rem;
+}
+
+.portal-aviso {
+    padding-block: 12px;
+    border-top: 1px solid var(--portal-borde);
+}
+
+.portal-aviso h3,
+.portal-aviso p {
+    margin: 0 0 4px;
+    font-size: .9rem;
+}
+
+.portal-aviso-fecha {
+    color: #59616b;
+    font-size: .8rem;
+}
+
+.portal-notificaciones-todas {
+    display: block;
+    margin-top: 12px;
+    padding-block: 8px;
+    border-top: 1px solid var(--portal-borde);
+    color: var(--portal-azul);
+    font-size: .9rem;
+}
+
 .cuenta {
     position: relative;
     justify-self: end;
@@ -131,8 +214,34 @@ body {
 }
 
 .feed-busqueda {
+    position: relative;
     flex: 0 1 13rem;
     min-width: 0;
+}
+
+.feed-busqueda-lupa {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 12px;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    color: #4c6074;
+    transform: translateY(-60%);
+    pointer-events: none;
+}
+
+.feed-busqueda-lupa::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 10px;
+    top: 10px;
+    width: 6px;
+    height: 1.5px;
+    background: currentColor;
+    transform: rotate(45deg);
+    transform-origin: left center;
 }
 
 .cuenta summary {
@@ -441,7 +550,7 @@ h1 {
     }
 
     .barra-utilidades { display: contents; }
-    .cuenta { grid-area: cuenta; }
+    .barra-cuenta { grid-area: cuenta; }
     .feed-busqueda {
         grid-column: 1 / -1;
         grid-row: 3;
@@ -648,6 +757,10 @@ h1 {
     font: inherit;
 }
 
+.feed-busqueda input {
+    padding-inline-start: 38px;
+}
+
 .feed-filtros select + label {
     margin-top: 10px;
 }
@@ -737,6 +850,19 @@ h1 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .portal-notificaciones > summary {
+        transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .portal-notificaciones[open] .portal-notificaciones-panel {
+        animation: abrir-avisos-portal 180ms ease-out both;
+    }
+
+    @keyframes abrir-avisos-portal {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
     .feed-filtro-opcion,
     .feed-filtros-toggle,
     .feed-vacante-acciones button {

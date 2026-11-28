@@ -57,6 +57,11 @@ public class APortalComunicacion {
         return proximosEventos;
     }
 
+    public List<Notificacion> getAvisosRecientes() {
+        List<Notificacion> personales = getAvisos();
+        return personales.subList(0, Math.min(3, personales.size()));
+    }
+
     public boolean isErrorAvisos() {
         return errorAvisos;
     }
