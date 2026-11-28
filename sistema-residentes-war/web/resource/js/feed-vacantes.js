@@ -44,18 +44,20 @@
         return {
             tarjeta,
             ubicacion,
+            claveLugar: normalizar(ubicacion),
             nombreEmpresa,
+            idEmpresa: tarjeta.dataset.empresa,
             texto: normalizar([leer('.feed-vacante-puesto dd'), nombreEmpresa, ubicacion].join(' ')),
             favorito: tarjeta.querySelector('[data-accion="favorito"]'),
             interes: tarjeta.querySelector('[data-accion="interes"]')
         };
     });
 
-    function agregarOpciones(selector, campo) {
+    function agregarOpciones(selector, campo, campoClave) {
         const nombres = new Map();
         for (const entrada of entradas) {
             const nombre = entrada[campo];
-            const clave = normalizar(nombre);
+            const clave = entrada[campoClave];
             if (clave && !nombres.has(clave)) nombres.set(clave, nombre);
         }
         for (const [clave, nombre] of [...nombres].sort((a, b) => a[1].localeCompare(b[1], 'es'))) {
@@ -63,15 +65,23 @@
         }
     }
 
-    agregarOpciones(lugar, 'ubicacion');
-    agregarOpciones(empresa, 'nombreEmpresa');
+    agregarOpciones(lugar, 'ubicacion', 'claveLugar');
+    agregarOpciones(empresa, 'nombreEmpresa', 'idEmpresa');
+
+    const empresaConsultada = new URLSearchParams(window.location.search).get('empresa');
+    if (empresaConsultada && /^\d+$/.test(empresaConsultada)) {
+        if (![...empresa.options].some(opcion => opcion.value === empresaConsultada)) {
+            empresa.add(new Option('Empresa sin vacantes vigentes', empresaConsultada));
+        }
+        empresa.value = empresaConsultada;
+    }
 
     function actualizarFiltro() {
         const terminos = normalizar(buscar.value).split(/\s+/).filter(Boolean);
         for (const entrada of entradas) {
             entrada.tarjeta.hidden = !terminos.every(termino => entrada.texto.includes(termino))
                 || (lugar.value !== '' && normalizar(entrada.ubicacion) !== lugar.value)
-                || (empresa.value !== '' && normalizar(entrada.nombreEmpresa) !== empresa.value)
+                || (empresa.value !== '' && entrada.idEmpresa !== empresa.value)
                 || (favoritos.checked && entrada.favorito.getAttribute('aria-pressed') !== 'true')
                 || (meGusta.checked && entrada.interes.getAttribute('aria-pressed') !== 'true')
                 || (cierranPronto.checked && entrada.tarjeta.dataset.cierraPronto !== 'true');

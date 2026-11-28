@@ -77,6 +77,7 @@
                 <div id="feedVacantes" data-clave="#{request.contextPath}:feed-vacantes:#{aAcceso.usuario.idUsuario}">
                     <ui:repeat value="#{aPortalEgresado.vacantes}" var="vacante">
                         <article class="vacante feed-vacante" data-vacante="#{vacante.idVacante}"
+                                 data-empresa="#{vacante.idEmpresa.idEmpresa}"
                              data-cierra-pronto="#{aPortalEgresado.cierraPronto(vacante.vigencia)}">
                             <header class="feed-vacante-cabecera">
                                 <h2 class="feed-vacante-empresa"><h:outputText value="#{vacante.idEmpresa.nombre}"/></h2>

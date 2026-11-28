@@ -103,6 +103,10 @@ body {
     --icono-menu: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20width%3D%2216%22%20height%3D%2216%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%20%3Cpath%20d%3D%22M7.5%2016a2.5%202.5%200%200%200%205%200M15%208a5%205%200%200%200-10%200c0%203-1%204-2%205h14c-1-1-2-2-2-5Z%22%3E%3C%2Fpath%3E%20%3C%2Fsvg%3E");
 }
 
+.barra-enlace-empresas {
+    --icono-menu: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2017h14M5%2017V3h10v14M8%206h1m2%200h1M8%209h1m2%200h1M8%2012h1m2%200h1M9%2017v-2h2v2%22%2F%3E%3C%2Fsvg%3E");
+}
+
 .barra-enlace-perfil {
     --icono-menu: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20width%3D%2216%22%20height%3D%2216%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%20%3Ccircle%20cx%3D%2210%22%20cy%3D%227%22%20r%3D%223%22%3E%3C%2Fcircle%3E%3Cpath%20d%3D%22M4%2017v-1a6%206%200%200%201%2012%200v1%22%3E%3C%2Fpath%3E%20%3C%2Fsvg%3E");
 }
@@ -215,7 +219,7 @@ body {
 
 .feed-busqueda {
     position: relative;
-    flex: 0 1 13rem;
+    flex: 0 1 11rem;
     min-width: 0;
 }
 
@@ -541,7 +545,7 @@ h1 {
 .portal-perfil dt { color: var(--portal-azul); font-weight: 650; }
 .portal-perfil dd { margin: 0 0 12px; }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .portal-egresados-header > .barra-contenido {
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-areas:
@@ -758,7 +762,10 @@ h1 {
 }
 
 .feed-busqueda input {
+    min-height: 40px;
+    padding-block: 8px;
     padding-inline-start: 38px;
+    font: 400 .875rem/1.4 Arial, sans-serif;
 }
 
 .feed-filtros select + label {
@@ -895,5 +902,100 @@ h1 {
                 transform: translateY(5px);
             }
         }
+    }
+}
+
+.directorio-busqueda {
+    margin-bottom: 18px;
+}
+
+.directorio-busqueda label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.directorio-busqueda > div {
+    display: flex;
+    gap: 8px;
+}
+
+.directorio-busqueda input {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--portal-borde);
+    border-radius: 6px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.directorio-busqueda input[type="search"] {
+    flex: 1;
+    min-width: 0;
+}
+
+.directorio-busqueda input[type="submit"] {
+    background: var(--portal-azul);
+    color: #fff;
+    cursor: pointer;
+}
+
+.directorio-busqueda input[type="submit"]:hover {
+    background: #244d77;
+}
+
+.directorio-listado {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 14px;
+}
+
+.directorio-empresa {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+    border: 1px solid var(--portal-borde);
+    border-radius: 8px;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+.directorio-empresa h2 {
+    margin: 0 0 6px;
+    color: #111;
+    font-size: 1.15rem;
+    line-height: 1.3;
+}
+
+.directorio-empresa p {
+    margin: 0 0 14px;
+    color: #59616b;
+    font-size: .9rem;
+}
+
+.directorio-empresa a {
+    margin-top: auto;
+    padding-block: 8px;
+    color: var(--portal-azul);
+    font-size: .9rem;
+    font-weight: 600;
+    text-underline-offset: .2em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .directorio-busqueda input[type="submit"] {
+        transition: background-color 160ms ease;
+    }
+
+    .directorio-listado {
+        animation: mostrar-directorio 160ms ease-out;
+    }
+
+    @keyframes mostrar-directorio {
+        from { opacity: 0; }
+        to { opacity: 1; }
     }
 }

@@ -1,0 +1,50 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/templates/portal-egresado.xhtml">
+    <ui:define name="title">Directorio de empresas</ui:define>
+    <ui:define name="content">
+        <h1 class="feed-titulo">Empresas registradas</h1>
+        <h:form id="directorioEmpresas">
+            <div class="directorio-busqueda">
+                <h:outputLabel for="buscar" value="Buscar empresa"/>
+                <div>
+                    <h:inputText id="buscar" value="#{aPortalEmpresas.busqueda}"
+                                 pt:placeholder="Nombre de la empresa" pt:type="search">
+                        <f:ajax event="keyup" execute="@this" render="resultados" delay="250"/>
+                    </h:inputText>
+                    <h:commandButton value="Buscar">
+                        <f:ajax execute="@form" render="resultados"/>
+                    </h:commandButton>
+                </div>
+            </div>
+            <h:panelGroup id="resultados" layout="block" pt:aria-live="polite">
+                <h:panelGroup layout="block" rendered="#{aPortalEmpresas.error}" pt:role="alert">
+                    No pudimos cargar las empresas. Recarga la página para intentarlo de nuevo.
+                </h:panelGroup>
+                <h:panelGroup layout="block" rendered="#{not aPortalEmpresas.error}">
+                    <h:panelGroup layout="block" rendered="#{empty aPortalEmpresas.empresasFiltradas}">
+                        No hay empresas que coincidan con tu búsqueda.
+                    </h:panelGroup>
+                    <div class="directorio-listado">
+                        <ui:repeat value="#{aPortalEmpresas.empresasFiltradas}" var="empresa">
+                            <article class="directorio-empresa">
+                                <h2><h:outputText value="#{empty empresa.nombre ? 'Empresa sin nombre' : empresa.nombre}"/></h2>
+                                <p>
+                                    <h:outputText value="#{aPortalEmpresas.contarVacantes(empresa.idEmpresa)}"/>
+                                    <h:outputText value=" #{aPortalEmpresas.contarVacantes(empresa.idEmpresa) eq 1 ? 'vacante vigente' : 'vacantes vigentes'}"/>
+                                </p>
+                                <h:link value="Ver vacantes" outcome="/vistas/egresado/vacantes"
+                                        rendered="#{aPortalEmpresas.contarVacantes(empresa.idEmpresa) gt 0}">
+                                    <f:param name="empresa" value="#{empresa.idEmpresa}"/>
+                                </h:link>
+                            </article>
+                        </ui:repeat>
+                    </div>
+                </h:panelGroup>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>
