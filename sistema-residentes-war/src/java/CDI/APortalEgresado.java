@@ -1,5 +1,7 @@
 package CDI;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -61,6 +63,16 @@ public class APortalEgresado {
                 .map(String::trim)
                 .filter(requisito -> !requisito.isEmpty())
                 .collect(Collectors.toList());
+    }
+
+    public boolean cierraPronto(Date vigencia) {
+        if (vigencia == null) {
+            return false;
+        }
+        LocalDate hoy = LocalDate.now(MVacante.ZONA_VIGENCIA);
+        LocalDate cierre = Instant.ofEpochMilli(vigencia.getTime())
+                .atZone(MVacante.ZONA_VIGENCIA).toLocalDate();
+        return !cierre.isBefore(hoy) && !cierre.isAfter(hoy.plusDays(7));
     }
 
     public TimeZone getZonaHoraria() {

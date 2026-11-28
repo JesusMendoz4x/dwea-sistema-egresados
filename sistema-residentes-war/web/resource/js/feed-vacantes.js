@@ -21,17 +21,86 @@
     const tarjetas = [...listado.querySelectorAll('[data-vacante]')];
     if (tarjetas.length === 0) return;
 
-    const filtro = document.querySelector('.feed-solo-favoritos input');
-    const vacio = document.querySelector('.feed-favoritos-vacio');
+    const buscar = document.getElementById('feedBuscar');
+    const lugar = document.getElementById('feedLugar');
+    const empresa = document.getElementById('feedEmpresa');
+    const panelFiltros = document.getElementById('feedFiltros');
+    const cabecera = document.getElementById('cabeceraPortal');
+    const favoritos = document.getElementById('feedFavoritos');
+    const cierranPronto = document.getElementById('feedCierranPronto');
+    const vacio = document.getElementById('feedSinCoincidencias');
     const error = document.querySelector('.feed-preferencias-error');
     const iconos = {interes: ['♡', '♥'], favorito: ['☆', '★']};
 
-    function actualizarFiltro() {
-        for (const tarjeta of tarjetas) {
-            const favorito = tarjeta.querySelector('[data-accion="favorito"]');
-            tarjeta.hidden = filtro.checked && favorito.getAttribute('aria-pressed') !== 'true';
+    function normalizar(texto) {
+        return texto.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    const entradas = tarjetas.map(tarjeta => {
+        const leer = selector => tarjeta.querySelector(selector).textContent.trim();
+        const ubicacion = leer('.feed-vacante-lugar');
+        const nombreEmpresa = leer('.feed-vacante-empresa');
+        return {
+            tarjeta,
+            ubicacion,
+            nombreEmpresa,
+            texto: normalizar([leer('.feed-vacante-puesto dd'), nombreEmpresa, ubicacion].join(' ')),
+            favorito: tarjeta.querySelector('[data-accion="favorito"]')
+        };
+    });
+
+    function agregarOpciones(selector, campo) {
+        const nombres = new Map();
+        for (const entrada of entradas) {
+            const nombre = entrada[campo];
+            const clave = normalizar(nombre);
+            if (clave && !nombres.has(clave)) nombres.set(clave, nombre);
         }
-        vacio.hidden = !filtro.checked || tarjetas.some(tarjeta => !tarjeta.hidden);
+        for (const [clave, nombre] of [...nombres].sort((a, b) => a[1].localeCompare(b[1], 'es'))) {
+            selector.add(new Option(nombre, clave));
+        }
+    }
+
+    agregarOpciones(lugar, 'ubicacion');
+    agregarOpciones(empresa, 'nombreEmpresa');
+
+    function actualizarFiltro() {
+        const terminos = normalizar(buscar.value).split(/\s+/).filter(Boolean);
+        for (const entrada of entradas) {
+            entrada.tarjeta.hidden = !terminos.every(termino => entrada.texto.includes(termino))
+                || (lugar.value !== '' && normalizar(entrada.ubicacion) !== lugar.value)
+                || (empresa.value !== '' && normalizar(entrada.nombreEmpresa) !== empresa.value)
+                || (favoritos.checked && entrada.favorito.getAttribute('aria-pressed') !== 'true')
+                || (cierranPronto.checked && entrada.tarjeta.dataset.cierraPronto !== 'true');
+        }
+        vacio.hidden = tarjetas.some(tarjeta => !tarjeta.hidden);
+    }
+
+    const botonFiltros = document.getElementById('feedAlternarFiltros');
+    const opcionesFiltros = document.getElementById('feedOpcionesFiltros');
+    botonFiltros.addEventListener('click', () => {
+        const ocultar = botonFiltros.getAttribute('aria-expanded') === 'true';
+        panelFiltros.classList.toggle('feed-filtros-colapsado', ocultar);
+        opcionesFiltros.inert = ocultar;
+        botonFiltros.setAttribute('aria-expanded', String(!ocultar));
+        const etiqueta = ocultar ? 'Mostrar filtros' : 'Ocultar filtros';
+        botonFiltros.setAttribute('aria-label', etiqueta);
+        botonFiltros.title = etiqueta;
+    });
+
+    panelFiltros.hidden = false;
+    if (cabecera) {
+        const ajustarPanel = () => {
+            panelFiltros.style.setProperty('--feed-altura-navbar', cabecera.getBoundingClientRect().height + 'px');
+        };
+        ajustarPanel();
+        if (typeof ResizeObserver === 'function') new ResizeObserver(ajustarPanel).observe(cabecera);
+        else window.addEventListener('resize', ajustarPanel);
+    }
+    buscar.closest('.feed-busqueda').hidden = false;
+    buscar.addEventListener('input', actualizarFiltro);
+    for (const filtro of [lugar, empresa, favoritos, cierranPronto]) {
+        filtro.addEventListener('change', actualizarFiltro);
     }
 
     function marcar(boton, activo) {
@@ -60,11 +129,11 @@
         }
     } catch {
         error.hidden = false;
+        favoritos.disabled = true;
+        actualizarFiltro();
         return;
     }
 
     for (const tarjeta of tarjetas) tarjeta.querySelector('.feed-vacante-acciones').hidden = false;
-    filtro.closest('label').hidden = false;
-    filtro.addEventListener('change', actualizarFiltro);
     actualizarFiltro();
 })();

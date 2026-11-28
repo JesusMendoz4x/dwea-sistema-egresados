@@ -8,86 +8,124 @@
     <ui:define name="estilosVista">
         <script src="#{request.contextPath}/resource/js/feed-vacantes.js" defer="defer"></script>
     </ui:define>
+    <ui:define name="busquedaNavbar">
+        <div class="feed-busqueda" role="search" hidden="hidden">
+            <input id="feedBuscar" type="search" placeholder="Buscar vacantes"
+                   aria-label="Buscar vacantes por puesto, empresa o ubicación"
+                   aria-controls="feedVacantes"/>
+        </div>
+    </ui:define>
     <ui:define name="content">
         <h1>Feed</h1>
         <img class="feed-portada" src="#{request.contextPath}/resource/img/feed-vacantes-portada.webp"
              width="1440" height="480" alt=""/>
-        <div class="feed-encabezado-listado">
-            <h2 class="feed-titulo">Vacantes vigentes</h2>
-            <label class="feed-solo-favoritos" hidden="hidden">
-                <input type="checkbox"/> Solo favoritos
-            </label>
-        </div>
-        <p class="feed-favoritos-vacio" hidden="hidden">Todavía no hay vacantes vigentes en tus favoritos.</p>
-        <p class="feed-preferencias-error" role="status" hidden="hidden">
-            No se pudieron guardar las preferencias en este navegador.
-        </p>
-        <h:panelGroup layout="block" rendered="#{aPortalEgresado.error}" pt:role="alert">
-            No pudimos cargar las vacantes. Vuelve a intentarlo en unos minutos.
-        </h:panelGroup>
-        <h:panelGroup layout="block" rendered="#{not aPortalEgresado.error and empty aPortalEgresado.vacantes}">
-            Por el momento no hay vacantes vigentes.
-        </h:panelGroup>
-        <div id="feedVacantes" data-clave="#{request.contextPath}:feed-vacantes:#{aAcceso.usuario.idUsuario}">
-            <ui:repeat value="#{aPortalEgresado.vacantes}" var="vacante">
-                <article class="vacante feed-vacante" data-vacante="#{vacante.idVacante}">
-                    <header class="feed-vacante-cabecera">
-                        <h3><h:outputText value="#{vacante.idEmpresa.nombre}"/></h3>
-                        <p class="feed-vacante-publicacion">
-                            Publicada el <h:outputText value="#{aPortalEgresado.fechaPublicacion(vacante)}">
-                                <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
-                            </h:outputText>
-                        </p>
-                    </header>
-                    <div class="feed-vacante-cuerpo">
-                        <div>
-                            <dl class="feed-vacante-datos">
-                                <div class="feed-vacante-puesto">
-                                    <dt>Puesto:</dt>
-                                    <dd><h:outputText value="#{vacante.puesto}"/></dd>
-                                </div>
-                                <div>
-                                    <dt>Lugar:</dt>
-                                    <dd><h:outputText value="#{vacante.ubicacion}"/></dd>
-                                </div>
-                                <div class="feed-vacante-vigencia">
-                                    <dt>Vigencia:</dt>
-                                    <dd>Hasta el <h:outputText value="#{vacante.vigencia}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
-                                    </h:outputText></dd>
-                                </div>
-                            </dl>
-                            <section class="feed-vacante-descripcion">
-                                <h4>Descripción</h4>
-                                <p class="detalle"><h:outputText value="#{vacante.descripcion}"/></p>
-                            </section>
-                        </div>
-                        <h:panelGroup layout="block" styleClass="feed-vacante-requisitos"
-                                      rendered="#{not empty aPortalEgresado.listarRequisitos(vacante.requisitos)}">
-                            <h4>Requisitos</h4>
-                            <ul class="feed-vacante-etiquetas">
-                                <ui:repeat value="#{aPortalEgresado.listarRequisitos(vacante.requisitos)}" var="requisito">
-                                    <li><h:outputText value="#{requisito}"/></li>
-                                </ui:repeat>
-                            </ul>
-                        </h:panelGroup>
+        <div class="feed-distribucion">
+            <aside id="feedFiltros" class="feed-filtros" aria-labelledby="feedFiltrosTitulo" hidden="hidden">
+                <div class="feed-filtros-cabecera">
+                    <button id="feedAlternarFiltros" class="feed-filtros-toggle" type="button"
+                            aria-controls="feedOpcionesFiltros" aria-expanded="true"
+                            aria-label="Ocultar filtros" title="Ocultar filtros">
+                        <span class="feed-filtros-icono-cerrar" aria-hidden="true">×</span>
+                        <span class="feed-filtros-icono-embudo" aria-hidden="true"></span>
+                    </button>
+                    <h2 id="feedFiltrosTitulo">Filtros</h2>
+                </div>
+                <div id="feedOpcionesFiltros" class="feed-filtros-opciones">
+                    <div class="feed-filtros-campos">
+                        <label for="feedLugar">Lugar</label>
+                        <select id="feedLugar" aria-controls="feedVacantes">
+                            <option value="">Todos los lugares</option>
+                        </select>
+                        <label for="feedEmpresa">Empresa</label>
+                        <select id="feedEmpresa" aria-controls="feedVacantes">
+                            <option value="">Todas las empresas</option>
+                        </select>
+                        <label class="feed-filtro-opcion">
+                            <input id="feedFavoritos" type="checkbox" aria-controls="feedVacantes"/> Solo favoritos
+                        </label>
+                        <label class="feed-filtro-opcion">
+                            <input id="feedCierranPronto" type="checkbox" aria-controls="feedVacantes"/> Cierran pronto
+                        </label>
                     </div>
-                    <a class="feed-vacante-marco" href="#{request.contextPath}/resource/img/vacantes/#{aPortalEgresado.fondoVacante(vacante.idVacante)}"
-                       aria-label="Ver imagen completa">
-                        <img class="feed-vacante-imagen" src="#{request.contextPath}/resource/img/vacantes/#{aPortalEgresado.fondoVacante(vacante.idVacante)}"
-                             width="384" height="384" loading="lazy" alt=""/>
-                        <span class="feed-vacante-ampliar" aria-hidden="true">Ver imagen</span>
-                    </a>
-                    <footer class="feed-vacante-acciones" hidden="hidden">
-                        <button type="button" data-accion="interes" aria-pressed="false">
-                            <span aria-hidden="true">♡</span> Me interesa
-                        </button>
-                        <button type="button" data-accion="favorito" aria-pressed="false">
-                            <span aria-hidden="true">☆</span> Guardar en favoritos
-                        </button>
-                    </footer>
-                </article>
-            </ui:repeat>
+                </div>
+            </aside>
+            <section aria-labelledby="feedTituloVacantes">
+                <h2 class="feed-titulo" id="feedTituloVacantes">Vacantes vigentes</h2>
+                <p id="feedSinCoincidencias" class="feed-estado" role="status" hidden="hidden">
+                    No hay vacantes que coincidan con tu búsqueda o filtros.
+                </p>
+                <p class="feed-preferencias-error" role="status" hidden="hidden">
+                    No se pudieron guardar las preferencias en este navegador.
+                </p>
+                <h:panelGroup layout="block" rendered="#{aPortalEgresado.error}" pt:role="alert">
+                    No pudimos cargar las vacantes. Vuelve a intentarlo en unos minutos.
+                </h:panelGroup>
+                <h:panelGroup layout="block" rendered="#{not aPortalEgresado.error and empty aPortalEgresado.vacantes}">
+                    Por el momento no hay vacantes vigentes.
+                </h:panelGroup>
+                <div id="feedVacantes" data-clave="#{request.contextPath}:feed-vacantes:#{aAcceso.usuario.idUsuario}">
+                    <ui:repeat value="#{aPortalEgresado.vacantes}" var="vacante">
+                        <article class="vacante feed-vacante" data-vacante="#{vacante.idVacante}"
+                             data-cierra-pronto="#{aPortalEgresado.cierraPronto(vacante.vigencia)}">
+                            <header class="feed-vacante-cabecera">
+                                <h3 class="feed-vacante-empresa"><h:outputText value="#{vacante.idEmpresa.nombre}"/></h3>
+                                <p class="feed-vacante-publicacion">
+                                    Publicada el <h:outputText value="#{aPortalEgresado.fechaPublicacion(vacante)}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
+                                    </h:outputText>
+                                </p>
+                            </header>
+                            <div class="feed-vacante-cuerpo">
+                                <div>
+                                    <dl class="feed-vacante-datos">
+                                        <div class="feed-vacante-puesto">
+                                            <dt>Puesto:</dt>
+                                            <dd><h:outputText value="#{vacante.puesto}"/></dd>
+                                        </div>
+                                        <div>
+                                            <dt>Lugar:</dt>
+                                            <dd class="feed-vacante-lugar"><h:outputText value="#{vacante.ubicacion}"/></dd>
+                                        </div>
+                                        <div class="feed-vacante-vigencia">
+                                            <dt>Vigencia:</dt>
+                                            <dd>Hasta el <h:outputText value="#{vacante.vigencia}">
+                                                <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
+                                            </h:outputText></dd>
+                                        </div>
+                                    </dl>
+                                    <section class="feed-vacante-descripcion">
+                                        <h4>Descripción</h4>
+                                        <p class="detalle"><h:outputText value="#{vacante.descripcion}"/></p>
+                                    </section>
+                                </div>
+                                <h:panelGroup layout="block" styleClass="feed-vacante-requisitos"
+                                              rendered="#{not empty aPortalEgresado.listarRequisitos(vacante.requisitos)}">
+                                    <h4>Requisitos</h4>
+                                    <ul class="feed-vacante-etiquetas">
+                                        <ui:repeat value="#{aPortalEgresado.listarRequisitos(vacante.requisitos)}" var="requisito">
+                                            <li><h:outputText value="#{requisito}"/></li>
+                                        </ui:repeat>
+                                    </ul>
+                                </h:panelGroup>
+                            </div>
+                            <a class="feed-vacante-marco" href="#{request.contextPath}/resource/img/vacantes/#{aPortalEgresado.fondoVacante(vacante.idVacante)}"
+                               aria-label="Ver imagen completa">
+                                <img class="feed-vacante-imagen" src="#{request.contextPath}/resource/img/vacantes/#{aPortalEgresado.fondoVacante(vacante.idVacante)}"
+                                     width="384" height="384" loading="lazy" alt=""/>
+                                <span class="feed-vacante-ampliar" aria-hidden="true">Ver imagen</span>
+                            </a>
+                            <footer class="feed-vacante-acciones" hidden="hidden">
+                                <button type="button" data-accion="interes" aria-pressed="false">
+                                    <span aria-hidden="true">♡</span> Me interesa
+                                </button>
+                                <button type="button" data-accion="favorito" aria-pressed="false">
+                                    <span aria-hidden="true">☆</span> Guardar en favoritos
+                                </button>
+                            </footer>
+                        </article>
+                    </ui:repeat>
+                </div>
+            </section>
         </div>
         <dialog id="feedImagenDialogo" class="feed-imagen-dialogo" aria-label="Imagen de la vacante">
             <form method="dialog">

@@ -29,19 +29,22 @@
                 <h:link value="Mi perfil" outcome="/vistas/egresado/perfil" styleClass="barra-enlace barra-enlace-perfil"
                         pt:aria-current="#{view.viewId eq '/vistas/egresado/perfil.xhtml' ? 'page' : 'false'}"/>
             </nav>
-            <details class="cuenta">
-                <summary>Mi cuenta</summary>
-                <div class="cuenta-menu">
-                    <strong><h:outputText value="#{aAcceso.usuario.nombre}"/></strong>
-                    <h:form>
-                        <h:commandButton value="Cerrar sesión" action="#{aAcceso.salir}" immediate="true"/>
-                    </h:form>
-                </div>
-            </details>
+            <div class="barra-utilidades">
+                <ui:insert name="busquedaNavbar"/>
+                <details class="cuenta">
+                    <summary>Mi cuenta</summary>
+                    <div class="cuenta-menu">
+                        <strong><h:outputText value="#{aAcceso.usuario.nombre}"/></strong>
+                        <h:form>
+                            <h:commandButton value="Cerrar sesión" action="#{aAcceso.salir}" immediate="true"/>
+                        </h:form>
+                    </div>
+                </details>
+            </div>
         </div>
     </h:panelGroup>
 
-    <h:panelGroup id="contenidoPortal" layout="block" styleClass="contenedor #{portalEnMensajeria ? 'contenedor-mensajes' : ''}" pt:role="main">
+    <h:panelGroup id="contenidoPortal" layout="block" styleClass="contenedor #{portalEnMensajeria ? 'contenedor-mensajes' : ''} #{view.viewId eq '/vistas/egresado/vacantes.xhtml' ? 'contenedor-feed' : ''}" pt:role="main">
         <ui:insert name="content"/>
     </h:panelGroup>
     <h:link outcome="/vistas/egresado/mensajeria" title="Mensajes" pt:aria-label="Abrir mensajes"
