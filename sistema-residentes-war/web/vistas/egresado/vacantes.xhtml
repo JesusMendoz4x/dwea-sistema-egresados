@@ -16,9 +16,6 @@
         </div>
     </ui:define>
     <ui:define name="content">
-        <h1>Feed</h1>
-        <img class="feed-portada" src="#{request.contextPath}/resource/img/feed-vacantes-portada.webp"
-             width="1440" height="480" alt=""/>
         <div class="feed-distribucion">
             <aside id="feedFiltros" class="feed-filtros" aria-labelledby="feedFiltrosTitulo" hidden="hidden">
                 <div class="feed-filtros-cabecera">
@@ -32,25 +29,38 @@
                 </div>
                 <div id="feedOpcionesFiltros" class="feed-filtros-opciones">
                     <div class="feed-filtros-campos">
-                        <label for="feedLugar">Lugar</label>
+                        <label for="feedLugar">
+                            <span class="feed-filtro-icono feed-filtro-icono-lugar" aria-hidden="true">⌖</span> Lugar
+                        </label>
                         <select id="feedLugar" aria-controls="feedVacantes">
                             <option value="">Todos los lugares</option>
                         </select>
-                        <label for="feedEmpresa">Empresa</label>
+                        <label for="feedEmpresa">
+                            <span class="feed-filtro-icono feed-filtro-icono-empresa" aria-hidden="true">▦</span> Empresa
+                        </label>
                         <select id="feedEmpresa" aria-controls="feedVacantes">
                             <option value="">Todas las empresas</option>
                         </select>
                         <label class="feed-filtro-opcion">
-                            <input id="feedFavoritos" type="checkbox" aria-controls="feedVacantes"/> Solo favoritos
+                            <span class="feed-filtro-icono feed-filtro-icono-favoritos" aria-hidden="true">★</span>
+                            <span>Favoritos</span>
+                            <input id="feedFavoritos" type="checkbox" aria-controls="feedVacantes"/>
                         </label>
                         <label class="feed-filtro-opcion">
-                            <input id="feedCierranPronto" type="checkbox" aria-controls="feedVacantes"/> Cierran pronto
+                            <span class="feed-filtro-icono feed-filtro-icono-gusta" aria-hidden="true">♥</span>
+                            <span>Me gusta</span>
+                            <input id="feedMeGusta" type="checkbox" aria-controls="feedVacantes"/>
+                        </label>
+                        <label class="feed-filtro-opcion">
+                            <span class="feed-filtro-icono feed-filtro-icono-fecha" aria-hidden="true">◷</span>
+                            <span>Cierran pronto</span>
+                            <input id="feedCierranPronto" type="checkbox" aria-controls="feedVacantes"/>
                         </label>
                     </div>
                 </div>
             </aside>
             <section aria-labelledby="feedTituloVacantes">
-                <h2 class="feed-titulo" id="feedTituloVacantes">Vacantes vigentes</h2>
+                <h1 class="feed-titulo" id="feedTituloVacantes">Vacantes vigentes</h1>
                 <p id="feedSinCoincidencias" class="feed-estado" role="status" hidden="hidden">
                     No hay vacantes que coincidan con tu búsqueda o filtros.
                 </p>
@@ -68,7 +78,7 @@
                         <article class="vacante feed-vacante" data-vacante="#{vacante.idVacante}"
                              data-cierra-pronto="#{aPortalEgresado.cierraPronto(vacante.vigencia)}">
                             <header class="feed-vacante-cabecera">
-                                <h3 class="feed-vacante-empresa"><h:outputText value="#{vacante.idEmpresa.nombre}"/></h3>
+                                <h2 class="feed-vacante-empresa"><h:outputText value="#{vacante.idEmpresa.nombre}"/></h2>
                                 <p class="feed-vacante-publicacion">
                                     Publicada el <h:outputText value="#{aPortalEgresado.fechaPublicacion(vacante)}">
                                         <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
@@ -94,13 +104,13 @@
                                         </div>
                                     </dl>
                                     <section class="feed-vacante-descripcion">
-                                        <h4>Descripción</h4>
+                                        <h3>Descripción</h3>
                                         <p class="detalle"><h:outputText value="#{vacante.descripcion}"/></p>
                                     </section>
                                 </div>
                                 <h:panelGroup layout="block" styleClass="feed-vacante-requisitos"
                                               rendered="#{not empty aPortalEgresado.listarRequisitos(vacante.requisitos)}">
-                                    <h4>Requisitos</h4>
+                                    <h3>Requisitos</h3>
                                     <ul class="feed-vacante-etiquetas">
                                         <ui:repeat value="#{aPortalEgresado.listarRequisitos(vacante.requisitos)}" var="requisito">
                                             <li><h:outputText value="#{requisito}"/></li>
@@ -116,7 +126,7 @@
                             </a>
                             <footer class="feed-vacante-acciones" hidden="hidden">
                                 <button type="button" data-accion="interes" aria-pressed="false">
-                                    <span aria-hidden="true">♡</span> Me interesa
+                                    <span aria-hidden="true">♡</span> Me gusta
                                 </button>
                                 <button type="button" data-accion="favorito" aria-pressed="false">
                                     <span aria-hidden="true">☆</span> Guardar en favoritos

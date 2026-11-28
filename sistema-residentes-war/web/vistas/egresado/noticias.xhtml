@@ -6,8 +6,7 @@
                 template="/templates/portal-egresado.xhtml">
     <ui:define name="title">Noticias</ui:define>
     <ui:define name="content">
-        <h1>Noticias</h1>
-        <h2 class="feed-titulo">Próximos eventos</h2>
+        <h1 class="feed-titulo">Próximos eventos</h1>
         <h:panelGroup layout="block" rendered="#{empty aPortalComunicacion.proximosEventos and not aPortalComunicacion.errorEventos}">
             Por el momento no hay eventos próximos.
         </h:panelGroup>
@@ -16,7 +15,7 @@
         </h:panelGroup>
         <ui:repeat value="#{aPortalComunicacion.proximosEventos}" var="evento">
             <article class="vacante">
-                <h3><h:outputText value="#{evento.titulo}"/></h3>
+                <h2><h:outputText value="#{evento.titulo}"/></h2>
                 <p class="empresa"><h:outputText value="#{evento.tipo}"/></p>
                 <p>
                     <h:outputText value="#{evento.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="#{aPortalComunicacion.zonaHoraria}"/></h:outputText>

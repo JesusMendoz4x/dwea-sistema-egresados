@@ -27,6 +27,7 @@
     const panelFiltros = document.getElementById('feedFiltros');
     const cabecera = document.getElementById('cabeceraPortal');
     const favoritos = document.getElementById('feedFavoritos');
+    const meGusta = document.getElementById('feedMeGusta');
     const cierranPronto = document.getElementById('feedCierranPronto');
     const vacio = document.getElementById('feedSinCoincidencias');
     const error = document.querySelector('.feed-preferencias-error');
@@ -45,7 +46,8 @@
             ubicacion,
             nombreEmpresa,
             texto: normalizar([leer('.feed-vacante-puesto dd'), nombreEmpresa, ubicacion].join(' ')),
-            favorito: tarjeta.querySelector('[data-accion="favorito"]')
+            favorito: tarjeta.querySelector('[data-accion="favorito"]'),
+            interes: tarjeta.querySelector('[data-accion="interes"]')
         };
     });
 
@@ -71,6 +73,7 @@
                 || (lugar.value !== '' && normalizar(entrada.ubicacion) !== lugar.value)
                 || (empresa.value !== '' && normalizar(entrada.nombreEmpresa) !== empresa.value)
                 || (favoritos.checked && entrada.favorito.getAttribute('aria-pressed') !== 'true')
+                || (meGusta.checked && entrada.interes.getAttribute('aria-pressed') !== 'true')
                 || (cierranPronto.checked && entrada.tarjeta.dataset.cierraPronto !== 'true');
         }
         vacio.hidden = tarjetas.some(tarjeta => !tarjeta.hidden);
@@ -98,9 +101,14 @@
         else window.addEventListener('resize', ajustarPanel);
     }
     buscar.closest('.feed-busqueda').hidden = false;
-    buscar.addEventListener('input', actualizarFiltro);
-    for (const filtro of [lugar, empresa, favoritos, cierranPronto]) {
-        filtro.addEventListener('change', actualizarFiltro);
+    function aplicarFiltros() {
+        listado.classList.add('feed-animaciones');
+        actualizarFiltro();
+    }
+
+    buscar.addEventListener('input', aplicarFiltros);
+    for (const filtro of [lugar, empresa, favoritos, meGusta, cierranPronto]) {
+        filtro.addEventListener('change', aplicarFiltros);
     }
 
     function marcar(boton, activo) {
@@ -119,7 +127,7 @@
                         if (activo) localStorage.setItem(clave, 'true');
                         else localStorage.removeItem(clave);
                         marcar(boton, activo);
-                        actualizarFiltro();
+                        aplicarFiltros();
                         error.hidden = true;
                     } catch {
                         error.hidden = false;
@@ -129,7 +137,8 @@
         }
     } catch {
         error.hidden = false;
-        favoritos.disabled = true;
+        favoritos.checked = meGusta.checked = false;
+        favoritos.disabled = meGusta.disabled = true;
         actualizarFiltro();
         return;
     }
