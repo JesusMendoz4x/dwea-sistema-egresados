@@ -76,6 +76,22 @@
         <ui:insert name="content"/>
     </h:panelGroup>
     <h:link outcome="/vistas/egresado/mensajeria" title="Mensajes" pt:aria-label="Abrir mensajes"
-            styleClass="portal-mensajes-enlace" rendered="#{not portalEnMensajeria}"/>
+            id="abrirMensajes" styleClass="portal-mensajes-enlace" rendered="#{not portalEnMensajeria}"
+            pt:aria-controls="portalPanelMensajes" pt:aria-expanded="false" pt:aria-haspopup="dialog"/>
+    <ui:fragment rendered="#{not portalEnMensajeria}">
+        <aside id="portalPanelMensajes" class="portal-panel-mensajes" role="dialog"
+               aria-labelledby="portalMensajesTitulo" aria-hidden="true" inert="inert">
+            <div class="portal-panel-mensajes-cabecera">
+                <h2 id="portalMensajesTitulo">Mensajes</h2>
+                <button id="cerrarMensajes" type="button" aria-label="Cerrar mensajes" title="Cerrar mensajes">×</button>
+            </div>
+            <p id="portalMensajesCargando" class="portal-panel-mensajes-cargando" role="status" hidden="hidden">
+                Cargando conversaciones…
+            </p>
+            <iframe id="portalMensajesMarco" title="Tus conversaciones y mensajes"
+                    data-src="#{request.contextPath}/vistas/egresado/chat-panel.xhtml"></iframe>
+        </aside>
+        <script src="#{request.contextPath}/resource/js/portal-mensajes.js" defer="defer"></script>
+    </ui:fragment>
 </h:body>
 </html>

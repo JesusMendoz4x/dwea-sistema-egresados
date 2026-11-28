@@ -79,7 +79,7 @@
         </section>
     </div>
     <p:blockUI block="compositor" trigger="enviar"/>
-    <p:poll interval="10" listener="#{aChat.actualizar}" process="@this" update=":gestionChat:listaConversaciones :gestionChat:cabecera :gestionChat:mensajes :gestionChat:errores" onstart="Chat.recordarScroll()" oncomplete="Chat.restaurarScroll()"/>
+    <p:poll widgetVar="pollChat" interval="10" listener="#{aChat.actualizar}" process="@this" update=":gestionChat:listaConversaciones :gestionChat:cabecera :gestionChat:mensajes :gestionChat:errores" onstart="Chat.recordarScroll()" oncomplete="Chat.restaurarScroll()"/>
 </h:form>
 <script type="text/javascript" src="#{request.contextPath}/resource/js/chat.js"></script>
 </ui:composition>

@@ -36,7 +36,9 @@ public class AChat implements Serializable {
         if (contexto == null || contexto.getViewRoot() == null) {
             return false;
         }
-        if ("/vistas/egresado/mensajeria.xhtml".equals(contexto.getViewRoot().getViewId())) {
+        String vista = contexto.getViewRoot().getViewId();
+        if ("/vistas/egresado/mensajeria.xhtml".equals(vista)
+                || "/vistas/egresado/chat-panel.xhtml".equals(vista)) {
             Usuario actual = usuario();
             return actual != null && "Egresado".equals(actual.getRol());
         }
