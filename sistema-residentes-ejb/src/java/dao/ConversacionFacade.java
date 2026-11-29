@@ -34,4 +34,20 @@ public class ConversacionFacade extends AbstractFacade<Conversacion> {
                 + "ORDER BY c.fechaUltimActividad DESC, c.idConversacion DESC", Conversacion.class)
                 .setParameter("usuario", usuario).getResultList();
     }
+
+    public Conversacion buscarEntreUsuarios(Integer idUsuarioA, Integer idUsuarioB) {
+        if (em == null || idUsuarioA == null || idUsuarioB == null) {
+            return null;
+        }
+        java.util.List<Conversacion> lista = em.createQuery(
+                "SELECT c FROM Conversacion c JOIN FETCH c.idUsuario1 JOIN FETCH c.idUsuario2 "
+                + "WHERE (c.idUsuario1.idUsuario = :a AND c.idUsuario2.idUsuario = :b) "
+                + "OR (c.idUsuario1.idUsuario = :b AND c.idUsuario2.idUsuario = :a) "
+                + "ORDER BY c.fechaUltimActividad DESC, c.idConversacion DESC", Conversacion.class)
+                .setParameter("a", idUsuarioA)
+                .setParameter("b", idUsuarioB)
+                .setMaxResults(1)
+                .getResultList();
+        return lista.isEmpty() ? null : lista.get(0);
+    }
 }

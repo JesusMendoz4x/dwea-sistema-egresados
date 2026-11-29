@@ -1,44 +1,116 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://xmlns.jcp.org/jsf/facelets" xmlns:h="http://xmlns.jcp.org/jsf/html" xmlns:f="http://xmlns.jcp.org/jsf/core" xmlns:p="http://primefaces.org/ui">
 <h:form id="gestionChat">
     <p:messages id="errores" showDetail="false"/>
-    <div class="chat-panel">
-        <aside class="chat-conversaciones" aria-label="Tus conversaciones">
-            <div class="chat-lista-cabecera">
-                <div><h2>Conversaciones</h2><span>Tu espacio de vinculación</span></div>
+    <h:panelGroup id="chatPanel" layout="block" styleClass="chat-panel #{aChat.enHilo ? 'chat-en-hilo' : 'chat-en-lista'}">
+        <aside class="chat-conversaciones" aria-label="Conversaciones y contactos">
+            <h:panelGroup id="cabeceraSidebar" layout="block" styleClass="chat-lista-cabecera">
+                <div class="chat-tabs" role="tablist" aria-label="Cambiar entre conversaciones y contactos">
+                    <p:commandButton value="Conversaciones"
+                                     action="#{aChat.mostrarConversaciones}"
+                                     process="@this"
+                                     update=":gestionChat:cabeceraSidebar :gestionChat:panelContactos :gestionChat:panelBusquedaChat :gestionChat:listaConversaciones"
+                                     styleClass="chat-tab-btn #{not aChat.vistaContactos ? 'chat-tab-activo' : ''}"/>
+                    <p:commandButton value="Contactos"
+                                     action="#{aChat.mostrarContactos}"
+                                     process="@this"
+                                     update=":gestionChat:cabeceraSidebar :gestionChat:panelContactos :gestionChat:panelBusquedaChat :gestionChat:listaConversaciones :gestionChat:errores"
+                                     styleClass="chat-tab-btn #{aChat.vistaContactos ? 'chat-tab-activo' : ''}"/>
+                </div>
                 <p:commandButton id="actualizar" value="Actualizar" icon="ui-icon-refresh" title="Actualizar conversaciones" styleClass="chat-actualizar" action="#{aChat.actualizar}" process="@this" update=":gestionChat:listaConversaciones :gestionChat:cabecera :gestionChat:mensajes :gestionChat:errores" onstart="Chat.recordarScroll()" oncomplete="Chat.restaurarScroll()"/>
-            </div>
-            <div class="chat-busqueda">
-                <h:outputLabel for="busqueda" value="Buscar conversación" styleClass="chat-etiqueta"/>
-                <p:inputText id="busqueda" value="#{aChat.busqueda}" placeholder="Buscar por persona o asunto">
-                    <p:ajax event="keyup" delay="300" process="@this" update=":gestionChat:listaConversaciones"/>
-                </p:inputText>
-            </div>
-            <h:panelGroup id="listaConversaciones" layout="block" styleClass="chat-lista">
-                <ui:repeat value="#{aChat.conversacionesFiltradas}" var="conversacion">
-                    <p:commandLink action="#{aChat.seleccionar(conversacion)}" process="@this" update=":gestionChat:listaConversaciones :gestionChat:cabecera :gestionChat:mensajes :gestionChat:compositor :gestionChat:errores" resetValues="true" oncomplete="Chat.irAlFinal()" styleClass="chat-conversacion #{aChat.estaSeleccionada(conversacion) ? 'chat-conversacion-activa' : ''}">
-                        <span class="chat-avatar" aria-hidden="true"><h:outputText value="#{aChat.iniciales(conversacion)}"/></span>
-                        <span class="chat-conversacion-info">
-                            <strong><h:outputText value="#{aChat.destinatario(conversacion)}"/></strong>
-                            <span><h:outputText value="#{conversacion.asunto}"/></span>
-                            <small><h:outputText value="#{conversacion.fechaUltimActividad}"><f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/></h:outputText></small>
-                        </span>
-                    </p:commandLink>
-                </ui:repeat>
-                <h:panelGroup layout="block" rendered="#{empty aChat.conversacionesFiltradas}" styleClass="chat-lista-vacia">
-                    <h:outputText value="#{empty aChat.busqueda ? 'Aún no tienes conversaciones.' : 'No hay conversaciones que coincidan.'}"/>
+            </h:panelGroup>
+
+            <h:panelGroup id="panelContactos" layout="block">
+                <h:panelGroup layout="block" rendered="#{aChat.vistaContactos}" styleClass="chat-contactos-vista">
+                    <h:panelGroup layout="block" rendered="#{aChat.esDirectivo}" styleClass="chat-contactos-filtros" id="filtrosContactos">
+                        <p:inputText id="filtroContactoNombre"
+                                     value="#{aChat.filtroContactoNombre}"
+                                     placeholder="Buscar por nombre o correo">
+                            <p:ajax event="keyup" delay="250" process="@this" update=":gestionChat:listaContactos"/>
+                        </p:inputText>
+                        <p:selectOneMenu id="filtroContactoCarrera" value="#{aChat.filtroContactoCarrera}">
+                            <f:selectItem itemLabel="Todas las carreras" itemValue=""/>
+                            <f:selectItems value="#{aCatalogos.carreras}"/>
+                            <p:ajax event="change" process="@this" update=":gestionChat:listaContactos"/>
+                        </p:selectOneMenu>
+                        <p:selectOneMenu id="filtroContactoAnio" value="#{aChat.filtroContactoAnio}">
+                            <f:selectItem itemLabel="Todos los años de egreso" itemValue=""/>
+                            <f:selectItems value="#{aChat.aniosDisponibles}" var="anio" itemLabel="#{anio}" itemValue="#{anio}"/>
+                            <p:ajax event="change" process="@this" update=":gestionChat:listaContactos"/>
+                        </p:selectOneMenu>
+                        <p:commandLink value="Limpiar filtros"
+                                       action="#{aChat.limpiarFiltrosContacto}"
+                                       process="@this"
+                                       update=":gestionChat:panelContactos"
+                                       styleClass="chat-contactos-limpiar"/>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{not aChat.esDirectivo}" styleClass="chat-contactos-nota">
+                        Selecciona un contacto de Vinculación para iniciar o continuar tu chat.
+                    </h:panelGroup>
+                    <h:panelGroup id="listaContactos" layout="block" styleClass="chat-contactos-lista">
+                        <ui:repeat value="#{aChat.contactosFiltrados}" var="contacto">
+                            <p:commandLink action="#{aChat.abrirChatCon(contacto.idUsuario)}"
+                                           process="@this"
+                                           update=":gestionChat:chatPanel :gestionChat:errores"
+                                           oncomplete="if (!args.validationFailed) Chat.irAlFinal()"
+                                           styleClass="chat-conversacion">
+                                <span class="chat-avatar" aria-hidden="true"><h:outputText value="#{aChat.inicialesTexto(contacto.nombre)}"/></span>
+                                <span class="chat-conversacion-info">
+                                    <strong><h:outputText value="#{contacto.nombre}"/></strong>
+                                    <span><h:outputText value="#{contacto.subtitulo}"/></span>
+                                    <small><h:outputText value="#{contacto.correo}"/></small>
+                                </span>
+                            </p:commandLink>
+                        </ui:repeat>
+                        <h:panelGroup layout="block" rendered="#{empty aChat.contactosFiltrados}" styleClass="chat-lista-vacia">
+                            <h:outputText value="#{aChat.esDirectivo ? 'No se encontraron egresados con esos filtros.' : 'No hay contactos de Vinculación disponibles en este momento.'}"/>
+                        </h:panelGroup>
+                    </h:panelGroup>
                 </h:panelGroup>
             </h:panelGroup>
-            <h:panelGroup layout="block" styleClass="chat-lista-pie"
-                          rendered="#{aAcceso.usuario.rol ne 'Egresado'}">
-                <h:link value="Gestionar conversaciones" outcome="/vistas/comunicacion/conversaciones"/>
+
+            <h:panelGroup id="panelBusquedaChat" layout="block">
+                <h:panelGroup layout="block" rendered="#{not aChat.vistaContactos}" styleClass="chat-busqueda">
+                    <p:inputText id="busqueda" value="#{aChat.busqueda}" placeholder="Buscar conversación">
+                        <p:ajax event="keyup" delay="300" process="@this" update=":gestionChat:listaConversaciones"/>
+                    </p:inputText>
+                </h:panelGroup>
+            </h:panelGroup>
+
+            <h:panelGroup id="listaConversaciones" layout="block" styleClass="chat-lista">
+                <ui:fragment rendered="#{not aChat.vistaContactos}">
+                    <ui:repeat value="#{aChat.conversacionesFiltradas}" var="conversacion">
+                        <p:commandLink action="#{aChat.seleccionar(conversacion)}" process="@this" update=":gestionChat:chatPanel :gestionChat:errores" resetValues="true" oncomplete="Chat.irAlFinal()" styleClass="chat-conversacion #{aChat.estaSeleccionada(conversacion) ? 'chat-conversacion-activa' : ''}">
+                            <span class="chat-avatar" aria-hidden="true"><h:outputText value="#{aChat.iniciales(conversacion)}"/></span>
+                            <span class="chat-conversacion-info">
+                                <span class="chat-conversacion-fila">
+                                    <strong><h:outputText value="#{aChat.destinatario(conversacion)}"/></strong>
+                                    <h:outputText value="#{aChat.noLeidosDe(conversacion)}" styleClass="chat-badge-noleidos" rendered="#{aChat.noLeidosDe(conversacion) gt 0}"/>
+                                </span>
+                                <span><h:outputText value="#{aChat.rolDestinatario(conversacion)}"/></span>
+                                <small><h:outputText value="#{conversacion.fechaUltimActividad}"><f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/></h:outputText></small>
+                            </span>
+                        </p:commandLink>
+                    </ui:repeat>
+                    <h:panelGroup layout="block" rendered="#{empty aChat.conversacionesFiltradas}" styleClass="chat-lista-vacia">
+                        <h:outputText value="#{empty aChat.busqueda ? 'Aún no tienes conversaciones. Abre la pestaña Contactos para iniciar una.' : 'No hay conversaciones que coincidan.'}"/>
+                    </h:panelGroup>
+                </ui:fragment>
             </h:panelGroup>
         </aside>
         <section class="chat-hilo" aria-label="Conversación seleccionada">
             <h:panelGroup id="cabecera" layout="block" styleClass="chat-cabecera">
                 <h:panelGroup layout="block" rendered="#{not empty aChat.seleccionada}" styleClass="chat-contacto">
+                    <p:commandButton value="←"
+                                     title="Volver a conversaciones"
+                                     action="#{aChat.volverALista}"
+                                     process="@this"
+                                     update=":gestionChat:chatPanel :gestionChat:errores"
+                                     styleClass="chat-volver"/>
                     <span class="chat-avatar" aria-hidden="true"><h:outputText value="#{aChat.iniciales(aChat.seleccionada)}"/></span>
-                    <div class="chat-contacto-info"><h2><h:outputText value="#{aChat.destinatario(aChat.seleccionada)}"/></h2><p><h:outputText value="#{aChat.seleccionada.asunto}"/></p></div>
-                    <span class="chat-estado"><h:outputText value="#{aChat.seleccionada.estadoConversacion}"/></span>
+                    <div class="chat-contacto-info">
+                        <h2><h:outputText value="#{aChat.destinatario(aChat.seleccionada)}"/></h2>
+                        <p><h:outputText value="#{aChat.rolDestinatario(aChat.seleccionada)}"/></p>
+                    </div>
                 </h:panelGroup>
                 <h:panelGroup rendered="#{empty aChat.seleccionada}"><h2>Mensajería</h2></h:panelGroup>
             </h:panelGroup>
@@ -46,9 +118,7 @@
                 <h:panelGroup layout="block" rendered="#{empty aChat.seleccionada}" styleClass="chat-vacio">
                     <span class="chat-vacio-icono" aria-hidden="true">&#9993;</span>
                     <h3>Elige una conversación</h3>
-                    <p><h:outputText value="#{aAcceso.usuario.rol eq 'Egresado'
-                        ? 'Aquí aparecerán los mensajes de tus conversaciones.'
-                        : 'Selecciona una persona en la lista para ver sus mensajes. Puedes crear una conversación desde Conversaciones.'}"/></p>
+                    <p>Selecciona un chat en tu lista o entra a la pestaña «Contactos» para escribir.</p>
                 </h:panelGroup>
                 <h:panelGroup layout="block" rendered="#{not empty aChat.seleccionada and empty aChat.mensajes}" styleClass="chat-vacio">
                     <h3>El primer mensaje empieza aquí</h3><p>Escribe abajo para iniciar la conversación.</p>
@@ -74,10 +144,10 @@
                     </div>
                     <p class="chat-ayuda">Ctrl + Enter para enviar · Hasta 1000 caracteres</p>
                 </h:panelGroup>
-                <h:panelGroup rendered="#{not aChat.puedeEnviar}"><p class="chat-ayuda"><h:outputText value="#{empty aChat.seleccionada ? 'Selecciona una conversación para escribir.' : 'Esta conversación está cerrada.'}"/></p></h:panelGroup>
+                <h:panelGroup rendered="#{not aChat.puedeEnviar}"><p class="chat-ayuda">Selecciona una conversación o un contacto para escribir.</p></h:panelGroup>
             </h:panelGroup>
         </section>
-    </div>
+    </h:panelGroup>
     <p:blockUI block="compositor" trigger="enviar"/>
     <p:poll widgetVar="pollChat" interval="10" listener="#{aChat.actualizar}" process="@this" update=":gestionChat:listaConversaciones :gestionChat:cabecera :gestionChat:mensajes :gestionChat:errores" onstart="Chat.recordarScroll()" oncomplete="Chat.restaurarScroll()"/>
 </h:form>
