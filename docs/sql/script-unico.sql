@@ -1,0 +1,291 @@
+-- Instalación o actualización de sistema-residentes (MySQL 5.7+/8).
+-- Ejecutar este único archivo sobre la base local que usa GESTION2.
+-- Conserva los datos existentes. Puede repetirse: agrega solo los cambios pendientes.
+-- No es una copia de datos de una base externa; parte del modelo JPA del proyecto.
+-- Si usas otro nombre, cambia CREATE DATABASE y USE, y configura GESTION2 en Payara.
+
+CREATE DATABASE IF NOT EXISTS `gestion_egresados`
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `gestion_egresados`;
+SET NAMES utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `Usuario` (
+    `idUsuario` INT NOT NULL AUTO_INCREMENT,
+    `nombre` VARCHAR(255) NOT NULL,
+    `correo` VARCHAR(255) NOT NULL,
+    `correoNormalizado` VARCHAR(255) GENERATED ALWAYS AS (LOWER(TRIM(`correo`))) STORED,
+    `estado` VARCHAR(255) NULL,
+    `numeroTarjeta` INT NULL,
+    `carrera` VARCHAR(255) NULL,
+    `añoEgreso` INT NULL,
+    `rol` VARCHAR(255) NULL,
+    UNIQUE KEY `uk_usuario_correo_normalizado` (`correoNormalizado`),
+    PRIMARY KEY (`idUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Empresa` (
+    `idEmpresa` INT NOT NULL AUTO_INCREMENT,
+    `nombre` VARCHAR(255) NOT NULL,
+    PRIMARY KEY (`idEmpresa`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Administrador` (
+    `numeroTarjeta` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    PRIMARY KEY (`numeroTarjeta`),
+    CONSTRAINT `fk_admin_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Egresado` (
+    `idEgresado` INT NOT NULL AUTO_INCREMENT,
+    `carrera` VARCHAR(255) NULL,
+    `añoEgreso` INT NULL,
+    `idUsuario` INT NOT NULL,
+    PRIMARY KEY (`idEgresado`),
+    CONSTRAINT `fk_egresado_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `CuentaAcceso` (
+    `idCuentaAcceso` INT NOT NULL AUTO_INCREMENT,
+    `idUsuario` INT NOT NULL,
+    `hashClave` VARCHAR(255) NOT NULL,
+    `correoConfirmado` BOOLEAN NOT NULL DEFAULT TRUE,
+    `versionSesion` BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`idCuentaAcceso`),
+    UNIQUE KEY `uk_cuenta_usuario` (`idUsuario`),
+    CONSTRAINT `fk_cuenta_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Catalogo` (
+    `idCatalogo` INT NOT NULL AUTO_INCREMENT,
+    `categoria` VARCHAR(60) NOT NULL,
+    `valor` VARCHAR(255) NOT NULL,
+    PRIMARY KEY (`idCatalogo`),
+    UNIQUE KEY `uk_catalogo_categoria_valor` (`categoria`, `valor`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Vacante` (
+    `idVacante` INT NOT NULL AUTO_INCREMENT,
+    `puesto` VARCHAR(255) NULL,
+    `requisitos` VARCHAR(255) NULL,
+    `descripcion` VARCHAR(1000) NULL,
+    `ubicacion` VARCHAR(255) NULL,
+    `vigencia` DATE NULL,
+    `salarioMensual` DECIMAL(12,2) NULL,
+    `modalidad` VARCHAR(20) NULL,
+    `jornada` VARCHAR(30) NULL,
+    `idEmpresa` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    PRIMARY KEY (`idVacante`),
+    CONSTRAINT `fk_vacante_empresa` FOREIGN KEY (`idEmpresa`) REFERENCES `Empresa` (`idEmpresa`),
+    CONSTRAINT `fk_vacante_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `publicacionVacante` (
+    `idPublicacionVacante` INT NOT NULL AUTO_INCREMENT,
+    `fechaPublicacion` DATE NULL,
+    `idVacante` INT NOT NULL,
+    PRIMARY KEY (`idPublicacionVacante`),
+    KEY `ix_publicacion_vacante_fecha` (`idVacante`, `fechaPublicacion`),
+    CONSTRAINT `fk_publicacion_vacante` FOREIGN KEY (`idVacante`) REFERENCES `Vacante` (`idVacante`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Conversacion` (
+    `idConversacion` INT NOT NULL AUTO_INCREMENT,
+    `asunto` VARCHAR(255) NULL,
+    `fechaCreacion` DATE NULL,
+    `fechaUltimActividad` DATE NULL,
+    `estadoConversacion` VARCHAR(255) NULL,
+    `idUsuario1` INT NOT NULL,
+    `idUsuario2` INT NOT NULL,
+    PRIMARY KEY (`idConversacion`),
+    CONSTRAINT `fk_conversacion_usuario1` FOREIGN KEY (`idUsuario1`) REFERENCES `Usuario` (`idUsuario`),
+    CONSTRAINT `fk_conversacion_usuario2` FOREIGN KEY (`idUsuario2`) REFERENCES `Usuario` (`idUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Mensaje` (
+    `idMensaje` INT NOT NULL AUTO_INCREMENT,
+    `contenido` VARCHAR(1000) NULL,
+    `fechaHoraEnvio` DATETIME NULL,
+    `leido` BOOLEAN NULL,
+    `idConversacion` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    PRIMARY KEY (`idMensaje`),
+    CONSTRAINT `fk_mensaje_conversacion` FOREIGN KEY (`idConversacion`) REFERENCES `Conversacion` (`idConversacion`),
+    CONSTRAINT `fk_mensaje_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Notificacion` (
+    `idNotificacion` INT NOT NULL AUTO_INCREMENT,
+    `titulo` VARCHAR(255) NULL,
+    `tipo` VARCHAR(255) NULL,
+    `cuerpo` VARCHAR(255) NULL,
+    `enlaceDirecto` VARCHAR(255) NULL,
+    `fechaEmision` DATE NULL,
+    `idUsuario` INT NOT NULL,
+    PRIMARY KEY (`idNotificacion`),
+    CONSTRAINT `fk_notificacion_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Evento` (
+    `idEvento` INT NOT NULL AUTO_INCREMENT,
+    `titulo` VARCHAR(255) NOT NULL,
+    `tipo` VARCHAR(255) NOT NULL,
+    `fecha` DATETIME NOT NULL,
+    `sede` VARCHAR(255) NOT NULL,
+    `descripcion` VARCHAR(1000) NULL,
+    PRIMARY KEY (`idEvento`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Credencial` (
+    `idCredencial` INT NOT NULL AUTO_INCREMENT,
+    `idEgresado` INT NOT NULL,
+    `estado` VARCHAR(60) NOT NULL,
+    `fechaSolicitud` DATE NULL,
+    `fechaEmision` DATE NULL,
+    `folio` VARCHAR(60) NULL,
+    `observaciones` VARCHAR(1000) NULL,
+    PRIMARY KEY (`idCredencial`),
+    UNIQUE KEY `uk_credencial_egresado` (`idEgresado`),
+    UNIQUE KEY `uk_credencial_folio` (`folio`),
+    CONSTRAINT `fk_credencial_egresado` FOREIGN KEY (`idEgresado`) REFERENCES `Egresado` (`idEgresado`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `visualizacionVacante` (
+    `idVisualizacion` BIGINT NOT NULL AUTO_INCREMENT,
+    `idVacante` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    `fecha` DATE NOT NULL,
+    PRIMARY KEY (`idVisualizacion`),
+    UNIQUE KEY `uk_visualizacion_dia` (`idVacante`, `idUsuario`, `fecha`),
+    KEY `ix_visualizacion_fecha_usuario` (`fecha`, `idUsuario`),
+    CONSTRAINT `fk_visualizacion_vacante` FOREIGN KEY (`idVacante`) REFERENCES `Vacante` (`idVacante`) ON DELETE CASCADE,
+    CONSTRAINT `fk_visualizacion_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS `TokenAcceso` (
+    `idTokenAcceso` BIGINT NOT NULL AUTO_INCREMENT,
+    `idCuentaAcceso` INT NOT NULL,
+    `tipo` VARCHAR(24) NOT NULL,
+    `correoDestino` VARCHAR(255) NOT NULL,
+    `versionCuenta` BIGINT NOT NULL,
+    `hashCodigo` VARCHAR(64) NOT NULL,
+    `sal` VARCHAR(32) NOT NULL,
+    `creado` DATETIME NOT NULL,
+    `vence` DATETIME NOT NULL,
+    `ventanaInicio` DATETIME NOT NULL,
+    `envios` INT NOT NULL,
+    `intentos` INT NOT NULL,
+    `usado` BOOLEAN NOT NULL,
+    PRIMARY KEY (`idTokenAcceso`),
+    UNIQUE KEY `uk_token_cuenta_tipo` (`idCuentaAcceso`, `tipo`),
+    CONSTRAINT `fk_token_cuenta` FOREIGN KEY (`idCuentaAcceso`) REFERENCES `CuentaAcceso` (`idCuentaAcceso`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Completar las columnas de instalaciones anteriores.
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0,
+        'ALTER TABLE `Vacante` ADD COLUMN `salarioMensual` DECIMAL(12,2) NULL',
+        'SELECT ''Vacante.salarioMensual ya está disponible'' AS detalle')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'Vacante' AND COLUMN_NAME = 'salarioMensual'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0,
+        'ALTER TABLE `Vacante` ADD COLUMN `modalidad` VARCHAR(20) NULL',
+        'SELECT ''Vacante.modalidad ya está disponible'' AS detalle')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'Vacante' AND COLUMN_NAME = 'modalidad'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0,
+        'ALTER TABLE `Vacante` ADD COLUMN `jornada` VARCHAR(30) NULL',
+        'SELECT ''Vacante.jornada ya está disponible'' AS detalle')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'Vacante' AND COLUMN_NAME = 'jornada'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0,
+        'ALTER TABLE `Usuario` ADD COLUMN `correoNormalizado` VARCHAR(255) GENERATED ALWAYS AS (LOWER(TRIM(`correo`))) STORED',
+        'SELECT ''Usuario.correoNormalizado ya está disponible'' AS detalle')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'Usuario' AND COLUMN_NAME = 'correoNormalizado'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+-- Los correos repetidos impiden agregar la restricción: no se borran ni fusionan cuentas.
+-- Si esta consulta devuelve filas y el índice aún falta, corrígelas y vuelve a ejecutar el archivo.
+SELECT LOWER(TRIM(`correo`)) AS `correoNormalizado`, COUNT(*) AS `repeticiones`
+FROM `Usuario`
+GROUP BY LOWER(TRIM(`correo`))
+HAVING COUNT(*) > 1;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0,
+        'ALTER TABLE `Usuario` ADD UNIQUE KEY `uk_usuario_correo_normalizado` (`correoNormalizado`)',
+        'SELECT ''El índice único de correo ya está disponible'' AS detalle')
+    FROM information_schema.STATISTICS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Usuario'
+      AND INDEX_NAME = 'uk_usuario_correo_normalizado' AND NON_UNIQUE = 0
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `CuentaAcceso` ADD COLUMN `correoConfirmado` BOOLEAN NOT NULL DEFAULT TRUE', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'CuentaAcceso' AND COLUMN_NAME = 'correoConfirmado'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `CuentaAcceso` ADD COLUMN `versionSesion` BIGINT NOT NULL DEFAULT 0', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'CuentaAcceso' AND COLUMN_NAME = 'versionSesion'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `TokenAcceso` ADD COLUMN `correoDestino` VARCHAR(255) NOT NULL DEFAULT ''''', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'TokenAcceso' AND COLUMN_NAME = 'correoDestino'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `TokenAcceso` ADD COLUMN `versionCuenta` BIGINT NOT NULL DEFAULT 0', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'TokenAcceso' AND COLUMN_NAME = 'versionCuenta'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SELECT 'Base de datos preparada. Ejecuta Clean and Build y Run en NetBeans.' AS resultado;

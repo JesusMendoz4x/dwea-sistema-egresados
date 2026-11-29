@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:p="http://primefaces.org/ui">
+    <h:head>
+        <title>Crear cuenta de egresado</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <link rel="stylesheet" href="#{request.contextPath}/resource/css/estilos.css?v=codigos-acceso-1"/>
+        <script src="#{request.contextPath}/resource/js/login.js?v=registro-1" defer="defer"></script>
+    </h:head>
+    <h:body>
+        <main class="login-container registro-container">
+            <section class="login-box registro-box" aria-labelledby="registroTitulo">
+                <div class="login-logos">
+                    <img class="login-logo-ito" width="52" height="50" src="#{request.contextPath}/resource/img/ITO.png" alt="Instituto Tecnológico de Oaxaca"/>
+                    <span class="login-logo-separador" aria-hidden="true"></span>
+                    <img class="login-logo-tecnm" width="136" height="67" src="#{request.contextPath}/resource/img/TecNM.png" alt="Tecnológico Nacional de México"/>
+                </div>
+                <h1 class="login-title" id="registroTitulo">Crear cuenta de egresado</h1>
+                <p class="login-subtitle">Registra tus datos. Te enviaremos un código para confirmar tu correo.</p>
+                <h:panelGroup layout="block" rendered="#{not aRegistroEgresado.disponible}" styleClass="registro-no-disponible" pt:role="alert">
+                    El registro no está disponible en este momento. Contacta a administración o vuelve a intentarlo más tarde.
+                </h:panelGroup>
+                <h:form id="registro" rendered="#{aRegistroEgresado.disponible}">
+                    <p:messages showDetail="false"/>
+                    <div class="registro-grid">
+                        <div class="login-field registro-ancho">
+                            <h:outputLabel for="nombre" value="Nombre completo"/>
+                            <p:inputText id="nombre" value="#{aRegistroEgresado.nombre}" required="true"
+                                         requiredMessage="Escribe tu nombre completo." maxlength="255" pt:autocomplete="name"/>
+                            <p:message for="nombre"/>
+                        </div>
+                        <div class="login-field registro-ancho">
+                            <h:outputLabel for="correo" value="Correo electrónico"/>
+                            <p:inputText id="correo" value="#{aRegistroEgresado.correo}" required="true"
+                                         requiredMessage="Escribe tu correo electrónico." maxlength="255"
+                                         pt:inputmode="email" pt:autocomplete="email" placeholder="nombre@correo.com"/>
+                            <p:message for="correo"/>
+                        </div>
+                        <div class="login-field">
+                            <h:outputLabel for="carrera" value="Carrera"/>
+                            <p:selectOneMenu id="carrera" value="#{aRegistroEgresado.carrera}" required="true"
+                                             requiredMessage="Selecciona tu carrera." styleClass="registro-carrera">
+                                <f:selectItem itemLabel="Selecciona tu carrera" itemValue="#{null}" noSelectionOption="true"/>
+                                <f:selectItems value="#{aRegistroEgresado.carreras}"/>
+                            </p:selectOneMenu>
+                            <p:message for="carrera"/>
+                        </div>
+                        <div class="login-field">
+                            <h:outputLabel for="anio" value="Año de egreso"/>
+                            <p:inputText id="anio" value="#{aRegistroEgresado.anio}" required="true"
+                                         requiredMessage="Escribe tu año de egreso." maxlength="4" pt:inputmode="numeric"
+                                         converterMessage="Escribe un año de egreso válido." placeholder="Ej. 2025">
+                                <f:validateLongRange minimum="1900" maximum="#{aRegistroEgresado.anioActual}"/>
+                            </p:inputText>
+                            <p:message for="anio"/>
+                        </div>
+                        <div class="login-field">
+                            <h:outputLabel for="clave" value="Contraseña"/>
+                            <div class="login-password">
+                                <p:password id="clave" value="#{aRegistroEgresado.clave}" required="true"
+                                            requiredMessage="Escribe tu contraseña." maxlength="128" redisplay="false"
+                                            pt:autocomplete="new-password"/>
+                                <button class="login-password-toggle" type="button" aria-controls="registro:clave"
+                                        aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
+                            </div>
+                            <small>Entre 10 y 128 caracteres.</small>
+                            <p:message for="clave"/>
+                        </div>
+                        <div class="login-field">
+                            <h:outputLabel for="confirmacion" value="Confirmar contraseña"/>
+                            <div class="login-password">
+                                <p:password id="confirmacion" value="#{aRegistroEgresado.confirmacion}" required="true"
+                                            requiredMessage="Confirma tu contraseña." maxlength="128" redisplay="false"
+                                            pt:autocomplete="new-password"/>
+                                <button class="login-password-toggle" type="button" aria-controls="registro:confirmacion"
+                                        aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
+                            </div>
+                            <p:message for="confirmacion"/>
+                        </div>
+                    </div>
+                    <p:commandButton value="Crear mi cuenta" action="#{aRegistroEgresado.registrar}"
+                                     ajax="false" styleClass="login-button"/>
+                </h:form>
+                <p class="login-registro-enlace">¿Ya tienes cuenta? <h:link value="Iniciar sesión" outcome="/login"/></p>
+            </section>
+        </main>
+    </h:body>
+</html>

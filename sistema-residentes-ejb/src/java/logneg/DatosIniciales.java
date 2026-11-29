@@ -97,10 +97,6 @@ public class DatosIniciales {
     private void configurarAccesoAdmin(Usuario admin) {
         for (CuentaAcceso cuenta : cuentas.findAll()) {
             if (cuenta.getUsuario().getIdUsuario().equals(admin.getIdUsuario())) {
-                if (!MAcceso.verificar(CLAVE_ADMIN, cuenta.getHashClave())) {
-                    cuenta.setHashClave(MAcceso.hash(CLAVE_ADMIN));
-                    cuentas.edit(cuenta);
-                }
                 return;
             }
         }

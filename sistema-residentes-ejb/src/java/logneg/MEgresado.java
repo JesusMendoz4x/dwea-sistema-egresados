@@ -16,6 +16,10 @@ public class MEgresado {
     @EJB
     private UsuarioFacade daoUsuario;
 
+    public Egresado consultarPorUsuario(Integer idUsuario) {
+        return idUsuario == null ? null : dao.consultarPorUsuario(idUsuario);
+    }
+
     public List<Egresado> consultar() {
         return dao.findAll();
     }

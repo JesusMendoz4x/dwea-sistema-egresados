@@ -14,9 +14,13 @@ public class EsquemaCompletoTest {
         if (!condicion) throw new AssertionError(motivo);
     }
     public static void main(String[] args) throws Exception {
-        String sql = new String(Files.readAllBytes(Paths.get("docs/sql/esquema-completo.sql")), StandardCharsets.UTF_8);
+        String sql = new String(Files.readAllBytes(Paths.get("docs/sql/script-unico.sql")), StandardCharsets.UTF_8);
+        String ejecutable = sql.replaceAll("(?m)^\\s*--[^\\r\\n]*", "").trim();
+        String primeraSentencia = ejecutable.substring(0, ejecutable.indexOf(';') + 1);
+        verificar(primeraSentencia.matches("(?s)CREATE DATABASE IF NOT EXISTS `gestion_egresados`\\s+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"),
+                "El archivo debe comenzar con CREATE DATABASE válido, sin instrucciones sueltas de los comentarios");
         Map<String, String> tablas = new LinkedHashMap<>();
-        Matcher matcher = Pattern.compile("CREATE TABLE `([^`]+)` \\((.*?)\\) ENGINE=InnoDB", Pattern.DOTALL).matcher(sql);
+        Matcher matcher = Pattern.compile("CREATE TABLE IF NOT EXISTS `([^`]+)` \\((.*?)\\) ENGINE=InnoDB", Pattern.DOTALL).matcher(sql);
         while (matcher.find()) tablas.put(matcher.group(1), matcher.group(2));
         Set<String> entidades = new HashSet<>();
         try (DirectoryStream<Path> archivos = Files.newDirectoryStream(Paths.get("sistema-residentes-ejb/src/java/modelo"), "*.java")) {

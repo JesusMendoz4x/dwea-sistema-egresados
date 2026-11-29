@@ -1,0 +1,60 @@
+package logneg;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Locale;
+import java.util.Properties;
+import javax.mail.Authenticator;
+import javax.mail.MessagingException;
+import javax.mail.PasswordAuthentication;
+import javax.mail.Session;
+
+/** Lee el archivo privado local, nunca un recurso empaquetado dentro del proyecto. */
+final class ConfiguracionCorreo {
+    private ConfiguracionCorreo() { }
+
+    static Path ruta() {
+        String configurada = System.getProperty("sistema.correo.config");
+        return configurada == null || configurada.trim().isEmpty()
+                ? Paths.get(System.getProperty("user.home"), ".config", "sistema-residentes", "correo.properties")
+                : Paths.get(configurada);
+    }
+
+    static Session cargar(Path ruta) throws MessagingException {
+        // Si no se eligió archivo local, MCorreo puede usar el recurso de Payara.
+        if (Files.notExists(ruta)) return null;
+        Properties archivo = new Properties();
+        try (Reader lector = Files.newBufferedReader(ruta, StandardCharsets.UTF_8)) {
+            archivo.load(lector);
+        } catch (IOException | IllegalArgumentException ex) {
+            // No incluir la línea inválida ni el contenido del archivo en la excepción.
+            throw new MessagingException("No se pudo leer el archivo local de correo.");
+        }
+        final String usuario = archivo.getProperty("correo.usuario", "").trim().toLowerCase(Locale.ROOT);
+        final String clave = archivo.getProperty("correo.clave", "").replace(" ", "");
+        if (!usuario.matches("[a-z0-9._%+-]+@gmail\\.com") || clave.isEmpty())
+            throw new MessagingException("Completa correo.usuario y correo.clave en el archivo local de correo.");
+        Properties smtp = new Properties();
+        smtp.setProperty("mail.smtp.host", "smtp.gmail.com");
+        smtp.setProperty("mail.smtp.port", "587");
+        smtp.setProperty("mail.smtp.auth", "true");
+        smtp.setProperty("mail.smtp.starttls.enable", "true");
+        smtp.setProperty("mail.smtp.starttls.required", "true");
+        smtp.setProperty("mail.smtp.ssl.checkserveridentity", "true");
+        smtp.setProperty("mail.smtp.connectiontimeout", "10000");
+        smtp.setProperty("mail.smtp.timeout", "10000");
+        smtp.setProperty("mail.smtp.writetimeout", "10000");
+        smtp.setProperty("mail.smtp.user", usuario);
+        smtp.setProperty("mail.from", usuario);
+        smtp.setProperty("mail.debug", "false");
+        return Session.getInstance(smtp, new Authenticator() {
+            @Override protected PasswordAuthentication getPasswordAuthentication() {
+                return new PasswordAuthentication(usuario, clave);
+            }
+        });
+    }
+}

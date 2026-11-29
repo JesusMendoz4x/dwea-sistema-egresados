@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:p="http://primefaces.org/ui">
+    <h:head>
+        <title><ui:insert name="titulo">Verificar código</ui:insert> | Sistema de egresados</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <link rel="stylesheet" href="#{request.contextPath}/resource/css/estilos.css?v=codigos-acceso-1"/>
+        <script src="#{request.contextPath}/resource/js/login.js?v=registro-1" defer="defer"></script>
+    </h:head>
+    <h:body>
+        <main class="login-container registro-container">
+            <section class="login-box codigo-box" aria-labelledby="codigoTitulo">
+                <div class="login-logos">
+                    <img class="login-logo-ito" width="52" height="50" src="#{request.contextPath}/resource/img/ITO.png" alt="Instituto Tecnológico de Oaxaca"/>
+                    <span class="login-logo-separador" aria-hidden="true"></span>
+                    <img class="login-logo-tecnm" width="136" height="67" src="#{request.contextPath}/resource/img/TecNM.png" alt="Tecnológico Nacional de México"/>
+                </div>
+                <h1 class="login-title" id="codigoTitulo"><ui:insert name="titulo">Verificar código</ui:insert></h1>
+                <p class="login-subtitle">#{aTokensAcceso.recuperacion ? 'Solicita un código para establecer una nueva contraseña.' : 'Confirma tu correo para activar tu cuenta de egresado.'}</p>
+                <p:messages showDetail="false"/>
+                <h:panelGroup layout="block" rendered="#{not aTokensAcceso.disponible}" styleClass="registro-no-disponible" pt:role="alert">
+                    Este servicio no está disponible en este momento. Intenta de nuevo más tarde.
+                </h:panelGroup>
+                <h:form id="solicitud" rendered="#{aTokensAcceso.disponible and not aTokensAcceso.solicitado}">
+                    <div class="login-field">
+                        <h:outputLabel for="correo" value="Correo electrónico"/>
+                        <p:inputText id="correo" value="#{aTokensAcceso.correo}" required="true" maxlength="255"
+                                     requiredMessage="Escribe tu correo electrónico." pt:inputmode="email" pt:autocomplete="email"/>
+                    </div>
+                    <p:commandButton value="Enviar código" action="#{aTokensAcceso.solicitar}" ajax="false" styleClass="login-button"/>
+                </h:form>
+                <h:panelGroup layout="block" rendered="#{aTokensAcceso.disponible and aTokensAcceso.solicitado}">
+                    <p class="codigo-correo">Solicitud para <strong><h:outputText value="#{aTokensAcceso.correo}"/></strong></p>
+                    <h:form id="validar">
+                        <div class="login-field">
+                            <h:outputLabel for="codigo" value="Código recibido"/>
+                            <p:inputText id="codigo" value="#{aTokensAcceso.codigo}" required="true" maxlength="8"
+                                         requiredMessage="Escribe el código recibido." validatorMessage="El código debe tener 8 números."
+                                         pt:inputmode="numeric" pt:autocomplete="one-time-code" styleClass="codigo-input" placeholder="00000000">
+                                <f:validateRegex pattern="[0-9]{8}"/>
+                            </p:inputText>
+                            <small>Vence en 10 minutos y se puede usar una sola vez.</small>
+                        </div>
+                        <h:panelGroup layout="block" rendered="#{aTokensAcceso.recuperacion}">
+                            <div class="login-field">
+                                <h:outputLabel for="clave" value="Nueva contraseña"/>
+                                <div class="login-password">
+                                    <p:password id="clave" value="#{aTokensAcceso.clave}" required="true" maxlength="128" redisplay="false"
+                                                requiredMessage="Escribe tu nueva contraseña." pt:autocomplete="new-password"/>
+                                    <button class="login-password-toggle" type="button" aria-controls="validar:clave" aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
+                                </div>
+                                <small>Entre 10 y 128 caracteres.</small>
+                            </div>
+                            <div class="login-field">
+                                <h:outputLabel for="confirmacion" value="Confirmar nueva contraseña"/>
+                                <div class="login-password">
+                                    <p:password id="confirmacion" value="#{aTokensAcceso.confirmacion}" required="true" maxlength="128" redisplay="false"
+                                                requiredMessage="Confirma la nueva contraseña." pt:autocomplete="new-password"/>
+                                    <button class="login-password-toggle" type="button" aria-controls="validar:confirmacion" aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
+                                </div>
+                            </div>
+                        </h:panelGroup>
+                        <p:commandButton value="#{aTokensAcceso.recuperacion ? 'Cambiar contraseña' : 'Confirmar mi correo'}"
+                                         action="#{aTokensAcceso.validar}" ajax="false" styleClass="login-button"/>
+                    </h:form>
+                    <div class="codigo-opciones">
+                        <h:form id="reenvio"><p:commandButton value="Reenviar código" action="#{aTokensAcceso.solicitar}" ajax="false"/></h:form>
+                        <h:form id="otroCorreo"><p:commandButton value="Usar otro correo" action="#{aTokensAcceso.cambiarCorreo}" ajax="false"/></h:form>
+                    </div>
+                    <p class="codigo-ayuda">Puedes solicitar un reenvío después de un minuto. Revisa también la carpeta de spam.</p>
+                </h:panelGroup>
+                <p class="login-registro-enlace"><h:link value="Volver a iniciar sesión" outcome="/login"/></p>
+            </section>
+        </main>
+    </h:body>
+</html>

@@ -5,11 +5,11 @@ La migración `sql/001-datos-laborales-vacantes.sql` agrega salario mensual, mod
 ## Actualizar una base existente
 
 1. Respalda la base usada por el recurso JDBC `GESTION2` de Payara. Confirma el nombre de la base en ese recurso antes de ejecutar el script.
-2. Ejecuta `sql/001-datos-laborales-vacantes.sql` una sola vez en esa base, mediante el editor SQL de NetBeans o tu cliente MySQL.
+2. Ejecuta `sql/script-unico.sql`, que prepara tanto bases nuevas como bases anteriores y omite los cambios ya aplicados.
 3. Verifica con `SHOW COLUMNS FROM Vacante;` que existen las tres columnas.
 4. Ejecuta Clean and Build y Run en NetBeans para desplegar los cambios de Java.
 
-No despliegues esta versión antes de migrar: JPA consultará las columnas nuevas. La creación automática del esquema queda desactivada (`database.action=none`); una instalación nueva necesita el esquema base y después esta migración. Cada compañero debe actualizar su propia base; clonar Git no modifica MySQL.
+No despliegues esta versión antes de migrar: JPA consultará las columnas nuevas. La creación automática del esquema queda desactivada (`database.action=none`); tanto instalaciones nuevas como existentes se preparan con `sql/script-unico.sql`. Cada compañero debe actualizar su propia base; clonar Git no modifica MySQL.
 
 ## Reglas
 

@@ -3,6 +3,9 @@
 
 ## Base de datos
 
-El esquema completo y las migraciones están en [docs/sql](docs/sql/README.md).
-Para una instalación nueva usa `esquema-completo.sql`; para una base existente
-aplica solo las migraciones pendientes. No ejecutes ambas rutas sobre la misma base.
+Las instrucciones están en [docs/sql](docs/sql/README.md).
+Para crear o actualizar la base usa un solo archivo:
+
+```bash
+mysql --default-character-set=utf8mb4 -u root -p < docs/sql/script-unico.sql
+```
