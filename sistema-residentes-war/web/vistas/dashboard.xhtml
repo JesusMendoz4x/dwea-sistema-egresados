@@ -1,77 +1,95 @@
-<ui:composition
-    xmlns="http://www.w3.org/1999/xhtml"
-    xmlns:h="http://xmlns.jcp.org/jsf/html"
-    xmlns:f="http://xmlns.jcp.org/jsf/core"
-    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-    xmlns:p="http://primefaces.org/ui"
-    template="/templates/principal.xhtml">
-
-    <ui:define name="title">
-        Resumen
-    </ui:define>
-<ui:define name="ayudaVista">Resumen general del sistema administrativo.</ui:define>
-
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/principal.xhtml">
+    <ui:define name="title">Dashboard</ui:define>
+    <ui:define name="ayudaVista">Elige qué consulta quieres ver. Todos permite recorrer las cinco tarjetas con las flechas. El rango de fechas se aplica a publicaciones, alcance y detalle por fecha; el resumen y las modalidades muestran totales actuales.</ui:define>
     <ui:define name="content">
-
-
+        <h:outputScript library="js" name="dashboard.js" target="body"/>
         <h:form id="dashboardForm">
-
-            <!-- Resumen general -->
-            <h:panelGroup layout="block" rendered="#{not aDashboard.datosDisponibles}">
-                <p role="alert"><h:outputText value="#{aDashboard.error}"/></p>
+            <div class="dashboard-selector">
+                <div>
+                    <h2>Resumen de consultas</h2>
+                    <p>Elige la información que quieres revisar.</p>
+                </div>
+                <div class="dashboard-selector-campo">
+                    <p:outputLabel for="consulta" value="Mostrar"/>
+                    <p:selectOneMenu id="consulta" value="#{aDashboard.consulta}" styleClass="dashboard-consulta">
+                        <f:selectItem itemLabel="Resumen general" itemValue="resumen"/>
+                        <f:selectItem itemLabel="Publicaciones y visualizaciones" itemValue="publicaciones"/>
+                        <f:selectItem itemLabel="Personas alcanzadas" itemValue="alcance"/>
+                        <f:selectItem itemLabel="Vacantes por modalidad" itemValue="modalidades"/>
+                        <f:selectItem itemLabel="Detalle por fecha" itemValue="detalle"/>
+                        <f:selectItem itemLabel="Todos" itemValue="todos"/>
+                        <p:ajax listener="#{aDashboard.cambiarConsulta}" process="@this" update="consultaContenido"/>
+                    </p:selectOneMenu>
+                </div>
+            </div>
+            <h:panelGroup id="consultaContenido" layout="block">
+                <p:messages showDetail="false"/>
+                <h:panelGroup layout="block" rendered="#{aDashboard.mostrarFechas}" styleClass="dashboard-periodo">
+                    <div>
+                        <h3>Periodo de consulta</h3>
+                        <p>Se incluyen la fecha inicial y la final.</p>
+                    </div>
+                    <div class="dashboard-fechas">
+                        <div>
+                            <p:outputLabel for="desde" value="Desde"/>
+                            <p:calendar id="desde" value="#{aDashboard.desde}" pattern="dd/MM/yyyy"
+                                        navigator="true" required="true" requiredMessage="Selecciona la fecha inicial."
+                                        timeZone="#{aDashboard.zonaHoraria}" maxdate="#{aDashboard.hoy}"
+                                        converterMessage="Escribe una fecha inicial válida (dd/mm/aaaa)."/>
+                        </div>
+                        <div>
+                            <p:outputLabel for="hasta" value="Hasta"/>
+                            <p:calendar id="hasta" value="#{aDashboard.hasta}" pattern="dd/MM/yyyy"
+                                        navigator="true" required="true" requiredMessage="Selecciona la fecha final."
+                                        timeZone="#{aDashboard.zonaHoraria}" maxdate="#{aDashboard.hoy}"
+                                        converterMessage="Escribe una fecha final válida (dd/mm/aaaa)."/>
+                        </div>
+                        <p:commandButton value="Consultar periodo" icon="ui-icon-search"
+                                         action="#{aDashboard.consultar}" process="@this desde hasta" update="consultaContenido"
+                                         styleClass="accion-principal"/>
+                    </div>
+                </h:panelGroup>
+                <h:panelGroup layout="block" rendered="#{aDashboard.mostrarFechas and not empty aDashboard.periodo}">
+                    <p class="dashboard-rango" role="status">
+                        Resultados del <h:outputText value="#{aDashboard.aplicadoDesde}"><f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aDashboard.zonaHoraria}"/></h:outputText>
+                        al <h:outputText value="#{aDashboard.aplicadoHasta}"><f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aDashboard.zonaHoraria}"/></h:outputText>
+                        · Por #{aDashboard.periodo.mensual ? 'mes' : 'día'}
+                    </p>
+                </h:panelGroup>
+                <div class="dashboard-navegacion">
+                    <div role="status" aria-live="polite">
+                        <strong><h:outputText value="#{aDashboard.tituloTarjeta}"/></strong>
+                        <span><h:outputText value="#{aDashboard.numeroTarjeta} de #{aDashboard.totalTarjetas}"/></span>
+                    </div>
+                    <div class="dashboard-flechas">
+                        <p:commandButton title="Tarjeta anterior" icon="ui-icon-triangle-1-w" action="#{aDashboard.anteriorTarjeta}"
+                                         process="@this" update="consultaContenido" disabled="#{not aDashboard.hayAnterior}"/>
+                        <p:commandButton title="Tarjeta siguiente" icon="ui-icon-triangle-1-e" action="#{aDashboard.siguienteTarjeta}"
+                                         process="@this" update="consultaContenido" disabled="#{not aDashboard.haySiguiente}"/>
+                    </div>
+                </div>
+                <h:panelGroup layout="block" styleClass="dashboard-tarjeta dashboard-tarjeta-#{aDashboard.direccionTarjeta}">
+                    <h:panelGroup layout="block" rendered="#{aDashboard.tarjetaActual eq 'resumen'}"><ui:include src="/templates/dashboard/Resumen.xhtml"/></h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{aDashboard.tarjetaActual eq 'publicaciones'}"><ui:include src="/templates/dashboard/Publicaciones.xhtml"/></h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{aDashboard.tarjetaActual eq 'alcance'}"><ui:include src="/templates/dashboard/Alcance.xhtml"/></h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{aDashboard.tarjetaActual eq 'modalidades'}"><ui:include src="/templates/dashboard/Modalidades.xhtml"/></h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{aDashboard.tarjetaActual eq 'detalle'}"><ui:include src="/templates/dashboard/Detalle.xhtml"/></h:panelGroup>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{aDashboard.consulta ne 'todos'}">
+                    <p class="dashboard-nota">Selecciona «Todos» para recorrer las consultas con las flechas.</p>
+                </h:panelGroup>
             </h:panelGroup>
-            <h:panelGroup layout="block" styleClass="dashboard-cards" rendered="#{aDashboard.datosDisponibles}">
-
-                <p:panel header="Vacantes registradas">
-                    <h2><h:outputText value="#{aDashboard.resumen.vacantes}"/></h2>
-                    <h:outputText value="Total registrado"/>
-                </p:panel>
-
-                <p:panel header="Egresados registrados">
-                    <h2><h:outputText value="#{aDashboard.resumen.egresados}"/></h2>
-                    <h:outputText value="Total registrado"/>
-                </p:panel>
-
-                <p:panel header="Mensajes registrados">
-                    <h2><h:outputText value="#{aDashboard.resumen.mensajes}"/></h2>
-                    <h:outputText value="Total registrado"/>
-                </p:panel>
-
-                <p:panel header="Administradores registrados">
-                    <h2><h:outputText value="#{aDashboard.resumen.administradores}"/></h2>
-                    <h:outputText value="Total registrado"/>
-                </p:panel>
-
-                <p:panel header="Eventos registrados"><h2>#{aDashboard.resumen.eventos}</h2></p:panel>
-                <p:panel header="Credenciales pendientes" styleClass="dashboard-pendientes"><h2>#{aDashboard.resumen.credencialesPendientes}</h2></p:panel>
-            </h:panelGroup>
-
-            <!-- Accesos rápidos -->
             <p:panel header="Accesos rápidos" styleClass="dashboard-accesos">
-
-                <p:commandButton styleClass="accion-principal"
-                    value="Publicar vacante"
-                    icon="ui-icon-plus"
-                    type="button"
-                    onclick="window.location='#{request.contextPath}/vistas/vacantes/publicar.xhtml'"/>
-
-                <p:commandButton
-                    value="Consultar vacantes"
-                    icon="ui-icon-search"
-                    type="button"
-                    onclick="window.location='#{request.contextPath}/vistas/vacantes/consultar.xhtml'"/>
-
-                <p:commandButton
-                    value="Credenciales"
-                    icon="ui-icon-person"
-                    type="button"
-                    onclick="window.location='#{request.contextPath}/vistas/credenciales/index.xhtml'"/>
-
+                <p:button value="Publicar vacante" icon="ui-icon-plus" outcome="/vistas/vacantes/publicar"/>
+                <p:button value="Consultar vacantes" icon="ui-icon-search" outcome="/vistas/vacantes/consultar"/>
+                <p:button value="Eventos" outcome="/vistas/comunicacion/eventos"/>
+                <p:button value="Credenciales" outcome="/vistas/credenciales/index"/>
             </p:panel>
-
-            <p:panel header="Accesos de gestión" styleClass="dashboard-accesos"><p:button value="Eventos" outcome="/vistas/comunicacion/eventos"/><p:button value="Credenciales" outcome="/vistas/credenciales/index"/></p:panel>
         </h:form>
-
     </ui:define>
-
 </ui:composition>

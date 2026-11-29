@@ -21,6 +21,43 @@
     const tarjetas = [...listado.querySelectorAll('[data-vacante]')];
     if (tarjetas.length === 0) return;
 
+    // La interfaz solo detecta visibilidad; Java valida y guarda la medición.
+    if ('IntersectionObserver' in window && typeof window.registrarAlcanceVacantes === 'function') {
+        const temporizadores = new Map();
+        const pendientes = new Set();
+        let envio;
+        const observador = new IntersectionObserver(entradas => {
+            for (const entrada of entradas) {
+                const tarjeta = entrada.target;
+                clearTimeout(temporizadores.get(tarjeta));
+                temporizadores.delete(tarjeta);
+                if (!entrada.isIntersecting || entrada.intersectionRatio < .25 || document.hidden) continue;
+                temporizadores.set(tarjeta, setTimeout(() => {
+                    if (document.hidden) return;
+                    pendientes.add(tarjeta.dataset.vacante);
+                    observador.unobserve(tarjeta);
+                    clearTimeout(envio);
+                    envio = setTimeout(() => {
+                        const ids = [...pendientes];
+                        pendientes.clear();
+                        for (let i = 0; i < ids.length; i += 50) {
+                            window.registrarAlcanceVacantes([{name: 'vacantesVistas', value: ids.slice(i, i + 50).join(',')}]);
+                        }
+                    }, 250);
+                }, 1000));
+            }
+        }, {threshold: [0, .25]});
+        tarjetas.forEach(tarjeta => observador.observe(tarjeta));
+        document.addEventListener('visibilitychange', () => {
+            temporizadores.forEach(clearTimeout);
+            temporizadores.clear();
+            if (!document.hidden) tarjetas.forEach(tarjeta => {
+                observador.unobserve(tarjeta);
+                observador.observe(tarjeta);
+            });
+        });
+    }
+
     const buscar = document.getElementById('feedBuscar');
     const lugar = document.getElementById('feedLugar');
     const empresa = document.getElementById('feedEmpresa');

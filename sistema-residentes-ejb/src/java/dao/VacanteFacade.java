@@ -5,6 +5,8 @@
 package dao;
 
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import javax.ejb.Stateless;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -34,6 +36,22 @@ public class VacanteFacade extends AbstractFacade<Vacante> {
                 + "WHERE p.idVacante = v AND p.fechaPublicacion <= CURRENT_DATE) "
                 + "ORDER BY v.vigencia, v.puesto, v.idVacante", Vacante.class)
                 .getResultList();
+    }
+
+    public Map<String, Long> contarPorModalidad() {
+        Map<String, Long> totales = new LinkedHashMap<>();
+        for (String modalidad : new String[]{"Presencial", "Híbrida", "Remota", "Sin especificar", "Otras"})
+            totales.put(modalidad, 0L);
+        List<Object[]> filas = em.createQuery(
+                "SELECT v.modalidad, COUNT(v) FROM Vacante v GROUP BY v.modalidad", Object[].class)
+                .getResultList();
+        for (Object[] fila : filas) {
+            String modalidad = fila[0] == null ? "" : fila[0].toString().trim();
+            String grupo = modalidad.isEmpty() ? "Sin especificar" :
+                    totales.containsKey(modalidad) ? modalidad : "Otras";
+            totales.merge(grupo, ((Number) fila[1]).longValue(), Long::sum);
+        }
+        return totales;
     }
 
     public List<String> sugerirPuestos() {

@@ -6,6 +6,8 @@ package logneg;
 
 import dao.AdministradorFacade;
 import dao.EventoFacade;
+import dao.EmpresaFacade;
+import dao.NotificacionFacade;
 import dao.CredencialFacade;
 import modelo.Credencial;
 import dao.EgresadoFacade;
@@ -37,12 +39,15 @@ public class MAdministrador {
     @EJB
     private MensajeFacade mensajeFacade;
 
+    @EJB private EmpresaFacade empresas;
+    @EJB private NotificacionFacade notificaciones;
     @EJB private EventoFacade eventos;
     @EJB private CredencialFacade credenciales;
     public ResumenDashboard consultarResumen() {
         int pendientes=0;for(Credencial c:credenciales.findAll())if("Pendiente".equals(c.getEstado()))pendientes++;
         return new ResumenDashboard(vacanteFacade.count(), egresadoFacade.count(),
-                mensajeFacade.count(), administradorFacade.count(), eventos.count(), pendientes);
+                mensajeFacade.count(), administradorFacade.count(), eventos.count(), pendientes,
+                empresas.count(), notificaciones.contarAvisos(), vacanteFacade.contarPorModalidad());
     }
 
     public List<Administrador> getAdministrador() {

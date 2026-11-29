@@ -1,0 +1,69 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+            <h2 class="dashboard-subtitulo">Resumen general</h2>
+            <p class="dashboard-nota">Totales del sistema, independientes del periodo seleccionado.</p>
+            <h:panelGroup layout="block" rendered="#{not aDashboard.datosDisponibles}">
+                <p role="alert"><h:outputText value="#{aDashboard.error}"/></p>
+            </h:panelGroup>
+            <h:panelGroup layout="block" styleClass="dashboard-cards dashboard-resumen" rendered="#{aDashboard.datosDisponibles}">
+                <p:panel header="Egresados registrados">
+                    <div class="dashboard-total">
+                        <h2><h:outputText value="#{aDashboard.resumen.egresados}"/></h2>
+                        <span class="dashboard-total-icono" aria-hidden="true"><span class="ui-icon ui-icon-person"> </span></span>
+                    </div>
+                </p:panel>
+                <p:panel header="Empresas registradas">
+                    <div class="dashboard-total">
+                        <h2><h:outputText value="#{aDashboard.resumen.empresas}"/></h2>
+                        <span class="dashboard-total-icono" aria-hidden="true"><span class="ui-icon ui-icon-home"> </span></span>
+                    </div>
+                </p:panel>
+                <p:panel header="Vacantes registradas">
+                    <div class="dashboard-total">
+                        <h2><h:outputText value="#{aDashboard.resumen.vacantes}"/></h2>
+                        <span class="dashboard-total-icono" aria-hidden="true"><span class="ui-icon ui-icon-suitcase"> </span></span>
+                    </div>
+                </p:panel>
+                <p:panel header="Avisos registrados">
+                    <div class="dashboard-total">
+                        <h2><h:outputText value="#{aDashboard.resumen.avisos}"/></h2>
+                        <span class="dashboard-total-icono" aria-hidden="true"><span class="ui-icon ui-icon-flag"> </span></span>
+                    </div>
+                </p:panel>
+                <p:panel header="Eventos registrados">
+                    <div class="dashboard-total">
+                        <h2><h:outputText value="#{aDashboard.resumen.eventos}"/></h2>
+                        <span class="dashboard-total-icono" aria-hidden="true"><span class="ui-icon ui-icon-calendar"> </span></span>
+                    </div>
+                </p:panel>
+                <p:panel header="Credenciales pendientes" styleClass="dashboard-pendientes">
+                    <div class="dashboard-total">
+                        <h2><h:outputText value="#{aDashboard.resumen.credencialesPendientes}"/></h2>
+                        <span class="dashboard-total-icono" aria-hidden="true"><span class="ui-icon ui-icon-note"> </span></span>
+                    </div>
+                </p:panel>
+                <p:panel header="Mensajes registrados">
+                    <div class="dashboard-total">
+                        <h2><h:outputText value="#{aDashboard.resumen.mensajes}"/></h2>
+                        <span class="dashboard-total-icono" aria-hidden="true"><span class="ui-icon ui-icon-comment"> </span></span>
+                    </div>
+                </p:panel>
+                <p:panel header="Administradores registrados">
+                    <div class="dashboard-total">
+                        <h2><h:outputText value="#{aDashboard.resumen.administradores}"/></h2>
+                        <span class="dashboard-total-icono" aria-hidden="true"><span class="ui-icon ui-icon-key"> </span></span>
+                    </div>
+                </p:panel>
+            </h:panelGroup>
+
+
+<h:panelGroup layout="block" rendered="#{aDashboard.datosDisponibles}">
+                    <section class="dashboard-grafica" aria-labelledby="tituloRegistros">
+                        <h3 id="tituloRegistros">Registros por sección</h3>
+                        <p:chart type="bar" widgetVar="dashboardRegistros" model="#{aDashboard.registrosGrafica}" style="height:300px"/>
+                        <p class="dashboard-nota">Compara las cantidades de egresados, empresas, vacantes, avisos y eventos del resumen superior.</p>
+                    </section>
+</h:panelGroup>
+</ui:composition>

@@ -23,8 +23,9 @@ El procesamiento del metamodelo JPA se desactivó porque no se utiliza en el có
 - No elimina ni sobrescribe los datos de ejemplo existentes. La contraseña del
   administrador inicial se sincroniza con la clave fija en cada despliegue.
 
-La unidad JPA existente utiliza creación de esquema y crea las tablas nuevas
-al desplegar. No se agregó ninguna operación DROP ni recreación de datos.
+La creación automática de esquema JPA está desactivada. Para una instalación
+nueva usa `sql/esquema-completo.sql`; para actualizar una base existente aplica
+las migraciones pendientes. Las instrucciones están en `sql/README.md`.
 
 ## Acceso inicial
 

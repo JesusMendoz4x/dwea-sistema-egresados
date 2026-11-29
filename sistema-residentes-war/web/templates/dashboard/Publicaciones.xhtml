@@ -1,0 +1,22 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+<h:panelGroup layout="block" rendered="#{not empty aDashboard.periodo}">
+    <div class="dashboard-indicadores dashboard-indicadores-dos">
+        <div class="dashboard-indicador"><span>Vacantes publicadas</span><strong>#{aDashboard.periodo.totalPublicadas}</strong><small>Primera publicación en el periodo</small></div>
+        <div class="dashboard-indicador"><span>Visualizaciones</span><strong>#{aDashboard.alcanceDisponible ? aDashboard.alcance.visualizaciones : '—'}</strong><small>Una por egresado, vacante y día</small></div>
+    </div>
+                    <section class="dashboard-grafica" aria-labelledby="tituloPublicaciones">
+                        <h3 id="tituloPublicaciones">Publicaciones y visualizaciones</h3>
+                        <p class="dashboard-nota">Compara las vacantes nuevas con las visualizaciones registradas. Las visitas también pueden corresponder a vacantes publicadas antes.</p>
+                        <p:chart type="bar" widgetVar="dashboardPublicaciones" model="#{aDashboard.publicacionesGrafica}" style="height:300px"/>
+                        <h:panelGroup rendered="#{not aDashboard.alcanceDisponible}">
+                            <p class="dashboard-nota">Solo se muestran las publicaciones: las visualizaciones aún no están disponibles.</p>
+                        </h:panelGroup>
+                        <h:panelGroup rendered="#{aDashboard.periodo.totalPublicadas eq 0}">
+                            <p class="dashboard-nota">No hubo publicaciones en este periodo.</p>
+                        </h:panelGroup>
+                    </section></h:panelGroup>
+<h:panelGroup rendered="#{empty aDashboard.periodo}"><p role="alert">No se pudieron cargar las publicaciones. Vuelve a consultar el periodo.</p></h:panelGroup>
+</ui:composition>

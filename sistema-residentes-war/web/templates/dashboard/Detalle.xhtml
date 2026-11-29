@@ -1,0 +1,14 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+<p class="dashboard-nota">Valores exactos de publicaciones, visualizaciones y personas distintas por fecha.</p>
+<h:panelGroup layout="block" rendered="#{not empty aDashboard.periodo}">                <p:dataTable value="#{aDashboard.filasPeriodo}" var="fila" styleClass="tabla-gestion" rows="12"
+                             paginator="true" paginatorPosition="bottom" emptyMessage="Sin resultados.">
+                    <p:column headerText="Periodo"><h:outputText value="#{fila.etiqueta}"/></p:column>
+                    <p:column headerText="Vacantes publicadas"><h:outputText value="#{fila.publicaciones}"/></p:column>
+                    <p:column headerText="Visualizaciones"><h:outputText value="#{fila.visualizaciones}"/></p:column>
+                    <p:column headerText="Personas distintas"><h:outputText value="#{fila.alcance}"/></p:column>
+                </p:dataTable></h:panelGroup>
+<h:panelGroup rendered="#{empty aDashboard.periodo}"><p role="alert">No se pudo cargar el periodo. Vuelve a consultarlo.</p></h:panelGroup>
+</ui:composition>

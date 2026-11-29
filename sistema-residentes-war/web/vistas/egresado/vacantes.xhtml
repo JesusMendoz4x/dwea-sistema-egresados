@@ -1,12 +1,13 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 template="/templates/portal-egresado.xhtml">
     <ui:define name="title">Feed</ui:define>
     <ui:define name="estilosVista">
-        <script src="#{request.contextPath}/resource/js/feed-vacantes.js" defer="defer"></script>
+        <script src="#{request.contextPath}/resource/js/feed-vacantes.js?v=alcance-1" defer="defer"></script>
     </ui:define>
     <ui:define name="busquedaNavbar">
         <div class="feed-busqueda" role="search" hidden="hidden">
@@ -17,6 +18,10 @@
         </div>
     </ui:define>
     <ui:define name="content">
+        <h:form id="alcanceVacantesForm">
+            <p:remoteCommand name="registrarAlcanceVacantes" action="#{aAlcanceVacantes.registrar}"
+                             process="@this" global="false"/>
+        </h:form>
         <div class="feed-distribucion">
             <aside id="feedFiltros" class="feed-filtros" aria-labelledby="feedFiltrosTitulo" hidden="hidden">
                 <div class="feed-filtros-cabecera">

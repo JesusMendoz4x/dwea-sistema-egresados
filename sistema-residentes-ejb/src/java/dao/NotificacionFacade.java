@@ -33,6 +33,11 @@ public class NotificacionFacade extends AbstractFacade<Notificacion> {
                 .getResultList();
     }
 
+    public long contarAvisos() {
+        return em.createQuery("SELECT COUNT(n) FROM Notificacion n WHERE n.tipo = :tipo", Long.class)
+                .setParameter("tipo", "Aviso").getSingleResult();
+    }
+
     public NotificacionFacade() {
         super(Notificacion.class);
     }
