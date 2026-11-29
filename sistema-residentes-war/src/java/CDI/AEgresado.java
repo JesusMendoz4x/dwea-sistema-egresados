@@ -17,6 +17,7 @@ public class AEgresado implements Serializable {
     private Egresado actual = new Egresado();
     private List<Egresado> registros = Collections.emptyList();
     private Integer idUsuario;
+    private String estado;
     private List<Usuario> opcionesUsuario = Collections.emptyList();
     private void error(Exception ex) {
         java.util.logging.Logger.getLogger(getClass().getName()).log(java.util.logging.Level.WARNING, "Operación fallida", ex);
@@ -36,6 +37,7 @@ public class AEgresado implements Serializable {
         if (!AccesoVista.permitir("/vistas/egresados/gestionEgresados.xhtml", true)) return;
  actual = new Egresado();
         idUsuario = null;
+        estado = null;
     }
     public void editar(Egresado dato) {
         if (!AccesoVista.permitir("/vistas/egresados/gestionEgresados.xhtml", true)) return;
@@ -46,11 +48,18 @@ public class AEgresado implements Serializable {
         actual.setIdUsuario(dato.getIdUsuario());
 
         idUsuario = dato.getIdUsuario() == null ? null : dato.getIdUsuario().getIdUsuario();
+        estado = dato.getIdUsuario() == null ? null : dato.getIdUsuario().getEstado();
     }
     public void guardar() {
         if (!AccesoVista.permitir("/vistas/egresados/gestionEgresados.xhtml", true)) return;
 
-        try { servicio.guardar(actual, idUsuario); nuevo(); cargar();
+        try {
+            if (actual.getIdEgresado() == null) {
+                throw new IllegalArgumentException("Selecciona un egresado de la tabla para editarlo. Los nuevos egresados se registran en Administración → Usuarios y roles.");
+            }
+            servicio.actualizar(actual, estado);
+            nuevo();
+            cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro guardado."));
         } catch (Exception ex) { error(ex); }
     }
@@ -58,6 +67,8 @@ public class AEgresado implements Serializable {
     public List<Egresado> getRegistros() { return registros; }
     public Integer getIdUsuario() { return idUsuario; }
     public void setIdUsuario(Integer value) { idUsuario = value; }
+    public String getEstado() { return estado; }
+    public void setEstado(String value) { estado = value; }
     public List<Usuario> getOpcionesUsuario() { return opcionesUsuario; }
     public void eliminar(Egresado dato) {
         if (!AccesoVista.permitir("/vistas/egresados/gestionEgresados.xhtml", true)) return;

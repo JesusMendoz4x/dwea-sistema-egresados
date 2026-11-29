@@ -1,4 +1,5 @@
 package CDI;
+import logneg.MCatalogo;
 import logneg.MUsuario;
 import modelo.*;
 import java.util.*;
@@ -14,8 +15,11 @@ import javax.inject.Named;
 public class AUsuario implements Serializable {
     private static final long serialVersionUID = 1L;
     @EJB private MUsuario servicio;
+    @EJB private MCatalogo catalogos;
     private String clave;
+    private String nuevaCarrera;
     public String getClave(){return clave;}public void setClave(String valor){clave=valor;}
+    public String getNuevaCarrera(){return nuevaCarrera;}public void setNuevaCarrera(String valor){nuevaCarrera=valor;}
     private Usuario actual = new Usuario();
     private List<Usuario> registros = Collections.emptyList();
     private void error(Exception ex) {
@@ -47,6 +51,15 @@ public class AUsuario implements Serializable {
         actual.setAñoEgreso(dato.getAñoEgreso());
         actual.setRol(dato.getRol());
 
+    }
+    public void agregarCarrera() {
+        if (!AccesoVista.permitir("/vistas/administracion/usuarios.xhtml", true)) return;
+        try {
+            catalogos.agregar("carreras", nuevaCarrera);
+            actual.setCarrera(nuevaCarrera.trim());
+            nuevaCarrera = null;
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Carrera agregada."));
+        } catch (Exception ex) { error(ex); }
     }
     public void guardar() {
         if (!AccesoVista.permitir("/vistas/administracion/usuarios.xhtml", true)) return;

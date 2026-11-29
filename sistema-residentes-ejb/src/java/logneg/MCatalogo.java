@@ -13,4 +13,10 @@ import javax.ejb.*;
  public void validar(String categoria,String valor) {
   if(valor==null || !consultar(categoria).contains(valor)) throw new IllegalArgumentException("Selecciona un valor válido para "+categoria+".");
  }
+ public void agregar(String categoria,String valor) {
+  String limpio=valor==null?"":valor.trim();
+  if(limpio.isEmpty()) throw new IllegalArgumentException("El valor no puede estar vacío.");
+  for(String existente:consultar(categoria)) if(existente.equalsIgnoreCase(limpio)) return;
+  Catalogo c=new Catalogo();c.setCategoria(categoria);c.setValor(limpio);dao.create(c);
+ }
 }

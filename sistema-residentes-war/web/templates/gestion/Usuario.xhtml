@@ -98,6 +98,7 @@
                                     itemValue="#{null}"
                                     noSelectionOption="true"/>
                                 <f:selectItems value="#{aCatalogos.roles}"/>
+                                <p:ajax update="panelRolDatos"/>
                             </p:selectOneMenu>
                         </div>
                         <div>
@@ -122,6 +123,72 @@
                         </div>
                     </div>
                 </fieldset>
+                <h:panelGroup id="panelRolDatos" layout="block">
+                    <h:panelGroup layout="block" rendered="#{aUsuario.actual.rol eq 'Egresado'}">
+                        <fieldset>
+                            <legend>Datos de egresado</legend>
+                            <div class="gestion-grid" style="display:flex; flex-direction:column; gap:14px;">
+                                <div>
+                                    <h:outputLabel for="campoCarrera" value="Carrera"/>
+                                    <p:selectOneMenu
+                                        id="campoCarrera"
+                                        value="#{aUsuario.actual.carrera}"
+                                        required="true"
+                                        label="Carrera">
+                                        <f:selectItem
+                                            itemLabel="Selecciona..."
+                                            itemValue="#{null}"
+                                            noSelectionOption="true"/>
+                                        <f:selectItems value="#{aCatalogos.carreras}"/>
+                                        <f:selectItem
+                                            itemLabel="+ Agregar nueva carrera..."
+                                            itemValue="__NUEVA__"/>
+                                        <p:ajax update="panelNuevaCarrera"/>
+                                    </p:selectOneMenu>
+                                    <h:panelGroup id="panelNuevaCarrera" layout="block">
+                                        <h:panelGroup layout="block" rendered="#{aUsuario.actual.carrera eq '__NUEVA__'}" style="display:flex; gap:8px; margin-top:8px;">
+                                            <p:inputText
+                                                value="#{aUsuario.nuevaCarrera}"
+                                                placeholder="Nombre de la nueva carrera"
+                                                maxlength="255"/>
+                                            <p:commandButton
+                                                value="Agregar"
+                                                action="#{aUsuario.agregarCarrera}"
+                                                process="panelNuevaCarrera"
+                                                update="campoCarrera panelNuevaCarrera mensajes"
+                                                icon="ui-icon-plus"/>
+                                        </h:panelGroup>
+                                    </h:panelGroup>
+                                </div>
+                                <div>
+                                    <h:outputLabel for="campoAnioEgreso" value="Año de egreso"/>
+                                    <p:inputText
+                                        id="campoAnioEgreso"
+                                        value="#{aUsuario.actual.añoEgreso}"
+                                        required="true"
+                                        label="Año de egreso"
+                                        maxlength="4"/>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{aUsuario.actual.rol eq 'Administrador'}">
+                        <fieldset>
+                            <legend>Datos de administrador</legend>
+                            <div class="gestion-grid">
+                                <div>
+                                    <h:outputLabel for="campoTarjeta" value="Número de tarjeta"/>
+                                    <p:inputText
+                                        id="campoTarjeta"
+                                        value="#{aUsuario.actual.numeroTarjeta}"
+                                        required="true"
+                                        label="Número de tarjeta"
+                                        maxlength="20"/>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </h:panelGroup>
+                </h:panelGroup>
             </div>
             <div class="gestion-actions">
                 <p:commandButton
