@@ -1,60 +1,28 @@
-# Correo Gmail desde un archivo local
+# Configuración del correo Gmail
 
-El correo y la clave se configuran en **un archivo fuera del repositorio**:
+El archivo compartido está dentro del módulo EJB:
 
 ```text
-~/.config/sistema-residentes/correo.properties
+sistema-residentes-ejb/src/conf/correo.properties
 ```
 
-En la máquina actual es `/home/jesusmn/.config/sistema-residentes/correo.properties` y ya está creado. Edita solo estos valores en ese archivo:
+Se entrega con los valores vacíos:
 
 ```properties
-correo.usuario=tu-cuenta@gmail.com
-correo.clave=TU_CLAVE_DE_APLICACION
+correo.usuario=
+correo.clave=
 ```
 
-Sustituye el correo y la clave por los tuyos. Puedes pegar la clave de aplicación de Google con sus espacios de agrupación: Java los elimina al leerla. No utilices la contraseña normal de tu cuenta.
+Cada compañero rellena su copia con el Gmail remitente y su contraseña de aplicación de Google, **sin comillas**. Después ejecuta **Clean and Build → Run**. NetBeans empaqueta el archivo como `META-INF/correo.properties` en el EJB, por lo que funciona en Linux y Windows sin buscar carpetas externas. Cambiar este archivo requiere volver a construir y desplegar.
 
-El host, puerto y seguridad ya están definidos en Java: `smtp.gmail.com`, puerto `587`, STARTTLS obligatorio y comprobación de identidad del servidor. No necesitas crear el recurso JavaMail en Payara ni ejecutar el script de configuración para usar este archivo.
+El archivo que se comparte en Git debe conservar los valores vacíos. No hagas commit de la copia rellenada ni compartas el EAR/JAR que contiene credenciales reales.
 
-## Editarlo en tu máquina
-
-Desde cualquier terminal:
-
-```bash
-nano ~/.config/sistema-residentes/correo.properties
-```
-
-Guarda el archivo. Después de desplegar los cambios Java con **Clean and Build → Run**, el servicio vuelve a leer este archivo en cada envío; modificar solo sus valores no requiere compilar otra vez.
-
-No pegues el contenido con credenciales en el chat ni lo copies dentro del repositorio. La copia privada tiene permisos de lectura/escritura solo para su propietario. `.gitignore` no necesita cambios porque este archivo está fuera del proyecto.
-
-## En otra máquina
-
-La plantilla compartible `config/correo.properties.example` está vacía. Cada persona que vaya a enviar correos desde su Payara prepara su copia local:
-
-```bash
-mkdir -p ~/.config/sistema-residentes
-cp -n config/correo.properties.example ~/.config/sistema-residentes/correo.properties
-chmod 600 ~/.config/sistema-residentes/correo.properties
-```
-
-Después completa los valores en la copia local. La ruta se calcula a partir del usuario que ejecuta Payara. Si Payara corre con otro usuario o necesita otra ubicación, configura en sus opciones JVM:
-
-```text
--Dsistema.correo.config=/ruta/privada/correo.properties
-```
-
-No se coloca la clave en esa opción, solo la ruta.
+La clave es la contraseña de aplicación de Google, no la contraseña normal de Gmail. El código acepta los espacios de agrupación de esa clave. Host, puerto y TLS ya están definidos: `smtp.gmail.com:587`, STARTTLS obligatorio y comprobación de identidad del servidor. No es necesario configurar JavaMail en Payara cuando este archivo está completo.
 
 ## Compatibilidad con la configuración anterior
 
-Si no existe el archivo local, el servicio intenta usar `mail/Egresados`, el recurso JNDI de Payara. Si existe un archivo incompleto o inválido, informa del error en lugar de usar silenciosamente otras credenciales. La ausencia de configuración no impide desplegar: se busca al enviar.
+Si el archivo del EJB está vacío, Java conserva como alternativa `~/.config/sistema-residentes/correo.properties` del usuario que ejecuta Payara. Tu configuración privada existente no se borra ni se copia al repositorio. Si tampoco existe, intenta usar el recurso `mail/Egresados` de Payara.
 
-El script `scripts/configurar-correo-gmail.sh` sigue disponible como alternativa para quienes prefieran el recurso de Payara y su alias cifrado. No es necesario ejecutarlo al usar el archivo local.
+La propiedad JVM `-Dsistema.correo.config=/ruta/privada/correo.properties` permite elegir expresamente un archivo externo y tiene prioridad sobre el archivo del EJB. Si se rellena solo uno de los dos valores del archivo del EJB, se informa de configuración incompleta en vez de usar otras credenciales silenciosamente.
 
-## Estado de la integración
-
-`logneg/MCorreo.java` y `ConfiguracionCorreo.java` preparan el envío. El registro, la confirmación y la recuperación ya usan este servicio. Los códigos se envían en segundo plano después del commit. Falta comprobar la entrega real con Gmail y Payara; las pruebas aisladas no envían correos.
-
-Las pruebas preparan mensajes y cargan configuraciones ficticias sin conectarse a SMTP.
+El registro y la recuperación envían los códigos en segundo plano después de guardar la operación. Una lectura correcta de las propiedades no garantiza autenticación SMTP ni entrega real: esa comprobación se realiza al solicitar el código desde la aplicación. Si falla el envío, la cuenta queda pendiente y puede solicitarse un reenvío después de un minuto.

@@ -39,6 +39,15 @@ public class CorreoArchivoTest {
                 verificar(!esperado.getMessage().contains("ZZZZ") && esperado.getCause() == null,
                         "Un error de lectura no revela el contenido del archivo privado");
             }
+            java.util.Properties vacias = new java.util.Properties();
+            verificar(ConfiguracionCorreo.desdePropiedades(vacias, true) == null,
+                    "El archivo vacío del EJB permite mantener la configuración privada anterior");
+            vacias.setProperty("correo.usuario", "ejemplo@gmail.com");
+            try { ConfiguracionCorreo.desdePropiedades(vacias, true); throw new AssertionError("Debió rechazar archivo del EJB incompleto"); }
+            catch (MessagingException esperado) { comprobaciones++; }
+            vacias.setProperty("correo.clave", "abcd efgh ijkl mnop");
+            verificar("ejemplo@gmail.com".equals(ConfiguracionCorreo.desdePropiedades(vacias, true).getProperty("mail.from")),
+                    "Acepta la configuración completa compartible en el módulo EJB");
             System.out.println(comprobaciones + " comprobaciones de configuración local correctas; ningún envío realizado");
         } finally { Files.deleteIfExists(archivo); Files.deleteIfExists(carpeta); }
     }

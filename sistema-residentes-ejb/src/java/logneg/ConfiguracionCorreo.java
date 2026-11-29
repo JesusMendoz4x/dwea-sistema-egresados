@@ -2,6 +2,8 @@ package logneg;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,7 +15,7 @@ import javax.mail.MessagingException;
 import javax.mail.PasswordAuthentication;
 import javax.mail.Session;
 
-/** Lee el archivo privado local, nunca un recurso empaquetado dentro del proyecto. */
+/** Lee la configuración del módulo EJB; conserva el archivo externo como alternativa. */
 final class ConfiguracionCorreo {
     private ConfiguracionCorreo() { }
 
@@ -22,6 +24,23 @@ final class ConfiguracionCorreo {
         return configurada == null || configurada.trim().isEmpty()
                 ? Paths.get(System.getProperty("user.home"), ".config", "sistema-residentes", "correo.properties")
                 : Paths.get(configurada);
+    }
+
+    static Session configurada() throws MessagingException {
+        String externa = System.getProperty("sistema.correo.config");
+        if (externa != null && !externa.trim().isEmpty()) return cargar(ruta());
+        InputStream recurso = ConfiguracionCorreo.class.getResourceAsStream("/META-INF/correo.properties");
+        if (recurso != null) {
+            try (Reader lector = new InputStreamReader(recurso, StandardCharsets.UTF_8)) {
+                Properties propiedades = new Properties();
+                propiedades.load(lector);
+                Session incluida = desdePropiedades(propiedades, true);
+                if (incluida != null) return incluida;
+            } catch (IOException | IllegalArgumentException ex) {
+                throw new MessagingException("No se pudo leer correo.properties del módulo EJB.");
+            }
+        }
+        return cargar(ruta());
     }
 
     static Session cargar(Path ruta) throws MessagingException {
@@ -34,10 +53,15 @@ final class ConfiguracionCorreo {
             // No incluir la línea inválida ni el contenido del archivo en la excepción.
             throw new MessagingException("No se pudo leer el archivo local de correo.");
         }
+        return desdePropiedades(archivo, false);
+    }
+
+    static Session desdePropiedades(Properties archivo, boolean permitirVacio) throws MessagingException {
         final String usuario = archivo.getProperty("correo.usuario", "").trim().toLowerCase(Locale.ROOT);
         final String clave = archivo.getProperty("correo.clave", "").replace(" ", "");
+        if (permitirVacio && usuario.isEmpty() && clave.isEmpty()) return null;
         if (!usuario.matches("[a-z0-9._%+-]+@gmail\\.com") || clave.isEmpty())
-            throw new MessagingException("Completa correo.usuario y correo.clave en el archivo local de correo.");
+            throw new MessagingException("Completa correo.usuario y correo.clave en correo.properties.");
         Properties smtp = new Properties();
         smtp.setProperty("mail.smtp.host", "smtp.gmail.com");
         smtp.setProperty("mail.smtp.port", "587");
