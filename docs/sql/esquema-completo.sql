@@ -118,10 +118,12 @@ CREATE TABLE `Notificacion` (
     `idNotificacion` INT NOT NULL AUTO_INCREMENT,
     `titulo` VARCHAR(255) NULL,
     `tipo` VARCHAR(255) NULL,
-    `cuerpo` VARCHAR(255) NULL,
+    `cuerpo` VARCHAR(1000) NULL,
+    `alcance` VARCHAR(20) NULL,
+    `carrera` VARCHAR(255) NULL,
     `enlaceDirecto` VARCHAR(255) NULL,
     `fechaEmision` DATE NULL,
-    `idUsuario` INT NOT NULL,
+    `idUsuario` INT NULL,
     PRIMARY KEY (`idNotificacion`),
     CONSTRAINT `fk_notificacion_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -180,4 +182,16 @@ CREATE TABLE `TokenAcceso` (
     PRIMARY KEY (`idTokenAcceso`),
     UNIQUE KEY `uk_token_cuenta_tipo` (`idCuentaAcceso`, `tipo`),
     CONSTRAINT `fk_token_cuenta` FOREIGN KEY (`idCuentaAcceso`) REFERENCES `CuentaAcceso` (`idCuentaAcceso`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `NotificacionLeida` (
+    `idNotificacionLeida` BIGINT NOT NULL AUTO_INCREMENT,
+    `idNotificacion` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    `fechaLectura` DATETIME NOT NULL,
+    PRIMARY KEY (`idNotificacionLeida`),
+    UNIQUE KEY `uk_notificacion_leida_usuario` (`idNotificacion`, `idUsuario`),
+    KEY `ix_notificacion_leida_usuario` (`idUsuario`, `idNotificacion`),
+    CONSTRAINT `fk_notificacion_leida_notificacion` FOREIGN KEY (`idNotificacion`) REFERENCES `Notificacion` (`idNotificacion`) ON DELETE CASCADE,
+    CONSTRAINT `fk_notificacion_leida_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

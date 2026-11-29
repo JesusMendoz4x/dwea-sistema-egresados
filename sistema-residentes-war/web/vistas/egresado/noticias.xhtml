@@ -6,25 +6,56 @@
                 template="/templates/portal-egresado.xhtml">
     <ui:define name="title">Noticias</ui:define>
     <ui:define name="content">
-        <h1 class="feed-titulo">Próximos eventos</h1>
-        <h:panelGroup layout="block" rendered="#{empty aPortalComunicacion.proximosEventos and not aPortalComunicacion.errorEventos}">
-            Por el momento no hay eventos próximos.
-        </h:panelGroup>
-        <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorEventos}">
-            No pudimos cargar los eventos. Inténtalo más tarde.
-        </h:panelGroup>
-        <ui:repeat value="#{aPortalComunicacion.proximosEventos}" var="evento">
-            <article class="vacante">
-                <h2><h:outputText value="#{evento.titulo}"/></h2>
-                <p class="empresa"><h:outputText value="#{evento.tipo}"/></p>
-                <p>
-                    <h:outputText value="#{evento.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="#{aPortalComunicacion.zonaHoraria}"/></h:outputText>
-                    · <h:outputText value="#{evento.sede}"/>
-                </p>
-                <h:panelGroup layout="block" styleClass="detalle" rendered="#{not empty evento.descripcion}">
-                    <h:outputText value="#{evento.descripcion}"/>
-                </h:panelGroup>
-            </article>
-        </ui:repeat>
+        <section class="portal-seccion-noticias" aria-labelledby="tituloPublicaciones">
+            <h1 class="feed-titulo" id="tituloPublicaciones">Noticias y logros institucionales</h1>
+            <h:panelGroup layout="block" rendered="#{empty aPortalComunicacion.publicaciones and not aPortalComunicacion.errorPublicaciones}">
+                Por el momento no hay noticias o logros publicados.
+            </h:panelGroup>
+            <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorPublicaciones}">
+                No pudimos cargar las noticias y logros. Inténtalo más tarde.
+            </h:panelGroup>
+            <ui:repeat value="#{aPortalComunicacion.publicaciones}" var="pub">
+                <article class="vacante portal-publicacion">
+                    <div class="portal-publicacion-meta">
+                        <span class="portal-etiqueta portal-etiqueta-tipo">
+                            <h:outputText value="#{aPortalComunicacion.etiquetaTipo(pub)}"/>
+                        </span>
+                        <span class="portal-etiqueta portal-etiqueta-alcance">
+                            <h:outputText value="#{aPortalComunicacion.etiquetaAlcance(pub)}"/>
+                        </span>
+                        <time class="portal-aviso-fecha">
+                            <h:outputText value="#{pub.fechaEmision}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalComunicacion.zonaHoraria}"/>
+                            </h:outputText>
+                        </time>
+                    </div>
+                    <h2><h:outputText value="#{pub.titulo}"/></h2>
+                    <p class="detalle"><h:outputText value="#{pub.cuerpo}"/></p>
+                </article>
+            </ui:repeat>
+        </section>
+
+        <section class="portal-seccion-eventos" aria-labelledby="tituloEventos">
+            <h2 class="feed-titulo" id="tituloEventos">Próximos eventos</h2>
+            <h:panelGroup layout="block" rendered="#{empty aPortalComunicacion.proximosEventos and not aPortalComunicacion.errorEventos}">
+                Por el momento no hay eventos próximos.
+            </h:panelGroup>
+            <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorEventos}">
+                No pudimos cargar los eventos. Inténtalo más tarde.
+            </h:panelGroup>
+            <ui:repeat value="#{aPortalComunicacion.proximosEventos}" var="evento">
+                <article class="vacante">
+                    <h2><h:outputText value="#{evento.titulo}"/></h2>
+                    <p class="empresa"><h:outputText value="#{evento.tipo}"/></p>
+                    <p>
+                        <h:outputText value="#{evento.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="#{aPortalComunicacion.zonaHoraria}"/></h:outputText>
+                        · <h:outputText value="#{evento.sede}"/>
+                    </p>
+                    <h:panelGroup layout="block" styleClass="detalle" rendered="#{not empty evento.descripcion}">
+                        <h:outputText value="#{evento.descripcion}"/>
+                    </h:panelGroup>
+                </article>
+            </ui:repeat>
+        </section>
     </ui:define>
 </ui:composition>

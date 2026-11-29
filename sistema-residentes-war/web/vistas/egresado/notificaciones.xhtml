@@ -4,9 +4,14 @@
                 xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 template="/templates/portal-egresado.xhtml">
-    <ui:define name="title">Notificaciones</ui:define>
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:event type="preRenderView" listener="#{aPortalComunicacion.marcarAvisosComoLeidosAlEntrar}"/>
+        </f:metadata>
+    </ui:define>
+    <ui:define name="title">Avisos</ui:define>
     <ui:define name="content">
-        <h1 class="feed-titulo">Avisos personales</h1>
+        <h1 class="feed-titulo">Avisos</h1>
         <h:panelGroup layout="block" rendered="#{empty aPortalComunicacion.avisos and not aPortalComunicacion.errorAvisos}">
             Todavía no tienes avisos.
         </h:panelGroup>
@@ -14,11 +19,20 @@
             No pudimos cargar tus avisos. Inténtalo más tarde.
         </h:panelGroup>
         <ui:repeat value="#{aPortalComunicacion.avisos}" var="aviso">
-            <article class="vacante">
+            <article class="vacante portal-publicacion #{aPortalComunicacion.isAvisoNoLeido(aviso) ? 'portal-aviso-no-leido' : ''}">
+                <div class="portal-publicacion-meta">
+                    <h:panelGroup styleClass="portal-etiqueta portal-etiqueta-nuevo"
+                                  rendered="#{aPortalComunicacion.isAvisoNoLeido(aviso)}">Nuevo</h:panelGroup>
+                    <span class="portal-etiqueta portal-etiqueta-alcance">
+                        <h:outputText value="#{aPortalComunicacion.etiquetaAlcance(aviso)}"/>
+                    </span>
+                    <time class="portal-aviso-fecha">
+                        <h:outputText value="#{aviso.fechaEmision}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalComunicacion.zonaHoraria}"/>
+                        </h:outputText>
+                    </time>
+                </div>
                 <h2><h:outputText value="#{aviso.titulo}"/></h2>
-                <p class="empresa">
-                    <h:outputText value="#{aviso.fechaEmision}"><f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalComunicacion.zonaHoraria}"/></h:outputText>
-                </p>
                 <p class="detalle"><h:outputText value="#{aviso.cuerpo}"/></p>
             </article>
         </ui:repeat>
