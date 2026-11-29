@@ -164,6 +164,66 @@ CREATE TABLE `visualizacionVacante` (
     CONSTRAINT `fk_visualizacion_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `ReaccionPublicacion` (
+    `idReaccion` INT NOT NULL AUTO_INCREMENT,
+    `idNotificacion` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    `tipo` VARCHAR(30) NOT NULL,
+    `fecha` DATETIME NULL,
+    PRIMARY KEY (`idReaccion`),
+    UNIQUE KEY `uk_reaccion_pub_usuario` (`idNotificacion`, `idUsuario`),
+    CONSTRAINT `fk_reaccion_notificacion` FOREIGN KEY (`idNotificacion`) REFERENCES `Notificacion` (`idNotificacion`) ON DELETE CASCADE,
+    CONSTRAINT `fk_reaccion_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `ComentarioPublicacion` (
+    `idComentario` INT NOT NULL AUTO_INCREMENT,
+    `idNotificacion` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    `contenido` VARCHAR(500) NOT NULL,
+    `fecha` DATETIME NULL,
+    PRIMARY KEY (`idComentario`),
+    KEY `ix_comentario_notificacion_fecha` (`idNotificacion`, `fecha`),
+    CONSTRAINT `fk_comentario_notificacion` FOREIGN KEY (`idNotificacion`) REFERENCES `Notificacion` (`idNotificacion`) ON DELETE CASCADE,
+    CONSTRAINT `fk_comentario_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `PreferenciaNotificacion` (
+    `idPreferencia` INT NOT NULL AUTO_INCREMENT,
+    `idUsuario` INT NOT NULL,
+    `avisos` BOOLEAN NOT NULL DEFAULT TRUE,
+    `vacantes` BOOLEAN NOT NULL DEFAULT TRUE,
+    `eventos` BOOLEAN NOT NULL DEFAULT TRUE,
+    `mensajes` BOOLEAN NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (`idPreferencia`),
+    UNIQUE KEY `uk_preferencia_usuario` (`idUsuario`),
+    CONSTRAINT `fk_preferencia_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `ReaccionEvento` (
+    `idReaccionEvento` INT NOT NULL AUTO_INCREMENT,
+    `idEvento` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    `tipo` VARCHAR(30) NOT NULL,
+    `fecha` DATETIME NULL,
+    PRIMARY KEY (`idReaccionEvento`),
+    UNIQUE KEY `uk_reaccion_evento_usuario` (`idEvento`, `idUsuario`),
+    CONSTRAINT `fk_reaccion_evento` FOREIGN KEY (`idEvento`) REFERENCES `Evento` (`idEvento`) ON DELETE CASCADE,
+    CONSTRAINT `fk_reaccion_evento_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `ComentarioEvento` (
+    `idComentarioEvento` INT NOT NULL AUTO_INCREMENT,
+    `idEvento` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    `contenido` VARCHAR(500) NOT NULL,
+    `fecha` DATETIME NULL,
+    PRIMARY KEY (`idComentarioEvento`),
+    KEY `ix_comentario_evento_fecha` (`idEvento`, `fecha`),
+    CONSTRAINT `fk_comentario_evento` FOREIGN KEY (`idEvento`) REFERENCES `Evento` (`idEvento`) ON DELETE CASCADE,
+    CONSTRAINT `fk_comentario_evento_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 CREATE TABLE `TokenAcceso` (
     `idTokenAcceso` BIGINT NOT NULL AUTO_INCREMENT,

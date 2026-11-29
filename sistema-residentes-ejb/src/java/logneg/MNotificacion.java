@@ -14,6 +14,9 @@ public class MNotificacion {
     public static final String TIPO_AVISO = "Aviso";
     public static final String TIPO_NOTICIA = "Noticia";
     public static final String TIPO_LOGRO = "Logro";
+    public static final String TIPO_VACANTE = "Vacante";
+    public static final String TIPO_EVENTO = "Evento";
+    public static final String TIPO_MENSAJE = "Mensaje";
     public static final List<String> TIPOS = Collections.unmodifiableList(
             Arrays.asList(TIPO_AVISO, TIPO_NOTICIA, TIPO_LOGRO));
     public static final List<String> ALCANCES = Collections.unmodifiableList(
@@ -21,6 +24,7 @@ public class MNotificacion {
 
     @EJB private NotificacionFacade dao;
     @EJB private NotificacionLeidaFacade daoLeida;
+    @EJB private MPreferenciaNotificacion preferencias;
     @EJB private UsuarioFacade daoUsuario;
     @EJB private EgresadoFacade daoEgresado;
     @EJB private MCatalogo catalogos;
@@ -37,7 +41,11 @@ public class MNotificacion {
         if (idUsuario == null) {
             return Collections.emptyList();
         }
-        return dao.consultarParaEgresado(idUsuario, resolverCarreraEgresado(idUsuario));
+        List<Notificacion> lista = dao.consultarParaEgresado(idUsuario, resolverCarreraEgresado(idUsuario));
+        if (preferencias == null) {
+            return lista;
+        }
+        return MPreferenciaNotificacion.filtrarPorPreferencias(lista, preferencias.consultarParaUsuario(idUsuario));
     }
 
     public List<Notificacion> consultarPublicacionesEgresado(Integer idUsuario) {
@@ -71,6 +79,13 @@ public class MNotificacion {
         daoLeida.marcarLeidas(idUsuario, ids);
     }
 
+    public void marcarAvisoLeido(Integer idUsuario, Integer idNotificacion) {
+        if (idUsuario == null || idNotificacion == null || daoLeida == null) {
+            return;
+        }
+        daoLeida.marcarLeidas(idUsuario, Collections.singletonList(idNotificacion));
+    }
+
     public static boolean esAviso(Notificacion dato) {
         if (dato == null) {
             return false;
@@ -87,6 +102,19 @@ public class MNotificacion {
         return TIPO_NOTICIA.equals(tipo) || TIPO_LOGRO.equals(tipo);
     }
 
+    public static boolean esAlertaCampana(Notificacion dato) {
+        if (dato == null) {
+            return false;
+        }
+        String tipo = dato.getTipo();
+        if (tipo == null || tipo.trim().isEmpty()) {
+            return true;
+        }
+        String t = tipo.trim();
+        return TIPO_AVISO.equals(t) || TIPO_VACANTE.equals(t)
+                || TIPO_EVENTO.equals(t) || TIPO_MENSAJE.equals(t);
+    }
+
     public static int contarNoLeidos(Collection<Notificacion> avisos, Collection<Integer> idsLeidos) {
         if (avisos == null || avisos.isEmpty()) {
             return 0;
@@ -94,11 +122,72 @@ public class MNotificacion {
         Set<Integer> leidos = idsLeidos == null ? Collections.<Integer>emptySet() : new HashSet<>(idsLeidos);
         int pendientes = 0;
         for (Notificacion aviso : avisos) {
-            if (esAviso(aviso) && aviso.getIdNotificacion() != null && !leidos.contains(aviso.getIdNotificacion())) {
+            if (esAlertaCampana(aviso) && aviso.getIdNotificacion() != null && !leidos.contains(aviso.getIdNotificacion())) {
                 pendientes++;
             }
         }
         return pendientes;
+    }
+
+    private static String recortar(String texto, int maximo) {
+        if (texto == null) return "";
+        String limpio = texto.trim();
+        if (limpio.length() <= maximo) return limpio;
+        return limpio.substring(0, maximo - 1) + "…";
+    }
+
+    public void registrarAlertaVacante(Vacante vacante) {
+        if (vacante == null || dao == null) return;
+        Notificacion n = new Notificacion();
+        n.setTipo(TIPO_VACANTE);
+        n.setAlcance(ALCANCE_TODOS);
+        n.setTitulo(recortar("Nueva vacante: " + (vacante.getPuesto() == null ? "Oferta laboral" : vacante.getPuesto()), 255));
+        String empresa = vacante.getIdEmpresa() != null && vacante.getIdEmpresa().getNombre() != null
+                ? vacante.getIdEmpresa().getNombre() : "";
+        String ubicacion = vacante.getUbicacion() == null ? "" : vacante.getUbicacion();
+        String detalle = (!empresa.isEmpty() && !ubicacion.isEmpty()) ? empresa + " · " + ubicacion
+                : (!empresa.isEmpty() ? empresa : ubicacion);
+        n.setCuerpo(recortar(detalle.isEmpty() ? "Se publicó una nueva oferta laboral en el portal." : detalle, 1000));
+        n.setEnlaceDirecto("/vistas/egresado/vacantes.xhtml");
+        n.setFechaEmision(new Date());
+        dao.create(n);
+    }
+
+    public void registrarAlertaEvento(Evento evento) {
+        if (evento == null || dao == null) return;
+        Notificacion n = new Notificacion();
+        n.setTipo(TIPO_EVENTO);
+        n.setAlcance(ALCANCE_TODOS);
+        n.setTitulo(recortar("Nuevo evento: " + (evento.getTitulo() == null ? "Actividad institucional" : evento.getTitulo()), 255));
+        String tipo = evento.getTipo() == null ? "" : evento.getTipo();
+        String sede = evento.getSede() == null ? "" : "Sede: " + evento.getSede();
+        String detalle = (!tipo.isEmpty() && !sede.isEmpty()) ? tipo + " · " + sede : tipo + sede;
+        n.setCuerpo(recortar(detalle.isEmpty() ? "Consulta los detalles en la sección de Noticias." : detalle, 1000));
+        n.setEnlaceDirecto("/vistas/egresado/noticias.xhtml");
+        n.setFechaEmision(new Date());
+        dao.create(n);
+    }
+
+    public void registrarAlertaMensaje(Conversacion conversacion, Usuario remitente, String contenido) {
+        if (conversacion == null || remitente == null || dao == null) return;
+        Usuario receptor = remitente.getIdUsuario().equals(conversacion.getIdUsuario1().getIdUsuario())
+                ? conversacion.getIdUsuario2()
+                : conversacion.getIdUsuario1();
+        if (receptor == null || !"Egresado".equals(receptor.getRol())) {
+            return;
+        }
+        if (preferencias != null && !preferencias.permiteParaUsuario(receptor.getIdUsuario(), TIPO_MENSAJE)) {
+            return;
+        }
+        Notificacion n = new Notificacion();
+        n.setTipo(TIPO_MENSAJE);
+        n.setAlcance(ALCANCE_INDIVIDUAL);
+        n.setIdUsuario(receptor);
+        n.setTitulo(recortar("Nuevo mensaje de " + (remitente.getNombre() == null ? "Vinculación" : remitente.getNombre()), 255));
+        n.setCuerpo(recortar(contenido == null || contenido.trim().isEmpty() ? "Tienes un mensaje nuevo en tu chat." : contenido, 180));
+        n.setEnlaceDirecto("/vistas/egresado/mensajeria.xhtml");
+        n.setFechaEmision(new Date());
+        dao.create(n);
     }
 
     public static String textoDistintivo(int noLeidos) {

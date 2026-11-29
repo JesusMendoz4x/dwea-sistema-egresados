@@ -2,6 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="es"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
       xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
       xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
 <ui:insert name="metadata"/>
@@ -35,50 +36,67 @@
             <div class="barra-utilidades">
                 <ui:insert name="busquedaNavbar"/>
                 <div class="barra-cuenta">
-                    <details id="portalNotificaciones" class="portal-notificaciones"
-                             data-tiene-no-leidos="#{aPortalComunicacion.tieneAvisosNoLeidos}">
-                        <summary class="barra-enlace-notificaciones"
-                                 aria-label="#{aPortalComunicacion.ariaLabelNotificaciones}"
-                                 title="#{aPortalComunicacion.ariaLabelNotificaciones}">
-                            <span class="portal-campana" aria-hidden="true"></span>
-                            <h:panelGroup id="badgeAvisos" styleClass="portal-campana-badge"
-                                          rendered="#{aPortalComunicacion.tieneAvisosNoLeidos}" pt:aria-hidden="true">
-                                <h:outputText value="#{aPortalComunicacion.textoBadgeAvisos}"/>
-                            </h:panelGroup>
-                        </summary>
-                        <section class="portal-notificaciones-panel" aria-labelledby="portalAvisosTitulo">
-                            <h2 id="portalAvisosTitulo">Avisos</h2>
-                            <ui:repeat value="#{aPortalComunicacion.avisosRecientes}" var="aviso">
-                                <article class="portal-aviso #{aPortalComunicacion.isAvisoNoLeido(aviso) ? 'portal-aviso-no-leido' : ''}">
-                                    <div class="portal-aviso-meta">
-                                        <h:panelGroup styleClass="portal-etiqueta portal-etiqueta-nuevo"
-                                                      rendered="#{aPortalComunicacion.isAvisoNoLeido(aviso)}">Nuevo</h:panelGroup>
-                                        <span class="portal-etiqueta portal-etiqueta-alcance">
-                                            <h:outputText value="#{aPortalComunicacion.etiquetaAlcance(aviso)}"/>
-                                        </span>
+                    <h:form id="campanaNotifForm" styleClass="portal-campana-form">
+                        <details id="portalNotificaciones" class="portal-notificaciones"
+                                 data-tiene-no-leidos="#{aPortalComunicacion.tieneAvisosNoLeidos}">
+                            <summary class="barra-enlace-notificaciones"
+                                     aria-label="#{aPortalComunicacion.ariaLabelNotificaciones}"
+                                     title="#{aPortalComunicacion.ariaLabelNotificaciones}">
+                                <span class="portal-campana" aria-hidden="true"></span>
+                                <h:panelGroup id="badgeAvisosWrap">
+                                    <h:panelGroup id="badgeAvisos" styleClass="portal-campana-badge"
+                                                  rendered="#{aPortalComunicacion.tieneAvisosNoLeidos}" pt:aria-hidden="true">
+                                        <h:outputText value="#{aPortalComunicacion.textoBadgeAvisos}"/>
+                                    </h:panelGroup>
+                                </h:panelGroup>
+                            </summary>
+                            <section class="portal-notificaciones-panel" aria-labelledby="portalAvisosTitulo">
+                                <h:panelGroup id="campanaContenido" layout="block">
+                                    <div class="portal-notificaciones-cabecera">
+                                        <h2 id="portalAvisosTitulo">Avisos</h2>
+                                        <p:commandLink value="Limpiar"
+                                                       action="#{aPortalComunicacion.marcarAvisosLeidos}"
+                                                       process="@this"
+                                                       update="campanaContenido badgeAvisosWrap"
+                                                       rendered="#{not empty aPortalComunicacion.avisosRecientes}"
+                                                       styleClass="portal-campana-limpiar"/>
                                     </div>
-                                    <h3><h:outputText value="#{aviso.titulo}"/></h3>
-                                    <p><h:outputText value="#{aviso.cuerpo}"/></p>
-                                    <h:outputText value="#{aviso.fechaEmision}" styleClass="portal-aviso-fecha">
-                                        <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalComunicacion.zonaHoraria}"/>
-                                    </h:outputText>
-                                </article>
-                            </ui:repeat>
-                            <h:panelGroup layout="block" rendered="#{empty aPortalComunicacion.avisosRecientes and not aPortalComunicacion.errorAvisos}">
-                                Todavía no tienes avisos.
-                            </h:panelGroup>
-                            <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorAvisos}">
-                                No pudimos cargar tus avisos. Recarga la página para intentarlo de nuevo.
-                            </h:panelGroup>
-                            <h:link value="Ver todos los avisos" outcome="/vistas/egresado/notificaciones"
-                                    styleClass="portal-notificaciones-todas"/>
-                        </section>
-                    </details>
-                    <h:form id="formMarcarAvisosLeidos" styleClass="portal-form-oculto">
-                        <h:commandButton id="btnMarcarAvisosLeidos" value="Marcar avisos leídos"
-                                         action="#{aPortalComunicacion.marcarAvisosLeidos}">
-                            <f:ajax execute="@this" render="@none"/>
-                        </h:commandButton>
+                                    <ui:repeat value="#{aPortalComunicacion.avisosRecientes}" var="aviso">
+                                        <article class="portal-aviso portal-aviso-no-leido">
+                                            <div class="portal-aviso-meta">
+                                                <span class="portal-etiqueta portal-etiqueta-nuevo">Nuevo</span>
+                                                <span class="portal-etiqueta portal-etiqueta-tipo">
+                                                    <h:outputText value="#{aPortalComunicacion.etiquetaTipo(aviso)}"/>
+                                                </span>
+                                                <span class="portal-etiqueta portal-etiqueta-alcance">
+                                                    <h:outputText value="#{aPortalComunicacion.etiquetaAlcance(aviso)}"/>
+                                                </span>
+                                            </div>
+                                            <h3><h:outputText value="#{aviso.titulo}"/></h3>
+                                            <p><h:outputText value="#{aviso.cuerpo}"/></p>
+                                            <div class="portal-aviso-pie">
+                                                <h:outputText value="#{aviso.fechaEmision}" styleClass="portal-aviso-fecha">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalComunicacion.zonaHoraria}"/>
+                                                </h:outputText>
+                                                <p:commandLink value="#{aPortalComunicacion.textoEnlace(aviso)} →"
+                                                               action="#{aPortalComunicacion.abrirNotificacion(aviso)}"
+                                                               ajax="false"
+                                                               styleClass="portal-aviso-enlace"/>
+                                            </div>
+                                        </article>
+                                    </ui:repeat>
+                                    <h:panelGroup layout="block" styleClass="portal-campana-vacio"
+                                                  rendered="#{empty aPortalComunicacion.avisosRecientes and not aPortalComunicacion.errorAvisos}">
+                                        Estás al día. No tienes avisos nuevos.
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorAvisos}">
+                                        No pudimos cargar tus avisos. Recarga la página para intentarlo de nuevo.
+                                    </h:panelGroup>
+                                    <h:link value="Ver todos los avisos" outcome="/vistas/egresado/notificaciones"
+                                            styleClass="portal-notificaciones-todas"/>
+                                </h:panelGroup>
+                            </section>
+                        </details>
                     </h:form>
                     <details class="cuenta">
                         <summary>Mi cuenta</summary>

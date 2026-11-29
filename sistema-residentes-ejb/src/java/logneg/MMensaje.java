@@ -9,6 +9,7 @@ public class MMensaje {
     @EJB private MensajeFacade dao;
     @EJB private ConversacionFacade daoConversacion;
     @EJB private UsuarioFacade daoUsuario;
+    @EJB private MNotificacion notificaciones;
     public List<Mensaje> consultar() { return dao.findAll(); }
     public List<Conversacion> consultarConversacion() { return daoConversacion.findAll(); }
     public List<Usuario> consultarUsuario() { return daoUsuario.findAll(); }
@@ -25,7 +26,12 @@ public class MMensaje {
         if (dato.getIdMensaje() == null) { dato.setFechaHoraEnvio(new Date()); dato.setLeido(false); }
         c.setFechaUltimActividad(new Date());
         daoConversacion.edit(c);
-        if (dato.getIdMensaje() == null) dao.create(dato);
+        if (dato.getIdMensaje() == null) {
+            dao.create(dato);
+            if (notificaciones != null) {
+                notificaciones.registrarAlertaMensaje(c, refidUsuario, dato.getContenido());
+            }
+        }
         else { if (dao.find(dato.getIdMensaje()) == null) throw new IllegalArgumentException("El registro ya no existe."); dao.edit(dato); }
     }
     public void eliminar(Integer id) {

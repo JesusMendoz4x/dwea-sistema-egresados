@@ -1,61 +1,267 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
                 xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 template="/templates/portal-egresado.xhtml">
     <ui:define name="title">Noticias</ui:define>
+    <ui:define name="estilosVista">
+        <script src="#{request.contextPath}/resource/js/noticias-feed.js" defer="defer"></script>
+    </ui:define>
+    <ui:define name="busquedaNavbar">
+        <h:form id="busquedaNoticiasForm" styleClass="noticias-busqueda-form">
+            <div class="feed-busqueda noticias-busqueda" role="search">
+                <span class="feed-busqueda-lupa" aria-hidden="true"></span>
+                <p:inputText id="buscarNoticias"
+                             value="#{aNoticiasPortal.busqueda}"
+                             placeholder="Buscar noticias"
+                             pt:type="search"
+                             pt:aria-label="Buscar avisos, noticias o eventos por palabras clave"
+                             onkeydown="if (event.key === 'Enter') { event.preventDefault(); return false; }">
+                    <p:ajax event="keyup" delay="300" process="@this"
+                            update=":noticiasForm:barraFiltros :noticiasForm:listaContenido"/>
+                </p:inputText>
+            </div>
+        </h:form>
+    </ui:define>
     <ui:define name="content">
-        <section class="portal-seccion-noticias" aria-labelledby="tituloPublicaciones">
-            <h1 class="feed-titulo" id="tituloPublicaciones">Noticias y logros institucionales</h1>
-            <h:panelGroup layout="block" rendered="#{empty aPortalComunicacion.publicaciones and not aPortalComunicacion.errorPublicaciones}">
-                Por el momento no hay noticias o logros publicados.
-            </h:panelGroup>
-            <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorPublicaciones}">
-                No pudimos cargar las noticias y logros. Inténtalo más tarde.
-            </h:panelGroup>
-            <ui:repeat value="#{aPortalComunicacion.publicaciones}" var="pub">
-                <article class="vacante portal-publicacion">
-                    <div class="portal-publicacion-meta">
-                        <span class="portal-etiqueta portal-etiqueta-tipo">
-                            <h:outputText value="#{aPortalComunicacion.etiquetaTipo(pub)}"/>
-                        </span>
-                        <span class="portal-etiqueta portal-etiqueta-alcance">
-                            <h:outputText value="#{aPortalComunicacion.etiquetaAlcance(pub)}"/>
-                        </span>
-                        <time class="portal-aviso-fecha">
-                            <h:outputText value="#{pub.fechaEmision}">
-                                <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalComunicacion.zonaHoraria}"/>
-                            </h:outputText>
-                        </time>
-                    </div>
-                    <h2><h:outputText value="#{pub.titulo}"/></h2>
-                    <p class="detalle"><h:outputText value="#{pub.cuerpo}"/></p>
-                </article>
-            </ui:repeat>
-        </section>
+        <h:form id="noticiasForm">
+            <p:messages id="mensajes" showDetail="false"/>
 
-        <section class="portal-seccion-eventos" aria-labelledby="tituloEventos">
-            <h2 class="feed-titulo" id="tituloEventos">Próximos eventos</h2>
-            <h:panelGroup layout="block" rendered="#{empty aPortalComunicacion.proximosEventos and not aPortalComunicacion.errorEventos}">
-                Por el momento no hay eventos próximos.
+            <h:panelGroup id="barraFiltros" layout="block" styleClass="noticias-filtros">
+                <div class="noticias-chips" role="group" aria-label="Filtrar publicaciones por tipo">
+                    <p:commandButton value="Todas"
+                                     action="#{aNoticiasPortal.seleccionarTipo('')}"
+                                     process="@this"
+                                     update=":noticiasForm:barraFiltros :noticiasForm:listaContenido"
+                                     styleClass="noticias-chip #{empty aNoticiasPortal.filtroTipo ? 'noticias-chip-activo' : ''}"/>
+                    <ui:repeat value="#{aNoticiasPortal.tiposDisponibles}" var="tipoItem">
+                        <p:commandButton value="#{tipoItem}"
+                                         action="#{aNoticiasPortal.seleccionarTipo(tipoItem)}"
+                                         process="@this"
+                                         update=":noticiasForm:barraFiltros :noticiasForm:listaContenido"
+                                         styleClass="noticias-chip #{aNoticiasPortal.filtroTipo eq tipoItem ? 'noticias-chip-activo' : ''}"/>
+                    </ui:repeat>
+                </div>
+                <h:panelGroup layout="block" styleClass="noticias-filtro-estado" rendered="#{aNoticiasPortal.hayFiltroActivo}">
+                    <h:outputText value="Mostrando coincidencias ordenadas por relevancia" rendered="#{not empty aNoticiasPortal.busqueda}"/>
+                    <p:commandButton value="Limpiar búsqueda"
+                                     action="#{aNoticiasPortal.limpiarBusqueda}"
+                                     process="@this"
+                                     update=":busquedaNoticiasForm :noticiasForm:barraFiltros :noticiasForm:listaContenido"
+                                     styleClass="noticias-limpiar"/>
+                </h:panelGroup>
             </h:panelGroup>
-            <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorEventos}">
-                No pudimos cargar los eventos. Inténtalo más tarde.
-            </h:panelGroup>
-            <ui:repeat value="#{aPortalComunicacion.proximosEventos}" var="evento">
-                <article class="vacante">
-                    <h2><h:outputText value="#{evento.titulo}"/></h2>
-                    <p class="empresa"><h:outputText value="#{evento.tipo}"/></p>
-                    <p>
-                        <h:outputText value="#{evento.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="#{aPortalComunicacion.zonaHoraria}"/></h:outputText>
-                        · <h:outputText value="#{evento.sede}"/>
-                    </p>
-                    <h:panelGroup layout="block" styleClass="detalle" rendered="#{not empty evento.descripcion}">
-                        <h:outputText value="#{evento.descripcion}"/>
+
+            <h:panelGroup id="listaContenido" layout="block">
+                <section class="portal-seccion-noticias" aria-labelledby="tituloPublicaciones">
+                    <h1 class="feed-titulo" id="tituloPublicaciones">Noticias y logros institucionales</h1>
+                    <h:panelGroup layout="block" pt:role="alert" rendered="#{aNoticiasPortal.errorPublicaciones}">
+                        No pudimos cargar las noticias y logros. Inténtalo más tarde.
                     </h:panelGroup>
-                </article>
-            </ui:repeat>
-        </section>
+                    <h:panelGroup layout="block" styleClass="noticias-vacio"
+                                  rendered="#{not aNoticiasPortal.errorPublicaciones and empty aNoticiasPortal.publicacionesFiltradas}">
+                        <h:outputText value="#{aNoticiasPortal.hayFiltroActivo
+                            ? 'No se encontraron noticias o logros que coincidan con tu búsqueda.'
+                            : 'Por el momento no hay noticias o logros institucionales.'}"/>
+                    </h:panelGroup>
+
+                    <ui:repeat value="#{aNoticiasPortal.publicacionesFiltradas}" var="pub">
+                        <article class="vacante portal-publicacion">
+                            <div class="portal-publicacion-meta">
+                                <span class="portal-etiqueta portal-etiqueta-tipo">
+                                    <h:outputText value="#{aNoticiasPortal.etiquetaTipo(pub)}"/>
+                                </span>
+                                <span class="portal-etiqueta portal-etiqueta-alcance">
+                                    <h:outputText value="#{aNoticiasPortal.etiquetaAlcance(pub)}"/>
+                                </span>
+                                <time class="portal-aviso-fecha">
+                                    <h:outputText value="#{pub.fechaEmision}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aNoticiasPortal.zonaHoraria}"/>
+                                    </h:outputText>
+                                </time>
+                            </div>
+                            <h2><h:outputText value="#{pub.titulo}"/></h2>
+                            <p class="detalle"><h:outputText value="#{pub.cuerpo}"/></p>
+
+                            <h:panelGroup id="interacciones" layout="block" styleClass="portal-interacciones">
+                                <div class="portal-reacciones" role="group" aria-label="Reacciones">
+                                    <p:commandLink action="#{aNoticiasPortal.alternarReaccion(pub.idNotificacion, 'Me gusta')}"
+                                                   process="@this"
+                                                   update=":noticiasForm:listaContenido :noticiasForm:mensajes"
+                                                   styleClass="portal-reaccion-btn #{aNoticiasPortal.tieneReaccion(pub.idNotificacion, 'Me gusta') ? 'portal-reaccion-activa' : ''}">
+                                        <span aria-hidden="true">#{aNoticiasPortal.tieneReaccion(pub.idNotificacion, 'Me gusta') ? '♥' : '♡'}</span>
+                                        <span> Me gusta</span>
+                                        <span class="portal-reaccion-conteo"> (<h:outputText value="#{aNoticiasPortal.contarReacciones(pub.idNotificacion, 'Me gusta')}"/>)</span>
+                                    </p:commandLink>
+                                    <p:commandLink action="#{aNoticiasPortal.alternarReaccion(pub.idNotificacion, 'Me interesa')}"
+                                                   process="@this"
+                                                   update=":noticiasForm:listaContenido :noticiasForm:mensajes"
+                                                   styleClass="portal-reaccion-btn #{aNoticiasPortal.tieneReaccion(pub.idNotificacion, 'Me interesa') ? 'portal-reaccion-activa' : ''}">
+                                        <span aria-hidden="true">#{aNoticiasPortal.tieneReaccion(pub.idNotificacion, 'Me interesa') ? '★' : '☆'}</span>
+                                        <span> Me interesa</span>
+                                        <span class="portal-reaccion-conteo"> (<h:outputText value="#{aNoticiasPortal.contarReacciones(pub.idNotificacion, 'Me interesa')}"/>)</span>
+                                    </p:commandLink>
+                                    <p:commandLink action="#{aNoticiasPortal.alternarReaccion(pub.idNotificacion, 'Celebrar')}"
+                                                   process="@this"
+                                                   update=":noticiasForm:listaContenido :noticiasForm:mensajes"
+                                                   styleClass="portal-reaccion-btn #{aNoticiasPortal.tieneReaccion(pub.idNotificacion, 'Celebrar') ? 'portal-reaccion-activa' : ''}">
+                                        <span aria-hidden="true">#{aNoticiasPortal.tieneReaccion(pub.idNotificacion, 'Celebrar') ? '✦' : '✧'}</span>
+                                        <span> Celebrar</span>
+                                        <span class="portal-reaccion-conteo"> (<h:outputText value="#{aNoticiasPortal.contarReacciones(pub.idNotificacion, 'Celebrar')}"/>)</span>
+                                    </p:commandLink>
+                                </div>
+
+                                <div class="portal-comentarios">
+                                    <h3 class="portal-comentarios-titulo">
+                                        Comentarios (<h:outputText value="#{aNoticiasPortal.contarComentarios(pub.idNotificacion)}"/>)
+                                    </h3>
+                                    <h:panelGroup layout="block" styleClass="portal-comentarios-vacio"
+                                                  rendered="#{empty aNoticiasPortal.comentariosDe(pub.idNotificacion)}">
+                                        Sé el primero en comentar esta publicación.
+                                    </h:panelGroup>
+                                    <ui:repeat value="#{aNoticiasPortal.comentariosDe(pub.idNotificacion)}" var="com">
+                                        <div class="portal-comentario">
+                                            <div class="portal-comentario-cabecera">
+                                                <strong><h:outputText value="#{com.idUsuario.nombre}"/></strong>
+                                                <time class="portal-aviso-fecha">
+                                                    <h:outputText value="#{com.fecha}">
+                                                        <f:convertDateTime pattern="dd/MM/yyyy · HH:mm" timeZone="#{aNoticiasPortal.zonaHoraria}"/>
+                                                    </h:outputText>
+                                                </time>
+                                                <p:commandLink value="Eliminar"
+                                                               rendered="#{aNoticiasPortal.esComentarioPropio(com)}"
+                                                               action="#{aNoticiasPortal.eliminarComentario(com.idComentario)}"
+                                                               process="@this"
+                                                               update=":noticiasForm:listaContenido :noticiasForm:mensajes"
+                                                               styleClass="portal-comentario-eliminar"/>
+                                            </div>
+                                            <p class="portal-comentario-texto"><h:outputText value="#{com.contenido}"/></p>
+                                        </div>
+                                    </ui:repeat>
+                                    <div class="portal-comentario-form">
+                                        <p:inputTextarea id="textoComentario"
+                                                         value="#{aNoticiasPortal.borradores[pub.idNotificacion]}"
+                                                         rows="2"
+                                                         maxlength="500"
+                                                         autoResize="false"
+                                                         placeholder="Escribe un comentario (máximo 500 caracteres)..."/>
+                                        <p:commandButton value="Comentar"
+                                                         action="#{aNoticiasPortal.comentar(pub.idNotificacion)}"
+                                                         process="@this textoComentario"
+                                                         update=":noticiasForm:listaContenido :noticiasForm:mensajes"
+                                                         styleClass="portal-comentario-enviar"/>
+                                    </div>
+                                </div>
+                            </h:panelGroup>
+                        </article>
+                    </ui:repeat>
+                </section>
+
+                <section class="portal-seccion-eventos" aria-labelledby="tituloEventos">
+                    <h2 class="feed-titulo" id="tituloEventos">Próximos eventos</h2>
+                    <h:panelGroup layout="block" pt:role="alert" rendered="#{aNoticiasPortal.errorEventos}">
+                        No pudimos cargar los eventos. Inténtalo más tarde.
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" styleClass="noticias-vacio"
+                                  rendered="#{not aNoticiasPortal.errorEventos and empty aNoticiasPortal.eventosFiltrados}">
+                        <h:outputText value="#{not empty aNoticiasPortal.busqueda
+                            ? 'No hay eventos próximos que coincidan con tu búsqueda.'
+                            : 'Por el momento no hay eventos próximos.'}"/>
+                    </h:panelGroup>
+                    <ui:repeat value="#{aNoticiasPortal.eventosFiltrados}" var="evento">
+                        <article class="vacante">
+                            <h2><h:outputText value="#{evento.titulo}"/></h2>
+                            <p class="empresa"><h:outputText value="#{evento.tipo}"/></p>
+                            <p>
+                                <h:outputText value="#{evento.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="#{aNoticiasPortal.zonaHoraria}"/></h:outputText>
+                                · <h:outputText value="#{evento.sede}"/>
+                            </p>
+                            <h:panelGroup layout="block" styleClass="detalle" rendered="#{not empty evento.descripcion}">
+                                <h:outputText value="#{evento.descripcion}"/>
+                            </h:panelGroup>
+
+                            <h:panelGroup id="interaccionesEvento" layout="block" styleClass="portal-interacciones">
+                                <div class="portal-reacciones" role="group" aria-label="Reacciones del evento">
+                                    <p:commandLink action="#{aNoticiasPortal.alternarReaccionEvento(evento.idEvento, 'Me gusta')}"
+                                                   process="@this"
+                                                   update=":noticiasForm:listaContenido :noticiasForm:mensajes"
+                                                   styleClass="portal-reaccion-btn #{aNoticiasPortal.tieneReaccionEvento(evento.idEvento, 'Me gusta') ? 'portal-reaccion-activa' : ''}">
+                                        <span aria-hidden="true">#{aNoticiasPortal.tieneReaccionEvento(evento.idEvento, 'Me gusta') ? '♥' : '♡'}</span>
+                                        <span> Me gusta</span>
+                                        <span class="portal-reaccion-conteo"> (<h:outputText value="#{aNoticiasPortal.contarReaccionesEvento(evento.idEvento, 'Me gusta')}"/>)</span>
+                                    </p:commandLink>
+                                    <p:commandLink action="#{aNoticiasPortal.alternarReaccionEvento(evento.idEvento, 'Me interesa')}"
+                                                   process="@this"
+                                                   update=":noticiasForm:listaContenido :noticiasForm:mensajes"
+                                                   styleClass="portal-reaccion-btn #{aNoticiasPortal.tieneReaccionEvento(evento.idEvento, 'Me interesa') ? 'portal-reaccion-activa' : ''}">
+                                        <span aria-hidden="true">#{aNoticiasPortal.tieneReaccionEvento(evento.idEvento, 'Me interesa') ? '★' : '☆'}</span>
+                                        <span> Me interesa</span>
+                                        <span class="portal-reaccion-conteo"> (<h:outputText value="#{aNoticiasPortal.contarReaccionesEvento(evento.idEvento, 'Me interesa')}"/>)</span>
+                                    </p:commandLink>
+                                    <p:commandLink action="#{aNoticiasPortal.alternarReaccionEvento(evento.idEvento, 'Celebrar')}"
+                                                   process="@this"
+                                                   update=":noticiasForm:listaContenido :noticiasForm:mensajes"
+                                                   styleClass="portal-reaccion-btn #{aNoticiasPortal.tieneReaccionEvento(evento.idEvento, 'Celebrar') ? 'portal-reaccion-activa' : ''}">
+                                        <span aria-hidden="true">#{aNoticiasPortal.tieneReaccionEvento(evento.idEvento, 'Celebrar') ? '✦' : '✧'}</span>
+                                        <span> Celebrar</span>
+                                        <span class="portal-reaccion-conteo"> (<h:outputText value="#{aNoticiasPortal.contarReaccionesEvento(evento.idEvento, 'Celebrar')}"/>)</span>
+                                    </p:commandLink>
+                                </div>
+
+                                <div class="portal-comentarios">
+                                    <h3 class="portal-comentarios-titulo">
+                                        Comentarios (<h:outputText value="#{aNoticiasPortal.contarComentariosEvento(evento.idEvento)}"/>)
+                                    </h3>
+                                    <h:panelGroup layout="block" styleClass="portal-comentarios-vacio"
+                                                  rendered="#{empty aNoticiasPortal.comentariosDeEvento(evento.idEvento)}">
+                                        Sé el primero en comentar este evento.
+                                    </h:panelGroup>
+                                    <ui:repeat value="#{aNoticiasPortal.comentariosDeEvento(evento.idEvento)}" var="comEv">
+                                        <div class="portal-comentario">
+                                            <div class="portal-comentario-cabecera">
+                                                <strong><h:outputText value="#{comEv.idUsuario.nombre}"/></strong>
+                                                <time class="portal-aviso-fecha">
+                                                    <h:outputText value="#{comEv.fecha}">
+                                                        <f:convertDateTime pattern="dd/MM/yyyy · HH:mm" timeZone="#{aNoticiasPortal.zonaHoraria}"/>
+                                                    </h:outputText>
+                                                </time>
+                                                <p:commandLink value="Eliminar"
+                                                               rendered="#{aNoticiasPortal.esComentarioEventoPropio(comEv)}"
+                                                               action="#{aNoticiasPortal.eliminarComentarioEvento(comEv.idComentarioEvento)}"
+                                                               process="@this"
+                                                               update=":noticiasForm:listaContenido :noticiasForm:mensajes"
+                                                               styleClass="portal-comentario-eliminar"/>
+                                            </div>
+                                            <p class="portal-comentario-texto"><h:outputText value="#{comEv.contenido}"/></p>
+                                        </div>
+                                    </ui:repeat>
+                                    <div class="portal-comentario-form">
+                                        <p:inputTextarea id="textoComentarioEvento"
+                                                         value="#{aNoticiasPortal.borradoresEvento[evento.idEvento]}"
+                                                         rows="2"
+                                                         maxlength="500"
+                                                         autoResize="false"
+                                                         placeholder="Escribe un comentario sobre este evento (máximo 500 caracteres)..."/>
+                                        <p:commandButton value="Comentar"
+                                                         action="#{aNoticiasPortal.comentarEvento(evento.idEvento)}"
+                                                         process="@this textoComentarioEvento"
+                                                         update=":noticiasForm:listaContenido :noticiasForm:mensajes"
+                                                         styleClass="portal-comentario-enviar"/>
+                                    </div>
+                                </div>
+                            </h:panelGroup>
+                        </article>
+                    </ui:repeat>
+                </section>
+            </h:panelGroup>
+
+            <p:poll interval="10"
+                    listener="#{aNoticiasPortal.actualizarEnVivo}"
+                    process="@this"
+                    update=":noticiasForm:listaContenido"
+                    onstart="return !NoticiasFeed.estaEscribiendo()"/>
+        </h:form>
     </ui:define>
 </ui:composition>

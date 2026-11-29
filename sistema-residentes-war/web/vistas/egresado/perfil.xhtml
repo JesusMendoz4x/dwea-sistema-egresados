@@ -1,5 +1,6 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 template="/templates/portal-egresado.xhtml">
     <ui:define name="title">Mi perfil</ui:define>
@@ -27,6 +28,51 @@
             <h:panelGroup rendered="#{not aPerfilEgresado.error and empty aPerfilEgresado.perfil}">
                 <p>Tu cuenta todavía no tiene un registro académico asociado. Contacta a administración para completarlo.</p>
             </h:panelGroup>
+        </section>
+
+        <section class="vacante portal-perfil portal-preferencias" aria-labelledby="tituloPreferencias">
+            <h2 id="tituloPreferencias">Preferencias de notificación</h2>
+            <p class="portal-pref-ayuda">Elige qué tipos de alertas deseas recibir en tu campanita y en tu historial de notificaciones.</p>
+            <h:form id="preferenciasForm">
+                <p:messages id="mensajes" showDetail="false"/>
+                <div class="portal-pref-lista">
+                    <div class="portal-pref-item">
+                        <p:selectBooleanCheckbox id="prefAvisos" value="#{aPreferenciasNotificacion.avisos}"/>
+                        <div class="portal-pref-texto">
+                            <h:outputLabel for="prefAvisos" value="Avisos institucionales"/>
+                            <span>Avisos personales, por carrera y generales enviados por Vinculación.</span>
+                        </div>
+                    </div>
+                    <div class="portal-pref-item">
+                        <p:selectBooleanCheckbox id="prefVacantes" value="#{aPreferenciasNotificacion.vacantes}"/>
+                        <div class="portal-pref-texto">
+                            <h:outputLabel for="prefVacantes" value="Nuevas vacantes"/>
+                            <span>Alertas cuando se publiquen nuevas ofertas laborales en el portal.</span>
+                        </div>
+                    </div>
+                    <div class="portal-pref-item">
+                        <p:selectBooleanCheckbox id="prefEventos" value="#{aPreferenciasNotificacion.eventos}"/>
+                        <div class="portal-pref-texto">
+                            <h:outputLabel for="prefEventos" value="Próximos eventos"/>
+                            <span>Alertas cuando se programen conferencias, talleres o ferias de empleo.</span>
+                        </div>
+                    </div>
+                    <div class="portal-pref-item">
+                        <p:selectBooleanCheckbox id="prefMensajes" value="#{aPreferenciasNotificacion.mensajes}"/>
+                        <div class="portal-pref-texto">
+                            <h:outputLabel for="prefMensajes" value="Mensajes directos"/>
+                            <span>Alertas cuando recibas un nuevo mensaje en tus conversaciones.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="portal-pref-acciones">
+                    <p:commandButton value="Guardar preferencias"
+                                     action="#{aPreferenciasNotificacion.guardar}"
+                                     process="@form"
+                                     update="@form :campanaNotifForm:campanaContenido :campanaNotifForm:badgeAvisosWrap"
+                                     styleClass="portal-pref-guardar"/>
+                </div>
+            </h:form>
         </section>
     </ui:define>
 </ui:composition>
