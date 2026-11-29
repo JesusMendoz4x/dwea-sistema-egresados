@@ -28,6 +28,7 @@ public class NotificacionFacade extends AbstractFacade<Notificacion> {
     public List<Notificacion> consultarTodasOrdenadas() {
         return em.createQuery(
                 "SELECT n FROM Notificacion n LEFT JOIN FETCH n.idUsuario "
+                + "WHERE n.tipo IN ('Aviso', 'Noticia', 'Logro') OR n.tipo IS NULL OR TRIM(n.tipo) = '' "
                 + "ORDER BY n.fechaEmision DESC, n.idNotificacion DESC", Notificacion.class)
                 .getResultList();
     }
@@ -42,7 +43,7 @@ public class NotificacionFacade extends AbstractFacade<Notificacion> {
 
     public List<Notificacion> consultarParaEgresado(Integer idUsuario, String carrera) {
         boolean tieneCarrera = carrera != null && !carrera.trim().isEmpty();
-        String filtroTipo = "(n.tipo = 'Aviso' OR n.tipo IS NULL OR TRIM(n.tipo) = '')";
+        String filtroTipo = "(n.tipo IN ('Aviso', 'Vacante', 'Evento', 'Mensaje') OR n.tipo IS NULL OR TRIM(n.tipo) = '')";
         String filtroAlcance = tieneCarrera
                 ? "(u.idUsuario = :idUsuario "
                   + "OR n.alcance = 'Todos' "

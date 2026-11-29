@@ -13,6 +13,8 @@ public class MEvento {
     private EventoFacade dao;
     @EJB
     private MCatalogo catalogos;
+    @EJB
+    private MNotificacion notificaciones;
 
     public List<Evento> consultar() {
         return dao.findAll();
@@ -29,6 +31,9 @@ public class MEvento {
         catalogos.validar("tiposEvento", dato.getTipo());
         if (dato.getIdEvento() == null) {
             dao.create(dato);
+            if (notificaciones != null) {
+                notificaciones.registrarAlertaEvento(dato);
+            }
         } else {
             if (dao.find(dato.getIdEvento()) == null) {
                 throw new IllegalArgumentException("Registro inexistente.");

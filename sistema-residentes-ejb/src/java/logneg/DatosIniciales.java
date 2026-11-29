@@ -48,6 +48,7 @@ public class DatosIniciales {
         agregar("estadosCredencial", "Pendiente", "Requiere corrección", "Aprobada", "Emitida", "Entregada");
         Usuario admin = usuario("Administrador inicial", "admin@residentes.local", "Administrador");
         configurarAccesoAdmin(admin);
+        asegurarNoticiaInstitucionalInicial();
         for (Catalogo c : catalogos.findAll()) {
             if ("sistema".equals(c.getCategoria()) && "datos-iniciales-v1".equals(c.getValor())) {
                 return;
@@ -92,6 +93,31 @@ public class DatosIniciales {
         }
         completarEjemplos(admin, egresado);
         agregar("sistema", "datos-iniciales-v1");
+    }
+
+    private void asegurarNoticiaInstitucionalInicial() {
+        for (Catalogo c : catalogos.findAll()) {
+            if ("sistema".equals(c.getCategoria()) && "datos-iniciales-noticias-v1".equals(c.getValor())) {
+                return;
+            }
+        }
+        boolean existe = false;
+        for (Notificacion n : notificaciones.findAll()) {
+            if (MNotificacion.esPublicacionNoticias(n) && "Todos".equals(n.getAlcance())) {
+                existe = true;
+                break;
+            }
+        }
+        if (!existe) {
+            Notificacion noticia = new Notificacion();
+            noticia.setTitulo("Bienvenida al portal de egresados del ITO");
+            noticia.setTipo("Noticia");
+            noticia.setAlcance(MNotificacion.ALCANCE_TODOS);
+            noticia.setCuerpo("Consulta aquí los avisos, noticias y logros institucionales. Puedes reaccionar y dejar tus comentarios en cada publicación.");
+            noticia.setFechaEmision(new Date());
+            notificaciones.create(noticia);
+        }
+        agregar("sistema", "datos-iniciales-noticias-v1");
     }
 
     private void configurarAccesoAdmin(Usuario admin) {

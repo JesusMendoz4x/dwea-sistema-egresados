@@ -1,5 +1,6 @@
 package CDI;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -81,9 +82,22 @@ public class APortalComunicacion {
         return proximosEventos;
     }
 
+    /** En la campanita se muestran únicamente los avisos pendientes (hasta 5) para mantenerla limpia. */
     public List<Notificacion> getAvisosRecientes() {
-        List<Notificacion> lista = getAvisos();
-        return lista.subList(0, Math.min(5, lista.size()));
+        if (marcadosEnPeticion || errorAvisos) {
+            return Collections.emptyList();
+        }
+        Set<Integer> leidos = getIdsLeidos();
+        List<Notificacion> pendientes = new ArrayList<>();
+        for (Notificacion aviso : getAvisos()) {
+            if (aviso.getIdNotificacion() != null && !leidos.contains(aviso.getIdNotificacion())) {
+                pendientes.add(aviso);
+                if (pendientes.size() >= 5) {
+                    break;
+                }
+            }
+        }
+        return pendientes;
     }
 
     private Set<Integer> getIdsLeidos() {
@@ -140,6 +154,7 @@ public class APortalComunicacion {
         try {
             notificaciones.marcarAvisosLeidos(usuario.getIdUsuario());
             marcadosEnPeticion = true;
+            idsLeidos = null;
         } catch (RuntimeException ex) {
             Logger.getLogger(getClass().getName()).log(Level.WARNING, "No se pudieron marcar los avisos como leídos", ex);
         }
@@ -154,6 +169,52 @@ public class APortalComunicacion {
         if (MNotificacion.contarNoLeidos(getAvisos(), idsLeidosVista) > 0) {
             marcarAvisosLeidos();
         }
+    }
+
+    public void refrescar() {
+        avisos = null;
+        idsLeidos = null;
+        idsLeidosVista = null;
+        marcadosEnPeticion = false;
+        errorAvisos = false;
+    }
+
+    public String enlaceSeguro(Notificacion aviso) {
+        if (aviso == null || aviso.getEnlaceDirecto() == null) {
+            return null;
+        }
+        String enlace = aviso.getEnlaceDirecto().trim();
+        if (enlace.startsWith("/vistas/egresado/") && !enlace.contains("..")) {
+            return enlace;
+        }
+        return null;
+    }
+
+    public String textoEnlace(Notificacion aviso) {
+        String tipo = etiquetaTipo(aviso);
+        if (MNotificacion.TIPO_VACANTE.equals(tipo)) return "Ver vacantes";
+        if (MNotificacion.TIPO_EVENTO.equals(tipo)) return "Ver en Noticias";
+        if (MNotificacion.TIPO_MENSAJE.equals(tipo)) return "Abrir mensajes";
+        return "Ver detalle";
+    }
+
+    public String abrirNotificacion(Notificacion aviso) {
+        Usuario usuario = acceso == null ? null : acceso.getUsuario();
+        if (usuario != null && "Egresado".equals(usuario.getRol())
+                && aviso != null && aviso.getIdNotificacion() != null) {
+            try {
+                notificaciones.marcarAvisoLeido(usuario.getIdUsuario(), aviso.getIdNotificacion());
+                idsLeidos = null;
+            } catch (RuntimeException ex) {
+                Logger.getLogger(getClass().getName()).log(Level.WARNING,
+                        "No se pudo marcar la notificación como leída al abrirla", ex);
+            }
+        }
+        String destino = enlaceSeguro(aviso);
+        if (destino == null) {
+            destino = "/vistas/egresado/notificaciones.xhtml";
+        }
+        return destino + "?faces-redirect=true";
     }
 
     public String etiquetaTipo(Notificacion aviso) {

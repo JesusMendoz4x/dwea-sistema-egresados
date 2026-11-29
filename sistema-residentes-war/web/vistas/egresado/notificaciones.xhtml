@@ -9,20 +9,26 @@
             <f:event type="preRenderView" listener="#{aPortalComunicacion.marcarAvisosComoLeidosAlEntrar}"/>
         </f:metadata>
     </ui:define>
-    <ui:define name="title">Avisos</ui:define>
+    <ui:define name="title">Notificaciones y avisos</ui:define>
     <ui:define name="content">
-        <h1 class="feed-titulo">Avisos</h1>
+        <div class="portal-notificaciones-header">
+            <h1 class="feed-titulo">Notificaciones y avisos</h1>
+            <h:link value="Configurar preferencias" outcome="/vistas/egresado/perfil" styleClass="portal-aviso-enlace"/>
+        </div>
         <h:panelGroup layout="block" rendered="#{empty aPortalComunicacion.avisos and not aPortalComunicacion.errorAvisos}">
-            Todavía no tienes avisos.
+            No tienes notificaciones activas según tus preferencias.
         </h:panelGroup>
         <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorAvisos}">
-            No pudimos cargar tus avisos. Inténtalo más tarde.
+            No pudimos cargar tus notificaciones. Inténtalo más tarde.
         </h:panelGroup>
         <ui:repeat value="#{aPortalComunicacion.avisos}" var="aviso">
             <article class="vacante portal-publicacion #{aPortalComunicacion.isAvisoNoLeido(aviso) ? 'portal-aviso-no-leido' : ''}">
                 <div class="portal-publicacion-meta">
                     <h:panelGroup styleClass="portal-etiqueta portal-etiqueta-nuevo"
                                   rendered="#{aPortalComunicacion.isAvisoNoLeido(aviso)}">Nuevo</h:panelGroup>
+                    <span class="portal-etiqueta portal-etiqueta-tipo">
+                        <h:outputText value="#{aPortalComunicacion.etiquetaTipo(aviso)}"/>
+                    </span>
                     <span class="portal-etiqueta portal-etiqueta-alcance">
                         <h:outputText value="#{aPortalComunicacion.etiquetaAlcance(aviso)}"/>
                     </span>
@@ -34,6 +40,12 @@
                 </div>
                 <h2><h:outputText value="#{aviso.titulo}"/></h2>
                 <p class="detalle"><h:outputText value="#{aviso.cuerpo}"/></p>
+                <h:panelGroup layout="block" styleClass="portal-aviso-pie"
+                              rendered="#{not empty aPortalComunicacion.enlaceSeguro(aviso)}">
+                    <h:link value="#{aPortalComunicacion.textoEnlace(aviso)} →"
+                            outcome="#{aPortalComunicacion.enlaceSeguro(aviso)}"
+                            styleClass="portal-aviso-enlace"/>
+                </h:panelGroup>
             </article>
         </ui:repeat>
     </ui:define>

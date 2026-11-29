@@ -20,6 +20,7 @@ public class MVacante {
     @EJB private PublicacionVacanteFacade publicaciones;
     @EJB private EmpresaFacade daoEmpresa;
     @EJB private UsuarioFacade daoUsuario;
+    @EJB private MNotificacion notificaciones;
     public List<Vacante> consultar() { return dao.findAll(); }
     public List<Vacante> consultarVigentesPublicadas() {
         return dao.consultarVigentesPublicadas();
@@ -47,6 +48,9 @@ public class MVacante {
             publicacion.setIdVacante(dato);
             publicacion.setFechaPublicacion(new Date());
             publicaciones.create(publicacion);
+            if (notificaciones != null) {
+                notificaciones.registrarAlertaVacante(dato);
+            }
         }
         else { if (dao.find(dato.getIdVacante()) == null) throw new IllegalArgumentException("El registro ya no existe."); dao.edit(dato); }
     }
