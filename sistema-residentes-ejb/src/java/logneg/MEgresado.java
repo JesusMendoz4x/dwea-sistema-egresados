@@ -15,6 +15,8 @@ public class MEgresado {
     private EgresadoFacade dao;
     @EJB
     private UsuarioFacade daoUsuario;
+    @EJB
+    private MUsuario mUsuario;
 
     public Egresado consultarPorUsuario(Integer idUsuario) {
         return idUsuario == null ? null : dao.consultarPorUsuario(idUsuario);
@@ -91,6 +93,13 @@ public class MEgresado {
         if (existente == null) {
             throw new IllegalArgumentException("El registro ya no existe.");
         }
+        Usuario u = existente.getIdUsuario();
+        if (u != null && u.getEgresadoCollection() != null) {
+            u.getEgresadoCollection().remove(existente);
+        }
         dao.remove(existente);
+        if (u != null && u.getIdUsuario() != null) {
+            mUsuario.eliminar(u.getIdUsuario());
+        }
     }
 }

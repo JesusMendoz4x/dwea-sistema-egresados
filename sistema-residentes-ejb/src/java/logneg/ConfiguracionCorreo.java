@@ -44,14 +44,23 @@ final class ConfiguracionCorreo {
     }
 
     static Session cargar(Path ruta) throws MessagingException {
-        // Si no se eligió archivo local, MCorreo puede usar el recurso de Payara.
-        if (Files.notExists(ruta)) return null;
         Properties archivo = new Properties();
-        try (Reader lector = Files.newBufferedReader(ruta, StandardCharsets.UTF_8)) {
-            archivo.load(lector);
-        } catch (IOException | IllegalArgumentException ex) {
-            // No incluir la línea inválida ni el contenido del archivo en la excepción.
-            throw new MessagingException("No se pudo leer el archivo local de correo.");
+        if (Files.notExists(ruta)) {
+            java.io.InputStream recurso = ConfiguracionCorreo.class.getClassLoader().getResourceAsStream("META-INF/correo.properties");
+            if (recurso == null) recurso = ConfiguracionCorreo.class.getClassLoader().getResourceAsStream("correo.properties");
+            if (recurso == null) return null;
+            try (java.io.InputStream in = recurso; Reader lector = new java.io.InputStreamReader(in, StandardCharsets.UTF_8)) {
+                archivo.load(lector);
+            } catch (IOException | IllegalArgumentException ex) {
+                throw new MessagingException("No se pudo leer el archivo de correo.");
+            }
+        } else {
+            try (Reader lector = Files.newBufferedReader(ruta, StandardCharsets.UTF_8)) {
+                archivo.load(lector);
+            } catch (IOException | IllegalArgumentException ex) {
+                // No incluir la línea inválida ni el contenido del archivo en la excepción.
+                throw new MessagingException("No se pudo leer el archivo local de correo.");
+            }
         }
         return desdePropiedades(archivo, false);
     }
@@ -64,14 +73,15 @@ final class ConfiguracionCorreo {
             throw new MessagingException("Completa correo.usuario y correo.clave en correo.properties.");
         Properties smtp = new Properties();
         smtp.setProperty("mail.smtp.host", "smtp.gmail.com");
-        smtp.setProperty("mail.smtp.port", "587");
+        smtp.setProperty("mail.smtp.port", "465");
         smtp.setProperty("mail.smtp.auth", "true");
-        smtp.setProperty("mail.smtp.starttls.enable", "true");
-        smtp.setProperty("mail.smtp.starttls.required", "true");
+        smtp.setProperty("mail.smtp.ssl.enable", "true");
+        smtp.setProperty("mail.smtp.ssl.protocols", "TLSv1.2");
         smtp.setProperty("mail.smtp.ssl.checkserveridentity", "true");
         smtp.setProperty("mail.smtp.connectiontimeout", "10000");
         smtp.setProperty("mail.smtp.timeout", "10000");
         smtp.setProperty("mail.smtp.writetimeout", "10000");
+        smtp.setProperty("mail.smtp.localhost", "localhost");
         smtp.setProperty("mail.smtp.user", usuario);
         smtp.setProperty("mail.from", usuario);
         smtp.setProperty("mail.debug", "false");

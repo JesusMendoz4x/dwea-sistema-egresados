@@ -18,7 +18,7 @@ public class EnvioCodigo {
         try { correo.enviar(evento.getCorreo(), asunto, mensaje); }
         catch (Exception ex) {
             // Evita imprimir destinatario, contraseña SMTP, mensaje o código en logs.
-            Logger.getLogger(getClass().getName()).warning("No se pudo enviar un código de acceso. Revisa la configuración SMTP y solicita un reenvío.");
+            Logger.getLogger(getClass().getName()).warning("No se pudo enviar un código de acceso (" + ex.getClass().getSimpleName() + ": " + ex.getMessage() + "). Revisa la configuración SMTP y solicita un reenvío.");
         }
     }
 }
