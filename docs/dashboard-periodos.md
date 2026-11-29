@@ -3,7 +3,7 @@
 ## Preparación
 
 1. Respalda la base de datos del recurso JDBC `GESTION2`.
-2. Ejecuta una sola vez `docs/sql/002-alcance-vacantes.sql` en esa base. La migración agrega `visualizacionVacante`, sin modificar registros existentes. Necesita las tablas `Vacante` y `Usuario` con claves INT y motor InnoDB.
+2. Ejecuta `docs/sql/script-unico.sql`, que prepara las tablas y los cambios pendientes. El archivo crea las tablas que falten, incluida `visualizacionVacante`, y conserva los registros existentes.
 3. Ejecuta Clean and Build y Run en NetBeans; se agregaron EJB, una entidad y controladores Java.
 
 El servicio comprueba si existe la tabla de medición antes de consultarla o registrar visitas. Sin la tabla nueva, la consulta de publicaciones sigue funcionando; el panel de alcance muestra «no disponible», no un cero inventado. No hay mediciones de alcance anteriores a la activación de esta función.

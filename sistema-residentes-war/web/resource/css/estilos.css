@@ -1528,3 +1528,29 @@ body {
     .dashboard-selector-campo { width: 100%; }
     .dashboard-indicadores-dos { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Alta pública de cuenta y perfil de egresado. */
+.login-registro-enlace { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); line-height: 1.6; }
+.login-registro-enlace a { color: #193c5c; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.registro-container { padding-block: 36px; }
+.registro-box { max-width: 680px; }
+.registro-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; }
+.registro-grid .login-field { margin-bottom: 0; min-width: 0; }
+.registro-ancho { grid-column: 1 / -1; }
+.registro-grid small { display: block; margin-top: 6px; color: var(--muted); line-height: 1.5; font-size: 12px; }
+.registro-grid .registro-carrera { width: 100% !important; min-width: 0 !important; box-shadow: none; }
+.registro-carrera .ui-selectonemenu-label { width: 100% !important; min-height: 42px; padding: 11px 32px 10px 11px; margin: 0; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; background: #fff; }
+.registro-carrera .ui-selectonemenu-trigger { display: grid; place-items: center; width: 28px; padding: 0; }
+.registro-carrera .ui-selectonemenu-trigger .ui-icon { margin: 0; }
+.registro-box .login-button { margin-top: 24px; }
+.registro-no-disponible { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); background: var(--surface-alt); line-height: 1.6; }
+@media (max-width: 600px) { .registro-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.login-ayuda { margin: -2px 0 14px; text-align: end; font-size: 13px; }
+.login-ayuda a, .login-confirmacion a { color: #193c5c; text-underline-offset: 3px; }
+.login-confirmacion { margin: 12px 0 0; text-align: center; font-size: 13px; }
+.codigo-box { max-width: 480px; }
+.codigo-correo { padding: 12px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; overflow-wrap: anywhere; }
+.codigo-input.ui-inputfield { letter-spacing: .3em; font-size: 22px; text-align: center; }
+.codigo-box small, .codigo-ayuda { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.codigo-opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }

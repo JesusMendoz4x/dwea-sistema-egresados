@@ -12,6 +12,21 @@
                 <dt>Correo electrónico</dt>
                 <dd><h:outputText value="#{aAcceso.usuario.correo}"/></dd>
             </dl>
+            <h:panelGroup layout="block" rendered="#{not empty aPerfilEgresado.perfil}">
+                <h2>Información académica</h2>
+                <dl>
+                    <dt>Carrera</dt>
+                    <dd><h:outputText value="#{aPerfilEgresado.perfil.carrera}"/></dd>
+                    <dt>Año de egreso</dt>
+                    <dd><h:outputText value="#{aPerfilEgresado.perfil.añoEgreso}"/></dd>
+                </dl>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{aPerfilEgresado.error}">
+                <p role="alert">No se pudo cargar tu información académica. Vuelve a intentarlo.</p>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{not aPerfilEgresado.error and empty aPerfilEgresado.perfil}">
+                <p>Tu cuenta todavía no tiene un registro académico asociado. Contacta a administración para completarlo.</p>
+            </h:panelGroup>
         </section>
     </ui:define>
 </ui:composition>

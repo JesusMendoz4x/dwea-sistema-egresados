@@ -10,8 +10,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <link rel="stylesheet"
               type="text/css"   
-              href="#{request.contextPath}/resource/css/estilos.css"/>
-        <script src="#{request.contextPath}/resource/js/login.js" defer="defer"></script>
+              href="#{request.contextPath}/resource/css/estilos.css?v=codigos-acceso-1"/>
+        <script src="#{request.contextPath}/resource/js/login.js?v=registro-1" defer="defer"></script>
     </h:head>
 
     <h:body>
@@ -57,11 +57,16 @@
                         </div>
                     </div>
 
+                    <div class="login-ayuda"><h:link value="Olvidé mi contraseña" outcome="/recuperar-clave"/></div>
                     <p:commandButton value="Entrar"
                                      styleClass="login-button"
                                      action="#{aAcceso.entrar}" ajax="false"/>
 
                 </h:form>
+                <p class="login-registro-enlace">¿Eres egresado y aún no tienes cuenta?
+                    <h:link value="Crear cuenta de egresado" outcome="/registro-egresado"/>
+                </p>
+                <p class="login-confirmacion"><h:link value="Tengo una cuenta pendiente de confirmar" outcome="/confirmar-correo"/></p>
 
             </div>
 

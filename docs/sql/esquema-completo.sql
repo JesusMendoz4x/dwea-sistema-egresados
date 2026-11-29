@@ -1,6 +1,6 @@
 -- Instalación NUEVA de gestion_egresados (MySQL 5.7+/8).
 -- Esquema basado en las entidades JPA actuales; no es un respaldo de una BD existente.
--- Incluye los cambios de las migraciones 001 y 002: NO ejecutarlas después.
+-- Incluye los cambios de las migraciones 001, 002 y 003: NO ejecutarlas después.
 -- Ejecutar solo sobre una base vacía. No contiene DROP, datos personales ni contraseñas.
 -- Para usar otro nombre, ajustar CREATE DATABASE y USE, y el recurso JDBC GESTION2.
 CREATE DATABASE IF NOT EXISTS `gestion_egresados`
@@ -12,11 +12,13 @@ CREATE TABLE `Usuario` (
     `idUsuario` INT NOT NULL AUTO_INCREMENT,
     `nombre` VARCHAR(255) NOT NULL,
     `correo` VARCHAR(255) NOT NULL,
+    `correoNormalizado` VARCHAR(255) GENERATED ALWAYS AS (LOWER(TRIM(`correo`))) STORED,
     `estado` VARCHAR(255) NULL,
     `numeroTarjeta` INT NULL,
     `carrera` VARCHAR(255) NULL,
     `añoEgreso` INT NULL,
     `rol` VARCHAR(255) NULL,
+    UNIQUE KEY `uk_usuario_correo_normalizado` (`correoNormalizado`),
     PRIMARY KEY (`idUsuario`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -46,6 +48,8 @@ CREATE TABLE `CuentaAcceso` (
     `idCuentaAcceso` INT NOT NULL AUTO_INCREMENT,
     `idUsuario` INT NOT NULL,
     `hashClave` VARCHAR(255) NOT NULL,
+    `correoConfirmado` BOOLEAN NOT NULL DEFAULT TRUE,
+    `versionSesion` BIGINT NOT NULL DEFAULT 0,
     PRIMARY KEY (`idCuentaAcceso`),
     UNIQUE KEY `uk_cuenta_usuario` (`idUsuario`),
     CONSTRAINT `fk_cuenta_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`)
@@ -156,4 +160,24 @@ CREATE TABLE `visualizacionVacante` (
     KEY `ix_visualizacion_fecha_usuario` (`fecha`, `idUsuario`),
     CONSTRAINT `fk_visualizacion_vacante` FOREIGN KEY (`idVacante`) REFERENCES `Vacante` (`idVacante`) ON DELETE CASCADE,
     CONSTRAINT `fk_visualizacion_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE `TokenAcceso` (
+    `idTokenAcceso` BIGINT NOT NULL AUTO_INCREMENT,
+    `idCuentaAcceso` INT NOT NULL,
+    `tipo` VARCHAR(24) NOT NULL,
+    `correoDestino` VARCHAR(255) NOT NULL,
+    `versionCuenta` BIGINT NOT NULL,
+    `hashCodigo` VARCHAR(64) NOT NULL,
+    `sal` VARCHAR(32) NOT NULL,
+    `creado` DATETIME NOT NULL,
+    `vence` DATETIME NOT NULL,
+    `ventanaInicio` DATETIME NOT NULL,
+    `envios` INT NOT NULL,
+    `intentos` INT NOT NULL,
+    `usado` BOOLEAN NOT NULL,
+    PRIMARY KEY (`idTokenAcceso`),
+    UNIQUE KEY `uk_token_cuenta_tipo` (`idCuentaAcceso`, `tipo`),
+    CONSTRAINT `fk_token_cuenta` FOREIGN KEY (`idCuentaAcceso`) REFERENCES `CuentaAcceso` (`idCuentaAcceso`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

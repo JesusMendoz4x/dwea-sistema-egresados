@@ -45,13 +45,27 @@ public class MAcceso {
     }
 
     public Usuario autenticar(String correo, String clave) {
+        AccesoAutenticado resultado = autenticarSesion(correo, clave);
+        return resultado == null ? null : resultado.getUsuario();
+    }
+
+    public AccesoAutenticado autenticarSesion(String correo, String clave) {
         for (CuentaAcceso c : cuentas.findAll()) {
             Usuario u = c.getUsuario();
-            if (u.getCorreo().equalsIgnoreCase(correo == null ? "" : correo.trim()) && "Activo".equals(u.getEstado()) && verificar(clave, c.getHashClave())) {
-                return u;
+            if (u.getCorreo().equalsIgnoreCase(correo == null ? "" : correo.trim()) && "Activo".equals(u.getEstado()) && c.isCorreoConfirmado() && verificar(clave, c.getHashClave())) {
+                return new AccesoAutenticado(u, c.getVersionSesion());
             }
         }
         return null;
+    }
+
+    public long versionSesion(Integer idUsuario) {
+        CuentaAcceso cuenta = cuentas.porUsuario(idUsuario);
+        return cuenta == null ? -1 : cuenta.getVersionSesion();
+    }
+
+    public boolean sesionVigente(Integer idUsuario, Long version, String rol) {
+        return version != null && cuentas.sesionVigente(idUsuario, version, rol);
     }
 
     public void guardarClave(Usuario usuario, String clave) {
@@ -61,6 +75,7 @@ public class MAcceso {
         for (CuentaAcceso c : cuentas.findAll()) {
             if (c.getUsuario().getIdUsuario().equals(usuario.getIdUsuario())) {
                 c.setHashClave(hash(clave));
+                c.setVersionSesion(c.getVersionSesion() + 1);
                 cuentas.edit(c);
                 return;
             }

@@ -24,6 +24,20 @@ public class UsuarioFacade extends AbstractFacade<Usuario> {
         return em;
     }
 
+    public boolean existeCorreoNormalizado(String correo) {
+        return em.createQuery("SELECT COUNT(u) FROM Usuario u WHERE LOWER(TRIM(u.correo)) = :correo", Long.class)
+                .setParameter("correo", correo).getSingleResult() > 0;
+    }
+
+    public boolean tieneIndiceCorreoUnico() {
+        Number indices = (Number) em.createNativeQuery("SELECT COUNT(*) FROM information_schema.STATISTICS "
+                + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Usuario' "
+                + "AND INDEX_NAME = 'uk_usuario_correo_normalizado' AND NON_UNIQUE = 0").getSingleResult();
+        return indices.longValue() > 0;
+    }
+
+    public void sincronizar() { em.flush(); }
+
     public UsuarioFacade() {
         super(Usuario.class);
     }

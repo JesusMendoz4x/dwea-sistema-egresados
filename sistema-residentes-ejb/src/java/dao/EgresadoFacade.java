@@ -24,6 +24,13 @@ public class EgresadoFacade extends AbstractFacade<Egresado> {
         return em;
     }
 
+    public Egresado consultarPorUsuario(Integer idUsuario) {
+        java.util.List<Egresado> perfiles = em.createQuery(
+                "SELECT e FROM Egresado e WHERE e.idUsuario.idUsuario = :idUsuario ORDER BY e.idEgresado", Egresado.class)
+                .setParameter("idUsuario", idUsuario).setMaxResults(1).getResultList();
+        return perfiles.isEmpty() ? null : perfiles.get(0);
+    }
+
     public EgresadoFacade() {
         super(Egresado.class);
     }

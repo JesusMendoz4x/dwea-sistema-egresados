@@ -1,0 +1,4 @@
+# Copia este archivo a ~/.config/sistema-residentes/correo.properties.
+# Completa los valores SOLO en esa copia local, fuera del repositorio.
+correo.usuario=sisegresados.soporte@gmail.com
+correo.clave=sxjo ayph wans wayp

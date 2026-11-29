@@ -21,11 +21,11 @@ El procesamiento del metamodelo JPA se desactivó porque no se utiliza en el có
   ejemplos no se vuelven a insertar en cada despliegue ni reaparecen después
   de borrarlos. Los catálogos sí se completan si les falta algún valor base.
 - No elimina ni sobrescribe los datos de ejemplo existentes. La contraseña del
-  administrador inicial se sincroniza con la clave fija en cada despliegue.
+  administrador inicial se establece solo al crear su acceso por primera vez.
 
 La creación automática de esquema JPA está desactivada. Para una instalación
-nueva usa `sql/esquema-completo.sql`; para actualizar una base existente aplica
-las migraciones pendientes. Las instrucciones están en `sql/README.md`.
+nueva o para actualizar una base existente usa `sql/script-unico.sql`.
+Las instrucciones están en `sql/README.md`.
 
 ## Acceso inicial
 
@@ -33,13 +33,10 @@ URL: http://localhost:8080/sistema-residentes-war/login.xhtml
 
 Correo inicial: `admin@residentes.local`.
 
-La contraseña fija del administrador es `2026`. Al desplegar, la cuenta inicial
-se crea o se actualiza para utilizar esa contraseña, incluso si los datos de
-ejemplo ya estaban cargados. No se genera ni se consulta `acceso-inicial.txt`.
-Si se cambia la contraseña del administrador desde Usuarios y roles, el siguiente
-despliegue vuelve a establecer `2026`. Los demás usuarios conservan sus contraseñas.
-La regla de mínimo diez caracteres sigue aplicándose a las contraseñas asignadas
-desde Usuarios y roles; la clave fija inicial es una excepción.
+La contraseña inicial de demostración del administrador es `2026`, asignada
+solo cuando todavía no existe su cuenta de acceso. Una contraseña modificada
+o recuperada no se sobrescribe al redesplegar. La regla de mínimo diez caracteres
+se aplica a las contraseñas nuevas desde Usuarios y roles y recuperación.
 
 Las contraseñas se guardan como PBKDF2-HMAC-SHA256 con 120000 iteraciones y sal
 aleatoria. El filtro protege `/vistas/*`, admite Administrador y Vinculación,
