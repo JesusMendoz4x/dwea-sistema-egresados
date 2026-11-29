@@ -5,6 +5,7 @@
 package modelo;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Date;
 import javax.persistence.Basic;
@@ -64,6 +65,14 @@ public class Vacante implements Serializable {
     @Column(name = "vigencia")
     @Temporal(TemporalType.DATE)
     private Date vigencia;
+    @Column(name = "salarioMensual", precision = 12, scale = 2)
+    private BigDecimal salarioMensual;
+    @Size(max = 20)
+    @Column(name = "modalidad")
+    private String modalidad;
+    @Size(max = 30)
+    @Column(name = "jornada")
+    private String jornada;
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "idVacante")
     private Collection<PublicacionVacante> publicacionVacanteCollection;
     @JoinColumn(name = "idEmpresa", referencedColumnName = "idEmpresa")
@@ -127,6 +136,13 @@ public class Vacante implements Serializable {
     public void setVigencia(Date vigencia) {
         this.vigencia = vigencia;
     }
+
+    public BigDecimal getSalarioMensual() { return salarioMensual; }
+    public void setSalarioMensual(BigDecimal salarioMensual) { this.salarioMensual = salarioMensual; }
+    public String getModalidad() { return modalidad; }
+    public void setModalidad(String modalidad) { this.modalidad = modalidad; }
+    public String getJornada() { return jornada; }
+    public void setJornada(String jornada) { this.jornada = jornada; }
 
     @XmlTransient
     public Collection<PublicacionVacante> getPublicacionVacanteCollection() {

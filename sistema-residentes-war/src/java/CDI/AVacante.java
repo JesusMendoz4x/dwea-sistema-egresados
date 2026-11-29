@@ -83,6 +83,9 @@ public class AVacante implements Serializable {
         actual.setDescripcion(dato.getDescripcion());
         actual.setUbicacion(dato.getUbicacion());
         actual.setVigencia(dato.getVigencia());
+        actual.setSalarioMensual(dato.getSalarioMensual());
+        actual.setModalidad(dato.getModalidad());
+        actual.setJornada(dato.getJornada());
         actual.setIdEmpresa(dato.getIdEmpresa());
         actual.setIdUsuario(dato.getIdUsuario());
 
@@ -149,6 +152,9 @@ public class AVacante implements Serializable {
     }
 
     public Vacante getVistaPrevia() { return vistaPrevia; }
+
+    public List<String> getModalidades() { return MVacante.MODALIDADES; }
+    public List<String> getJornadas() { return MVacante.JORNADAS; }
 
     public Vacante getActual() { return actual; }
     public List<Vacante> getRegistros() { return registros; }

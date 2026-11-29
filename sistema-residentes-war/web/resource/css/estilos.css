@@ -1026,8 +1026,11 @@ body {
 .ficha .gestion-grid > :only-child,.ficha .campo-ancho { grid-column:1/-1; }
 .ficha .gestion-grid > div { min-width:0; }
 .ficha input,.ficha textarea { max-width:100%; }
-.ficha-vacante { grid-template-columns:minmax(0,3fr) minmax(0,2fr); }
-.ficha-vacante fieldset:first-child { grid-row:span 2; }
+.ficha-vacante {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+}
+.ficha-vacante .vacante-seccion-publicacion { grid-column: 1 / -1; }
 .ficha-evento,.ficha-egresado,.ficha-usuario { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .ficha-evento fieldset:last-child { background:#f0f6fa; align-self:start; }
 .ficha-evento fieldset:last-child .gestion-grid,.ficha-egresado fieldset:first-child .gestion-grid { grid-template-columns:minmax(0,1fr); }
@@ -1218,7 +1221,36 @@ body {
 }
 
 .ficha-vacante .gestion-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.ficha-vacante .vacante-seccion-descripcion .gestion-grid {
     grid-template-columns: minmax(0, 1fr);
+}
+
+.ficha-vacante .gestion-grid small {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ficha-vacante .ui-inputfield:not(.ui-autocomplete-multiple-container),
+.ficha-vacante .ui-selectonemenu {
+    min-height: 38px;
+}
+
+.ficha-vacante textarea.ui-inputfield {
+    min-height: 148px;
+    resize: vertical;
+}
+
+@media (max-width: 600px) {
+    .ficha-vacante .gestion-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .ficha-vacante .ui-selectonemenu {
@@ -1352,3 +1384,48 @@ body {
 .vacante-estado-vigente { background: #e6f3eb; color: #23603c; }
 .vacante-estado-vencida { background: #fbe9eb; color: #942330; }
 .vacante-estado-pendiente { background: #edf0f3; color: #4b5560; }
+
+/* Selección de modalidad y salario en publicar/editar vacantes. */
+.ficha-vacante .vacante-modalidad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ficha-vacante .vacante-modalidad .ui-button {
+    flex: 1 1 100px;
+    min-height: 38px;
+    margin: 0;
+    border-radius: var(--radius-sm);
+}
+
+.app-container .vacante-modalidad .ui-button.ui-state-active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.ficha-vacante .vacante-salario {
+    display: inline-block;
+    width: 100%;
+}
+
+.ficha-vacante .vacante-salario .ui-spinner-input {
+    width: 100%;
+    padding-right: 2.75rem;
+    text-align: start;
+}
+
+.ficha-vacante .vacante-salario .ui-spinner-button {
+    width: 2.25rem;
+    margin: 0;
+    border-color: var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--primary-hover);
+    box-shadow: none;
+    transition: background-color .15s ease;
+}
+
+.ficha-vacante .vacante-salario .ui-spinner-button:hover {
+    background: var(--primary-soft);
+}

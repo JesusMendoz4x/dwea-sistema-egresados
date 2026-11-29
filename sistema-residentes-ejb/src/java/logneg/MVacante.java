@@ -1,6 +1,7 @@
 package logneg;
 import dao.*;
 import modelo.*;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -11,6 +12,10 @@ import javax.ejb.*;
 public class MVacante {
     public static final ZoneId ZONA_VIGENCIA = ZoneId.of("America/Mexico_City");
     public static final String MENSAJE_VIGENCIA = "La vigencia debe ser posterior a la fecha de hoy.";
+    public static final List<String> MODALIDADES = Collections.unmodifiableList(
+            Arrays.asList("Presencial", "Híbrida", "Remota"));
+    public static final List<String> JORNADAS = Collections.unmodifiableList(
+            Arrays.asList("Tiempo completo", "Medio tiempo", "Por horas"));
     @EJB private VacanteFacade dao;
     @EJB private PublicacionVacanteFacade publicaciones;
     @EJB private EmpresaFacade daoEmpresa;
@@ -27,6 +32,7 @@ public class MVacante {
         validarTexto("Descripción", dato.getDescripcion(), 1000, true);
         validarTexto("Ubicación", dato.getUbicacion(), 255, true);
         validarTexto("Requisitos", dato.getRequisitos(), 255, dato.getIdVacante() == null);
+        validarCondicionesLaborales(dato);
         Empresa refidEmpresa = idEmpresa == null ? null : daoEmpresa.find(idEmpresa);
         if (refidEmpresa == null) throw new IllegalArgumentException("Selecciona un registro existente para empresa.");
         dato.setIdEmpresa(refidEmpresa);
@@ -44,6 +50,21 @@ public class MVacante {
         }
         else { if (dao.find(dato.getIdVacante()) == null) throw new IllegalArgumentException("El registro ya no existe."); dao.edit(dato); }
     }
+    public static void validarCondicionesLaborales(Vacante dato) {
+        if (!MODALIDADES.contains(dato.getModalidad())) {
+            throw new IllegalArgumentException("Selecciona una modalidad válida.");
+        }
+        if (!JORNADAS.contains(dato.getJornada())) {
+            throw new IllegalArgumentException("Selecciona una jornada válida.");
+        }
+        BigDecimal salario = dato.getSalarioMensual();
+        if (salario != null && (salario.signum() <= 0
+                || salario.compareTo(new BigDecimal("9999999999.99")) > 0
+                || salario.stripTrailingZeros().scale() > 2)) {
+            throw new IllegalArgumentException("El salario mensual debe ser mayor que cero, con hasta dos decimales y no superar 9,999,999,999.99 MXN.");
+        }
+    }
+
     public static LocalDate primeraVigenciaPermitida() {
         return LocalDate.now(ZONA_VIGENCIA).plusDays(1);
     }

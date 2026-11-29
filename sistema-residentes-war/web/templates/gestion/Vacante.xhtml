@@ -24,112 +24,8 @@
             header="#{aVacante.publicacion ? 'Publicar vacante' : 'Editar vacante'}"
             rendered="#{aVacante.publicacion or (aVacante.edicion and aVacante.registroSeleccionado)}">
             <div class="ficha ficha-vacante">
-                <fieldset>
-                    <legend>Descripción del puesto</legend>
-                    <div class="gestion-grid">
-                        <div class="campo-ancho">
-                            <p:outputLabel for="campo0" value="Puesto"/>
-                            <p:autoComplete
-                                id="campo0"
-                                value="#{aVacante.actual.puesto}"
-                                required="true"
-                                label="Puesto"
-                                requiredMessage="Escribe el puesto."
-                                maxlength="255"
-                                completeMethod="#{aVacante.completarPuesto}"
-                                dropdown="true"
-                                forceSelection="false"
-                                minQueryLength="1"
-                                queryDelay="200"
-                                styleClass="vacante-autocompletar"
-                                placeholder="Busca un puesto"/>
-                            <p:message for="campo0"/>
-                        </div>
-                        <div class="campo-ancho">
-                            <h:outputLabel for="campo1" value="Descripción"/>
-                            <p:inputTextarea
-                                id="campo1"
-                                value="#{aVacante.actual.descripcion}"
-                                required="true"
-                                label="Descripción"
-                                requiredMessage="Escribe la descripción del puesto."
-                                rows="3"
-                                maxlength="1000"/>
-                            <p:message for="campo1"/>
-                        </div>
-                        <div class="campo-ancho">
-                            <p:outputLabel for="campo2" value="Requisitos"/>
-                            <div class="vacante-requisitos-control">
-                                <p:autoComplete
-                                    id="campo2"
-                                    widgetVar="requisitosVacante"
-                                    value="#{aVacante.requisitosSeleccionados}"
-                                    multiple="true"
-                                    required="#{aVacante.publicacion}"
-                                    label="Requisitos"
-                                    requiredMessage="Escribe los requisitos o indica «Sin requisitos específicos»."
-                                    maxlength="255"
-                                    completeMethod="#{aVacante.completarRequisitos}"
-                                    forceSelection="false"
-                                    minQueryLength="1"
-                                    queryDelay="200"
-                                    styleClass="vacante-autocompletar"
-                                    placeholder="Agrega requisitos"/>
-                                <button
-                                    type="button"
-                                    class="vacante-requisitos-abrir"
-                                    aria-label="Mostrar sugerencias de requisitos"
-                                    title="Mostrar sugerencias de requisitos"
-                                    onclick="PF('requisitosVacante').input.focus(); PF('requisitosVacante').search('');">
-                                    <span aria-hidden="true">▾</span>
-                                </button>
-                            </div>
-                            <small>Elige uno o varios. Para agregar uno propio, escríbelo y selecciónalo en la lista.</small>
-                            <p:message for="campo2"/>
-                        </div>
-                    </div>
-                </fieldset>
-                <fieldset>
-                    <legend>Condiciones</legend>
-                    <div class="gestion-grid">
-                        <div>
-                            <p:outputLabel for="campo3" value="Ubicación"/>
-                            <p:autoComplete
-                                id="campo3"
-                                value="#{aVacante.actual.ubicacion}"
-                                required="true"
-                                label="Ubicación"
-                                requiredMessage="Escribe la ubicación."
-                                maxlength="255"
-                                completeMethod="#{aVacante.completarUbicacion}"
-                                dropdown="true"
-                                forceSelection="false"
-                                minQueryLength="1"
-                                queryDelay="200"
-                                styleClass="vacante-autocompletar"
-                                placeholder="Busca en Oaxaca"/>
-                            <p:message for="campo3"/>
-                        </div>
-                        <div>
-                            <p:outputLabel for="campo4" value="Vigencia"/>
-                            <p:calendar
-                                id="campo4"
-                                value="#{aVacante.actual.vigencia}"
-                                required="true"
-                                label="Vigencia"
-                                requiredMessage="Selecciona la fecha de vigencia."
-                                pattern="dd/MM/yyyy"
-                                navigator="true"
-                                mindate="#{aVacante.vigenciaMinima}"
-                                timeZone="#{aVacante.zonaVigencia}"
-                                validator="#{aVacante.validarVigencia}"
-                                converterMessage="Ingresa una fecha de vigencia válida (dd/mm/aaaa)."/>
-                            <p:message for="campo4"/>
-                        </div>
-                    </div>
-                </fieldset>
-                <fieldset>
-                    <legend>Publicación</legend>
+                <fieldset class="vacante-seccion-publicacion">
+                    <legend>Datos de publicación</legend>
                     <div class="gestion-grid">
                         <div>
                             <h:outputLabel for="campo5" value="Empresa"/>
@@ -172,6 +68,140 @@
                                     itemValue="#{op.idUsuario}"/>
                             </p:selectOneMenu>
                             <p:message for="campo6"/>
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset class="vacante-seccion-descripcion">
+                    <legend>Descripción del puesto</legend>
+                    <div class="gestion-grid">
+                        <div class="campo-ancho">
+                            <p:outputLabel for="campo0" value="Puesto"/>
+                            <p:autoComplete
+                                id="campo0"
+                                value="#{aVacante.actual.puesto}"
+                                required="true"
+                                label="Puesto"
+                                requiredMessage="Escribe el puesto."
+                                maxlength="255"
+                                completeMethod="#{aVacante.completarPuesto}"
+                                dropdown="true"
+                                forceSelection="false"
+                                minQueryLength="1"
+                                queryDelay="200"
+                                styleClass="vacante-autocompletar"
+                                placeholder="Busca un puesto"/>
+                            <p:message for="campo0"/>
+                        </div>
+                        <div class="campo-ancho">
+                            <h:outputLabel for="campo1" value="Descripción"/>
+                            <p:inputTextarea
+                                id="campo1"
+                                value="#{aVacante.actual.descripcion}"
+                                required="true"
+                                label="Descripción"
+                                requiredMessage="Escribe la descripción del puesto."
+                                rows="6"
+                                maxlength="1000"/>
+                            <p:message for="campo1"/>
+                        </div>
+                        <div class="campo-ancho">
+                            <p:outputLabel for="campo2" value="Requisitos"/>
+                            <div class="vacante-requisitos-control">
+                                <p:autoComplete
+                                    id="campo2"
+                                    widgetVar="requisitosVacante"
+                                    value="#{aVacante.requisitosSeleccionados}"
+                                    multiple="true"
+                                    required="#{aVacante.publicacion}"
+                                    label="Requisitos"
+                                    requiredMessage="Escribe los requisitos o indica «Sin requisitos específicos»."
+                                    maxlength="255"
+                                    completeMethod="#{aVacante.completarRequisitos}"
+                                    forceSelection="false"
+                                    minQueryLength="1"
+                                    queryDelay="200"
+                                    styleClass="vacante-autocompletar"
+                                    placeholder="Agrega requisitos"/>
+                                <button
+                                    type="button"
+                                    class="vacante-requisitos-abrir"
+                                    aria-label="Mostrar sugerencias de requisitos"
+                                    title="Mostrar sugerencias de requisitos"
+                                    onclick="PF('requisitosVacante').input.focus(); PF('requisitosVacante').search('');">
+                                    <span aria-hidden="true">▾</span>
+                                </button>
+                            </div>
+                            <small>Elige uno o varios. Para agregar uno propio, escríbelo y selecciónalo en la lista.</small>
+                            <p:message for="campo2"/>
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset class="vacante-seccion-condiciones">
+                    <legend>Condiciones</legend>
+                    <div class="gestion-grid">
+                        <div class="campo-ancho">
+                            <p:outputLabel for="modalidad" value="Modalidad"/>
+                            <p:selectOneButton id="modalidad" value="#{aVacante.actual.modalidad}"
+                                               required="true" requiredMessage="Selecciona una modalidad."
+                                               styleClass="vacante-modalidad">
+                                <f:selectItems value="#{aVacante.modalidades}"/>
+                            </p:selectOneButton>
+                            <p:message for="modalidad"/>
+                        </div>
+                        <div>
+                            <p:outputLabel for="jornada" value="Jornada"/>
+                            <p:selectOneMenu id="jornada" value="#{aVacante.actual.jornada}"
+                                             required="true" requiredMessage="Selecciona una jornada." style="width:100%">
+                                <f:selectItem itemLabel="Selecciona..." itemValue="#{null}" noSelectionOption="true"/>
+                                <f:selectItems value="#{aVacante.jornadas}"/>
+                            </p:selectOneMenu>
+                            <p:message for="jornada"/>
+                        </div>
+                        <div>
+                            <h:outputLabel for="salarioMensual" value="Salario mensual (MXN)"/>
+                            <p:spinner id="salarioMensual" value="#{aVacante.actual.salarioMensual}"
+                                       stepFactor="0.01" styleClass="vacante-salario"
+                                       label="Salario mensual" maxlength="13" placeholder="Ej. 12500.50"
+                                         converterMessage="Escribe un salario válido con punto decimal, por ejemplo 12500.50.">
+                                <f:converter converterId="javax.faces.BigDecimal"/>
+                                <f:passThroughAttribute name="inputmode" value="decimal"/>
+                            </p:spinner>
+                            <small>Opcional. Escribe el monto o usa las flechas para ajustar los centavos.</small>
+                            <p:message for="salarioMensual"/>
+                        </div>
+                        <div class="campo-ancho">
+                            <p:outputLabel for="campo3" value="Ubicación"/>
+                            <p:autoComplete
+                                id="campo3"
+                                value="#{aVacante.actual.ubicacion}"
+                                required="true"
+                                label="Ubicación"
+                                requiredMessage="Escribe la ubicación."
+                                maxlength="255"
+                                completeMethod="#{aVacante.completarUbicacion}"
+                                dropdown="true"
+                                forceSelection="false"
+                                minQueryLength="1"
+                                queryDelay="200"
+                                styleClass="vacante-autocompletar"
+                                placeholder="Busca en Oaxaca"/>
+                            <p:message for="campo3"/>
+                        </div>
+                        <div class="campo-ancho">
+                            <p:outputLabel for="campo4" value="Vigencia"/>
+                            <p:calendar
+                                id="campo4"
+                                value="#{aVacante.actual.vigencia}"
+                                required="true"
+                                label="Vigencia"
+                                requiredMessage="Selecciona la fecha de vigencia."
+                                pattern="dd/MM/yyyy"
+                                navigator="true"
+                                mindate="#{aVacante.vigenciaMinima}"
+                                timeZone="#{aVacante.zonaVigencia}"
+                                validator="#{aVacante.validarVigencia}"
+                                converterMessage="Ingresa una fecha de vigencia válida (dd/mm/aaaa)."/>
+                            <p:message for="campo4"/>
                         </div>
                     </div>
                 </fieldset>

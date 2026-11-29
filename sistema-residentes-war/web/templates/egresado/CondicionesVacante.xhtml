@@ -1,0 +1,17 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <dt>Modalidad:</dt>
+    <dd><h:outputText value="#{empty vacante.modalidad ? 'Sin especificar' : vacante.modalidad}"/></dd>
+    <dt>Jornada:</dt>
+    <dd><h:outputText value="#{empty vacante.jornada ? 'Sin especificar' : vacante.jornada}"/></dd>
+    <dt>Salario mensual:</dt>
+    <dd>
+        <h:outputText value="#{vacante.salarioMensual}" rendered="#{not empty vacante.salarioMensual}">
+            <f:convertNumber type="currency" currencySymbol="$" locale="es_MX" minFractionDigits="2" maxFractionDigits="2"/>
+        </h:outputText>
+        <h:outputText value=" MXN" rendered="#{not empty vacante.salarioMensual}"/>
+        <h:outputText value="Salario no especificado" rendered="#{empty vacante.salarioMensual}"/>
+    </dd>
+</ui:composition>
