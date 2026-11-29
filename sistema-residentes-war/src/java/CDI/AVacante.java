@@ -113,6 +113,33 @@ public class AVacante implements Serializable {
         }
     }
 
+    public Date fechaPublicacion(Vacante vacante) {
+        if (vacante == null || vacante.getPublicacionVacanteCollection() == null) {
+            return null;
+        }
+        return vacante.getPublicacionVacanteCollection().stream()
+                .map(PublicacionVacante::getFechaPublicacion)
+                .filter(Objects::nonNull)
+                .min(Date::compareTo)
+                .orElse(null);
+    }
+
+    public String estadoVacante(Vacante vacante) {
+        if (fechaPublicacion(vacante) == null) return "Sin publicar";
+        if (vacante.getVigencia() == null) return "Sin vigencia";
+        java.time.LocalDate cierre = java.time.Instant.ofEpochMilli(vacante.getVigencia().getTime())
+                .atZone(MVacante.ZONA_VIGENCIA).toLocalDate();
+        return cierre.isBefore(java.time.LocalDate.now(MVacante.ZONA_VIGENCIA))
+                ? "Vencida" : "Vigente";
+    }
+
+    public String estiloEstadoVacante(Vacante vacante) {
+        String estado = estadoVacante(vacante);
+        if ("Vigente".equals(estado)) return "vacante-estado vacante-estado-vigente";
+        if ("Vencida".equals(estado)) return "vacante-estado vacante-estado-vencida";
+        return "vacante-estado vacante-estado-pendiente";
+    }
+
     public String formatearVigencia(Date vigencia) {
         return vigencia == null ? "Sin fecha" : new java.text.SimpleDateFormat("dd/MM/yyyy").format(vigencia);
     }

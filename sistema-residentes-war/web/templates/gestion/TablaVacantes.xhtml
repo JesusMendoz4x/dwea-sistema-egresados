@@ -2,6 +2,7 @@
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
     xmlns:p="http://primefaces.org/ui">
     <p:dataTable
         id="vacantes"
@@ -26,10 +27,21 @@
         <p:column headerText="Ubicación">
             <h:outputText value="#{vacante.ubicacion}"/>
         </p:column>
+        <p:column headerText="Publicación" rendered="#{aVacante.consulta}">
+            <h:outputText value="#{aVacante.fechaPublicacion(vacante)}"
+                          rendered="#{not empty aVacante.fechaPublicacion(vacante)}">
+                <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aVacante.zonaVigencia}"/>
+            </h:outputText>
+            <h:outputText value="Sin publicar" rendered="#{empty aVacante.fechaPublicacion(vacante)}"/>
+        </p:column>
         <p:column headerText="Vigencia">
             <h:outputText
                 value="#{aVacante.formatearVigencia(vacante.vigencia)}"
                 styleClass="vacantes-consulta-vigencia"/>
+        </p:column>
+        <p:column headerText="Estado" rendered="#{aVacante.consulta}">
+            <h:outputText value="#{aVacante.estadoVacante(vacante)}"
+                          styleClass="#{aVacante.estiloEstadoVacante(vacante)}"/>
         </p:column>
         <p:column headerText="Vista previa" rendered="#{aVacante.consulta}" styleClass="tabla-gestion-acciones">
             <p:commandButton title="Ver como egresado" icon="ui-icon-eye"

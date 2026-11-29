@@ -1339,3 +1339,16 @@ body {
     margin: 0;
     background: #fff;
 }
+
+.vacante-estado {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.vacante-estado-vigente { background: #e6f3eb; color: #23603c; }
+.vacante-estado-vencida { background: #fbe9eb; color: #942330; }
+.vacante-estado-pendiente { background: #edf0f3; color: #4b5560; }
