@@ -751,14 +751,31 @@ body {
     border-color: var(--primary-hover);
 }
 
+.app-container .ui-button.accion-editar {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.app-container .ui-button.accion-editar:not(:disabled):hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
 .app-container .ui-button.accion-eliminar {
-    color: #8c353d;
-    border-color: #dfbfc2;
+    background: #b83340;
+    border-color: #b83340;
+    color: #fff;
 }
 
 .app-container .ui-button.accion-eliminar:not(:disabled):hover {
-    background: #faeff0;
-    border-color: #a4535a;
+    background: #942330;
+    border-color: #942330;
+}
+
+.app-container .ui-button.accion-editar .ui-icon,
+.app-container .ui-button.accion-eliminar .ui-icon {
+    filter: brightness(0) invert(1);
 }
 
 .app-container .ui-button:focus-visible {
@@ -1071,29 +1088,83 @@ body {
     background: var(--border);
 }
 
-/* Consultar vacantes */
-.vacantes-consulta-acciones {
+/* Listados de consulta y edición */
+.gestion-listado-acciones {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    gap: 8px;
     margin-bottom: 12px;
 }
 
-.vacantes-consulta .ui-datatable-tablewrapper {
+.gestion-listado {
+    margin-bottom: 20px;
+}
+
+.tabla-gestion .ui-datatable-tablewrapper {
     overflow-x: auto;
 }
 
-.vacantes-consulta table {
+.tabla-gestion table {
     min-width: 610px;
 }
 
-.vacantes-consulta thead th {
+.tabla-gestion-simple table {
+    min-width: 380px;
+}
+
+.tabla-gestion thead th {
     background: #4b5560;
+    border-color: #69737d;
     color: #fff;
     text-align: start;
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 13px;
     text-shadow: none;
 }
 
-.vacantes-consulta-puesto {
+.tabla-gestion .ui-column-filter {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 6px 0 0;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.tabla-gestion .ui-datatable-data > tr > td {
+    padding: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.tabla-gestion .tabla-gestion-texto-principal {
+    color: var(--primary-hover);
+    font-weight: 600;
+}
+
+.tabla-gestion .tabla-gestion-acciones {
+    width: 9rem;
+    white-space: nowrap;
+}
+
+.tabla-gestion .tabla-gestion-acciones .ui-button {
+    margin: 3px 4px 3px 0;
+    vertical-align: middle;
+}
+
+.tabla-gestion .tabla-gestion-acciones .ui-button-icon-only {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.tabla-gestion .ui-paginator {
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    text-align: end;
+}
+
+.tabla-gestion-principal {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1101,7 +1172,7 @@ body {
     font-weight: 700;
 }
 
-.vacantes-consulta-puesto .ui-row-toggler {
+.tabla-gestion-principal .ui-row-toggler {
     flex: none;
 }
 
@@ -1114,7 +1185,7 @@ body {
     white-space: nowrap;
 }
 
-.vacantes-consulta-detalle {
+.tabla-gestion-detalle {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 8px 18px;
@@ -1124,15 +1195,26 @@ body {
     background: var(--surface-alt);
 }
 
-.vacantes-consulta-detalle dt {
+.tabla-gestion-detalle dt {
     color: var(--primary-hover);
     font-weight: 600;
 }
 
-.vacantes-consulta-detalle dd {
+.tabla-gestion-detalle dd {
     margin: 0;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+    .tabla-gestion-detalle {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    .tabla-gestion-detalle dd + dt {
+        margin-top: 8px;
+    }
 }
 
 .ficha-vacante .gestion-grid {

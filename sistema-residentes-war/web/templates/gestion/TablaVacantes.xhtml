@@ -1,0 +1,71 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:p="http://primefaces.org/ui">
+    <p:dataTable
+        id="vacantes"
+        styleClass="tabla-gestion"
+        value="#{aVacante.registros}"
+        var="vacante"
+        rowKey="#{vacante.idVacante}"
+        paginator="true"
+        paginatorPosition="bottom"
+        rows="10"
+        emptyMessage="No hay vacantes registradas."
+        rowStyleClass="registro-#{vacante.idVacante}">
+        <p:column headerText="Puesto">
+            <div class="tabla-gestion-principal">
+                <p:rowToggler/>
+                <h:outputText value="#{vacante.puesto}" styleClass="tabla-gestion-texto-principal"/>
+            </div>
+        </p:column>
+        <p:column headerText="Empresa">
+            <h:outputText value="#{vacante.idEmpresa.nombre}"/>
+        </p:column>
+        <p:column headerText="Ubicación">
+            <h:outputText value="#{vacante.ubicacion}"/>
+        </p:column>
+        <p:column headerText="Vigencia">
+            <h:outputText
+                value="#{aVacante.formatearVigencia(vacante.vigencia)}"
+                styleClass="vacantes-consulta-vigencia"/>
+        </p:column>
+        <p:column headerText="Acciones" rendered="#{aVacante.edicion}" styleClass="tabla-gestion-acciones">
+            <p:commandButton
+                styleClass="accion-editar"
+                title="Editar"
+                action="#{aVacante.editar(vacante)}"
+                process="@this"
+                update="@form"
+                resetValues="true"
+                icon="ui-icon-pencil"/>
+            <p:commandButton
+                title="Eliminar"
+                action="#{aVacante.eliminar(vacante)}"
+                process="@this"
+                update="@form"
+                resetValues="true"
+                icon="ui-icon-trash"
+                styleClass="accion-eliminar"
+                onclick="if (!confirm('¿Eliminar este registro de la base de datos?')) return false;"/>
+        </p:column>
+        <p:rowExpansion>
+            <dl class="tabla-gestion-detalle">
+                <dt>Descripción</dt>
+                <dd>
+                    <h:outputText value="#{vacante.descripcion}"/>
+                </dd>
+                <dt>Requisitos</dt>
+                <dd>
+                    <h:outputText
+                        value="#{empty vacante.requisitos ? 'Sin requisitos especificados' : vacante.requisitos}"/>
+                </dd>
+                <dt>Responsable</dt>
+                <dd>
+                    <h:outputText value="#{vacante.idUsuario.nombre}"/>
+                </dd>
+            </dl>
+        </p:rowExpansion>
+    </p:dataTable>
+</ui:composition>

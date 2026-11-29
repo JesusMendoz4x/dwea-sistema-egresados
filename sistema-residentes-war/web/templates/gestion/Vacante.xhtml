@@ -6,62 +6,17 @@
     xmlns:p="http://primefaces.org/ui">
     <h:form id="gestionVacante">
         <p:messages id="mensajes" globalOnly="true" showDetail="true"/>
-        <p:commandButton
-            value="#{aVacante.consulta ? 'Actualizar vacantes' : 'Actualizar opciones'}"
-            action="#{aVacante.cargar}"
-            process="@this"
-            update="@form"
-            style="margin-bottom:12px"/>
-        <p:panel header="Vacantes" rendered="#{not aVacante.publicacion}" style="margin-bottom:20px">
-            <p:dataTable
-                rowStyleClass="registro-#{fila.idVacante}"
-                value="#{aVacante.registros}"
-                var="fila"
-                paginator="true"
-                rows="10"
-                emptyMessage="No hay vacantes registradas.">
-                <p:column headerText="Puesto" filterBy="#{fila.puesto}" filterMatchMode="contains">
-                    <h:outputText value="#{fila.puesto}"/>
-                </p:column>
-                <p:column headerText="Descripción" filterBy="#{fila.descripcion}" filterMatchMode="contains">
-                    <h:outputText value="#{fila.descripcion}"/>
-                </p:column>
-                <p:column headerText="Requisitos" filterBy="#{fila.requisitos}" filterMatchMode="contains">
-                    <h:outputText value="#{fila.requisitos}"/>
-                </p:column>
-                <p:column headerText="Ubicación" filterBy="#{fila.ubicacion}" filterMatchMode="contains">
-                    <h:outputText value="#{fila.ubicacion}"/>
-                </p:column>
-                <p:column headerText="Vigencia" filterBy="#{fila.vigencia}" filterMatchMode="contains">
-                    <h:outputText value="#{fila.vigencia}"/>
-                </p:column>
-                <p:column headerText="Empresa" filterBy="#{fila.idEmpresa.nombre}" filterMatchMode="contains">
-                    <h:outputText value="#{fila.idEmpresa.nombre}"/>
-                </p:column>
-                <p:column
-                    headerText="Responsable"
-                    filterBy="#{fila.idUsuario.nombre}"
-                    filterMatchMode="contains">
-                    <h:outputText value="#{fila.idUsuario.nombre}"/>
-                </p:column>
-                <p:column headerText="Acciones" rendered="#{aVacante.edicion}">
-                    <p:commandButton
-                        value="Editar"
-                        action="#{aVacante.editar(fila)}"
-                        process="@this"
-                        update="@form"
-                        resetValues="true"/>
-                    <p:commandButton
-                        styleClass="accion-eliminar"
-                        value="Eliminar"
-                        action="#{aVacante.eliminar(fila)}"
-                        process="@this"
-                        update="@form"
-                        resetValues="true"
-                        onclick="if (!confirm('¿Eliminar este registro de la base de datos?')) return false;"/>
-                </p:column>
-            </p:dataTable>
-        </p:panel>
+        <div class="gestion-listado-acciones">
+            <p:commandButton
+                value="#{aVacante.consulta ? 'Actualizar vacantes' : 'Actualizar opciones'}"
+                action="#{aVacante.cargar}"
+                process="@this"
+                update="@form"
+                icon="ui-icon-refresh"/>
+        </div>
+        <h:panelGroup layout="block" styleClass="gestion-listado" rendered="#{not aVacante.publicacion}">
+            <ui:include src="/templates/gestion/TablaVacantes.xhtml"/>
+        </h:panelGroup>
         <h:panelGroup layout="block" rendered="#{aVacante.edicion and not aVacante.registroSeleccionado}">
             <p>Selecciona Editar en una fila para modificar la vacante.</p>
         </h:panelGroup>

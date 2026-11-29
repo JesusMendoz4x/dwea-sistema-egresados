@@ -6,49 +6,58 @@
     xmlns:p="http://primefaces.org/ui">
     <h:form id="gestionUsuario">
         <p:messages id="mensajes" showDetail="true"/>
-        <p:commandButton
-            value="Actualizar registros y opciones"
-            action="#{aUsuario.cargar}"
-            process="@this"
-            update="@form"
-            style="margin-bottom:12px"/>
-        <p:panel header="Usuarios" style="margin-bottom:20px">
+        <div class="gestion-listado-acciones">
+            <p:commandButton
+                value="Actualizar registros y opciones"
+                action="#{aUsuario.cargar}"
+                process="@this"
+                update="@form"
+                icon="ui-icon-refresh"/>
+        </div>
+        <h:panelGroup layout="block" styleClass="gestion-listado">
             <p:dataTable
                 rowStyleClass="registro-#{fila.idUsuario}"
                 value="#{aUsuario.registros}"
                 var="fila"
                 paginator="true"
                 rows="10"
-                emptyMessage="No hay registros. Crea uno en el formulario inferior.">
-                <p:column headerText="Nombre" filterBy="#{fila.nombre}" filterMatchMode="contains">
-                    <h:outputText value="#{fila.nombre}"/>
+                emptyMessage="No hay registros. Crea uno en el formulario inferior."
+                styleClass="tabla-gestion"
+                paginatorPosition="bottom"
+                id="registros"
+                rowKey="#{fila.idUsuario}">
+                <p:column headerText="Nombre">
+                    <h:outputText value="#{fila.nombre}" styleClass="tabla-gestion-texto-principal"/>
                 </p:column>
-                <p:column headerText="Correo" filterBy="#{fila.correo}" filterMatchMode="contains">
+                <p:column headerText="Correo">
                     <h:outputText value="#{fila.correo}"/>
                 </p:column>
-                <p:column headerText="Rol" filterBy="#{fila.rol}" filterMatchMode="contains">
+                <p:column headerText="Rol">
                     <h:outputText value="#{fila.rol}"/>
                 </p:column>
-                <p:column headerText="Estado" filterBy="#{fila.estado}" filterMatchMode="contains">
+                <p:column headerText="Estado">
                     <h:outputText value="#{fila.estado}"/>
                 </p:column>
-                <p:column headerText="Acciones">
+                <p:column headerText="Acciones" styleClass="tabla-gestion-acciones">
                     <p:commandButton
-                        value="Editar"
+                        styleClass="accion-editar"
+                        title="Editar"
                         action="#{aUsuario.editar(fila)}"
                         process="@this"
                         update="@form"
-                        resetValues="true"/>
+                        resetValues="true"
+                        icon="ui-icon-pencil"/>
                     <p:commandButton
                         styleClass="accion-eliminar"
-                        value="Eliminar"
+                        title="Eliminar"
                         action="#{aUsuario.eliminar(fila)}"
                         process="@this"
                         update="@form"
-                        onclick="if (!confirm('¿Eliminar este usuario?')) return false;"/>
+                        onclick="if (!confirm('¿Eliminar este usuario?')) return false;"
+                        icon="ui-icon-trash"/>
                 </p:column>
             </p:dataTable>
-        </p:panel>
+        </h:panelGroup>
         <p:panel header="Cuenta de usuario">
             <div class="ficha ficha-usuario">
                 <fieldset>
