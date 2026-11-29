@@ -1320,3 +1320,22 @@ body {
     box-shadow: none;
     text-shadow: none;
 }
+
+/* La vista previa comparte la tarjeta del portal, dentro de un diálogo JSF. */
+.vista-previa-vacante {
+    --portal-borde: #d9e2ea;
+    --portal-suave: #f1f4f7;
+    --portal-azul: #15365b;
+    max-width: calc(100vw - 32px);
+    font: 1rem/1.55 "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+.vista-previa-vacante .ui-dialog-content {
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+}
+
+.vista-previa-vacante .feed-vacante {
+    margin: 0;
+    background: #fff;
+}

@@ -76,65 +76,7 @@
                 </h:panelGroup>
                 <div id="feedVacantes" data-clave="#{request.contextPath}:feed-vacantes:#{aAcceso.usuario.idUsuario}">
                     <ui:repeat value="#{aPortalEgresado.vacantes}" var="vacante">
-                        <article class="vacante feed-vacante" data-vacante="#{vacante.idVacante}"
-                                 data-empresa="#{vacante.idEmpresa.idEmpresa}"
-                             data-cierra-pronto="#{aPortalEgresado.cierraPronto(vacante.vigencia)}">
-                            <header class="feed-vacante-cabecera">
-                                <h2 class="feed-vacante-empresa"><h:outputText value="#{vacante.idEmpresa.nombre}"/></h2>
-                                <p class="feed-vacante-publicacion">
-                                    Publicada el <h:outputText value="#{aPortalEgresado.fechaPublicacion(vacante)}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
-                                    </h:outputText>
-                                </p>
-                            </header>
-                            <div class="feed-vacante-cuerpo">
-                                <div>
-                                    <dl class="feed-vacante-datos">
-                                        <div class="feed-vacante-puesto">
-                                            <dt>Puesto:</dt>
-                                            <dd><h:outputText value="#{vacante.puesto}"/></dd>
-                                        </div>
-                                        <div>
-                                            <dt>Lugar:</dt>
-                                            <dd class="feed-vacante-lugar"><h:outputText value="#{vacante.ubicacion}"/></dd>
-                                        </div>
-                                        <div class="feed-vacante-vigencia">
-                                            <dt>Vigencia:</dt>
-                                            <dd>Hasta el <h:outputText value="#{vacante.vigencia}">
-                                                <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalEgresado.zonaHoraria}"/>
-                                            </h:outputText></dd>
-                                        </div>
-                                    </dl>
-                                    <section class="feed-vacante-descripcion">
-                                        <h3>Descripción</h3>
-                                        <p class="detalle"><h:outputText value="#{vacante.descripcion}"/></p>
-                                    </section>
-                                </div>
-                                <h:panelGroup layout="block" styleClass="feed-vacante-requisitos"
-                                              rendered="#{not empty aPortalEgresado.listarRequisitos(vacante.requisitos)}">
-                                    <h3>Requisitos</h3>
-                                    <ul class="feed-vacante-etiquetas">
-                                        <ui:repeat value="#{aPortalEgresado.listarRequisitos(vacante.requisitos)}" var="requisito">
-                                            <li><h:outputText value="#{requisito}"/></li>
-                                        </ui:repeat>
-                                    </ul>
-                                </h:panelGroup>
-                            </div>
-                            <a class="feed-vacante-marco" href="#{request.contextPath}/resource/img/vacantes/#{aPortalEgresado.fondoVacante(vacante.idVacante)}"
-                               aria-label="Ver imagen completa">
-                                <img class="feed-vacante-imagen" src="#{request.contextPath}/resource/img/vacantes/#{aPortalEgresado.fondoVacante(vacante.idVacante)}"
-                                     width="384" height="384" loading="lazy" alt=""/>
-                                <span class="feed-vacante-ampliar" aria-hidden="true">Ver imagen</span>
-                            </a>
-                            <footer class="feed-vacante-acciones" hidden="hidden">
-                                <button type="button" data-accion="interes" aria-pressed="false">
-                                    <span aria-hidden="true">♡</span> Me gusta
-                                </button>
-                                <button type="button" data-accion="favorito" aria-pressed="false">
-                                    <span aria-hidden="true">☆</span> Guardar en favoritos
-                                </button>
-                            </footer>
-                        </article>
+                        <ui:include src="/templates/egresado/TarjetaVacante.xhtml"/>
                     </ui:repeat>
                 </div>
             </section>

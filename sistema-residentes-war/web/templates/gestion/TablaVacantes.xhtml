@@ -31,6 +31,11 @@
                 value="#{aVacante.formatearVigencia(vacante.vigencia)}"
                 styleClass="vacantes-consulta-vigencia"/>
         </p:column>
+        <p:column headerText="Vista previa" rendered="#{aVacante.consulta}" styleClass="tabla-gestion-acciones">
+            <p:commandButton title="Ver como egresado" icon="ui-icon-eye"
+                             action="#{aVacante.previsualizar(vacante)}" process="@this"
+                             update=":consultaVacantes:vistaPreviaContenido" oncomplete="PF('vistaPreviaVacante').show()"/>
+        </p:column>
         <p:column headerText="Acciones" rendered="#{aVacante.edicion}" styleClass="tabla-gestion-acciones">
             <p:commandButton
                 styleClass="accion-editar"
@@ -68,4 +73,16 @@
             </dl>
         </p:rowExpansion>
     </p:dataTable>
+    <p:dialog header="Vista previa del egresado" widgetVar="vistaPreviaVacante"
+              modal="true" resizable="false" draggable="false"
+              width="720" showEffect="fade" hideEffect="fade" closeOnEscape="true"
+              styleClass="vista-previa-vacante" rendered="#{aVacante.consulta}">
+        <h:panelGroup id="vistaPreviaContenido" layout="block">
+            <h:panelGroup rendered="#{not empty aVacante.vistaPrevia}" layout="block">
+                <ui:include src="/templates/egresado/TarjetaVacante.xhtml">
+                    <ui:param name="vacante" value="#{aVacante.vistaPrevia}"/>
+                </ui:include>
+            </h:panelGroup>
+        </h:panelGroup>
+    </p:dialog>
 </ui:composition>

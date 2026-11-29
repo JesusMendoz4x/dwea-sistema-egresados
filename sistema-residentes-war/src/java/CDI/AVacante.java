@@ -37,6 +37,7 @@ public class AVacante implements Serializable {
 
     @EJB private MVacante servicio;
     private Vacante actual = new Vacante();
+    private Vacante vistaPrevia;
     private List<Vacante> registros = Collections.emptyList();
     private Integer idEmpresa;
     private Integer idUsuario;
@@ -115,6 +116,12 @@ public class AVacante implements Serializable {
     public String formatearVigencia(Date vigencia) {
         return vigencia == null ? "Sin fecha" : new java.text.SimpleDateFormat("dd/MM/yyyy").format(vigencia);
     }
+
+    public void previsualizar(Vacante vacante) {
+        vistaPrevia = vacante;
+    }
+
+    public Vacante getVistaPrevia() { return vistaPrevia; }
 
     public Vacante getActual() { return actual; }
     public List<Vacante> getRegistros() { return registros; }
