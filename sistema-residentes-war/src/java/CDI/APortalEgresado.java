@@ -15,8 +15,11 @@ import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
 import javax.enterprise.context.RequestScoped;
 import javax.inject.Named;
+import logneg.ContactoChat;
+import logneg.MMensaje;
 import logneg.MVacante;
 import modelo.PublicacionVacante;
+import modelo.Usuario;
 import modelo.Vacante;
 
 @Named("aPortalEgresado")
@@ -24,7 +27,10 @@ import modelo.Vacante;
 public class APortalEgresado {
     @EJB
     private MVacante servicio;
+    @EJB
+    private MMensaje mensajeria;
     private List<Vacante> vacantes = Collections.emptyList();
+    private ContactoChat contactoVinculacion;
     private boolean error;
 
     @PostConstruct
@@ -35,6 +41,14 @@ public class APortalEgresado {
             error = true;
             Logger.getLogger(getClass().getName()).log(Level.WARNING,
                     "No se pudieron consultar las vacantes vigentes", ex);
+        }
+        try {
+            if (mensajeria != null) {
+                contactoVinculacion = mensajeria.obtenerContactoVinculacionPrincipal();
+            }
+        } catch (RuntimeException ex) {
+            Logger.getLogger(getClass().getName()).log(Level.WARNING,
+                    "No se pudo consultar el contacto de Vinculación", ex);
         }
     }
 
@@ -81,5 +95,39 @@ public class APortalEgresado {
 
     public boolean isError() {
         return error;
+    }
+
+    public String publicadoPor(Vacante vacante) {
+        if (vacante != null && vacante.getIdUsuario() != null) {
+            Usuario autor = vacante.getIdUsuario();
+            String nombre = autor.getNombre() == null ? "" : autor.getNombre().trim();
+            String rol = autor.getRol() == null ? "" : autor.getRol().trim();
+            if (!nombre.isEmpty() && !rol.isEmpty()) {
+                return nombre + " (" + rol + ")";
+            }
+            if (!nombre.isEmpty()) {
+                return nombre;
+            }
+        }
+        return contactoVinculacion != null
+                ? contactoVinculacion.getNombre() + " (Vinculación)"
+                : "Área de Vinculación";
+    }
+
+    public Integer idContactoPrivado(Vacante vacante) {
+        if (vacante != null && vacante.getIdUsuario() != null) {
+            Usuario autor = vacante.getIdUsuario();
+            if ("Vinculación".equals(autor.getRol()) && "Activo".equals(autor.getEstado())) {
+                return autor.getIdUsuario();
+            }
+        }
+        return contactoVinculacion == null ? null : contactoVinculacion.getIdUsuario();
+    }
+
+    public String contextoMensajePrivado(Vacante vacante) {
+        String puesto = vacante != null && vacante.getPuesto() != null ? vacante.getPuesto().trim() : "esta vacante";
+        String empresa = vacante != null && vacante.getIdEmpresa() != null && vacante.getIdEmpresa().getNombre() != null
+                ? " (" + vacante.getIdEmpresa().getNombre().trim() + ")" : "";
+        return "Hola, tengo una consulta sobre la vacante «" + puesto + "»" + empresa + ": ";
     }
 }

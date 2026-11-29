@@ -1571,3 +1571,23 @@ body {
 .avisos-filtro-acciones { display: flex; align-items: flex-end; }
 .aviso-etiqueta { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e8f1f8; color: #193c5c; }
 .aviso-alcance-nota { margin: 4px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+/* Bloque 3: pestañas Conversaciones/Contactos, filtros de contactos y badge no leídos */
+.chat-tabs { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.chat-tab-btn.ui-button, .chat-tab-btn.ui-button.ui-state-default { background: #fff; border: 1px solid var(--border); color: var(--text) !important; font-size: 12px; font-weight: 600; border-radius: 999px; box-shadow: none; text-shadow: none; }
+.chat-tab-btn.ui-button .ui-button-text { padding: 5px 12px; color: inherit !important; }
+.chat-tab-activo.ui-button, .chat-tab-activo.ui-button.ui-state-default, .chat-tab-activo.ui-button.ui-state-hover { background: var(--primary); border-color: var(--primary); color: #fff !important; }
+.chat-tab-activo.ui-button .ui-button-text { color: #fff !important; }
+.chat-contactos-vista { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.chat-contactos-filtros { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 7px; border-bottom: 1px solid var(--border); }
+.chat-contactos-filtros .ui-inputfield, .chat-contactos-filtros .ui-selectonemenu { width: 100% !important; min-width: 0 !important; box-sizing: border-box; font-size: 12px; }
+.chat-contactos-limpiar { align-self: flex-end; font-size: 11px; font-weight: 600; color: var(--primary); text-decoration: none; }
+.chat-contactos-limpiar:hover { text-decoration: underline; }
+.chat-contactos-nota { padding: 4px 14px 10px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); }
+.chat-contactos-lista { flex: 1; min-height: 0; overflow-y: auto; }
+.chat-conversacion-fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.chat-conversacion-fila strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-badge-noleidos { flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.chat-volver.ui-button, .chat-volver.ui-button.ui-state-default { display: none; align-items: center; justify-content: center; flex-shrink: 0; min-width: 32px; height: 32px; padding: 0; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--text) !important; box-shadow: none; text-shadow: none; }
+.chat-volver.ui-button .ui-button-text { padding: 0 8px; font-size: 15px; line-height: 1; color: inherit !important; }
+.chat-volver.ui-button:hover { background: var(--surface-alt); }

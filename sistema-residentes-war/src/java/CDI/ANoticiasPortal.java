@@ -11,8 +11,10 @@ import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import javax.inject.Inject;
 import javax.inject.Named;
+import logneg.ContactoChat;
 import logneg.MEvento;
 import logneg.MInteraccionPublicacion;
+import logneg.MMensaje;
 import logneg.MNotificacion;
 import modelo.ComentarioEvento;
 import modelo.ComentarioPublicacion;
@@ -34,6 +36,9 @@ public class ANoticiasPortal implements Serializable {
     @EJB private MNotificacion notificaciones;
     @EJB private MEvento eventosServicio;
     @EJB private MInteraccionPublicacion interacciones;
+    @EJB private MMensaje mensajeria;
+
+    private ContactoChat contactoVinculacion;
 
     private List<Notificacion> publicaciones = Collections.emptyList();
     private List<Evento> proximosEventos = Collections.emptyList();
@@ -70,6 +75,13 @@ public class ANoticiasPortal implements Serializable {
 
     @PostConstruct
     public void cargar() {
+        try {
+            if (mensajeria != null) {
+                contactoVinculacion = mensajeria.obtenerContactoVinculacionPrincipal();
+            }
+        } catch (RuntimeException ex) {
+            LOGGER.log(Level.WARNING, "No se pudo cargar el contacto de Vinculación", ex);
+        }
         recargarDatos();
     }
 
@@ -356,4 +368,24 @@ public class ANoticiasPortal implements Serializable {
     public boolean isErrorPublicaciones() { return errorPublicaciones; }
     public boolean isErrorEventos() { return errorEventos; }
     public TimeZone getZonaHoraria() { return TimeZone.getDefault(); }
+
+    public String getAutorInstitucional() {
+        return contactoVinculacion != null
+                ? contactoVinculacion.getNombre() + " (Vinculación)"
+                : "Área de Vinculación";
+    }
+
+    public Integer getIdContactoVinculacion() {
+        return contactoVinculacion == null ? null : contactoVinculacion.getIdUsuario();
+    }
+
+    public String contextoPublicacion(Notificacion pub) {
+        String titulo = pub != null && pub.getTitulo() != null ? pub.getTitulo().trim() : "esta publicación";
+        return "Hola, tengo una consulta sobre la publicación «" + titulo + "»: ";
+    }
+
+    public String contextoEvento(Evento evento) {
+        String titulo = evento != null && evento.getTitulo() != null ? evento.getTitulo().trim() : "este evento";
+        return "Hola, tengo una consulta sobre el evento «" + titulo + "»: ";
+    }
 }

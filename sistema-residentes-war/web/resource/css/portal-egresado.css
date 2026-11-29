@@ -533,7 +533,7 @@ h1 {
 .portal-chat-panel .chat-panel {
     flex: 1;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(140px, .65fr) minmax(0, 1.5fr);
+    grid-template-rows: minmax(0, 1fr);
     min-height: 0;
     height: auto;
     margin: 0;
@@ -541,12 +541,36 @@ h1 {
     border-radius: 0;
 }
 
+.portal-chat-panel .chat-conversaciones {
+    max-height: none;
+    height: 100%;
+    overflow-y: auto;
+    border-right: 0;
+    border-bottom: 0;
+}
+
+.portal-chat-panel .chat-panel.chat-en-lista .chat-hilo {
+    display: none;
+}
+
+.portal-chat-panel .chat-panel.chat-en-hilo .chat-conversaciones {
+    display: none;
+}
+
+.portal-chat-panel .chat-volver.ui-button,
+.portal-chat-panel .chat-volver.ui-button.ui-state-default {
+    display: inline-flex;
+}
+
 .portal-chat-panel .chat-hilo {
-    height: auto;
+    height: 100%;
+    min-height: 0;
 }
 
 .portal-chat-panel .chat-lista {
     max-height: none;
+    flex: 1;
+    overflow-y: auto;
 }
 
 .portal-chat-panel .chat-lista-cabecera {
@@ -1257,6 +1281,60 @@ h1 {
 .portal-reaccion-btn:hover {
     background: #f2f6fa;
     border-color: var(--portal-azul);
+}
+
+.portal-publicado-por {
+    font-size: .82rem;
+    color: #59616b;
+    font-weight: 400;
+}
+
+.portal-mensaje-privado-btn {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--portal-borde);
+    color: var(--portal-azul);
+    background: #fff;
+}
+
+.portal-mensaje-privado-btn:hover {
+    background: var(--portal-suave);
+    border-color: var(--portal-azul);
+}
+
+.feed-vacante-acciones .feed-vacante-mensaje-privado {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--portal-azul);
+}
+
+.feed-vacante-acciones .feed-vacante-mensaje-privado:hover {
+    background: var(--portal-suave);
+    border-color: var(--portal-borde);
+}
+
+.portal-icono-avion {
+    display: block;
+    transition: transform 160ms ease;
+}
+
+.feed-vacante-mensaje-privado:hover .portal-icono-avion,
+.portal-mensaje-privado-btn:hover .portal-icono-avion {
+    transform: translate(1px, -1px);
 }
 
 .portal-reaccion-activa {

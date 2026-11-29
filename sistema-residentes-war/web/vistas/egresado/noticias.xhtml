@@ -81,6 +81,7 @@
                                         <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aNoticiasPortal.zonaHoraria}"/>
                                     </h:outputText>
                                 </time>
+                                <span class="portal-publicado-por">· Publicado por <strong><h:outputText value="#{aNoticiasPortal.autorInstitucional}"/></strong></span>
                             </div>
                             <h2><h:outputText value="#{pub.titulo}"/></h2>
                             <p class="detalle"><h:outputText value="#{pub.cuerpo}"/></p>
@@ -111,6 +112,19 @@
                                         <span> Celebrar</span>
                                         <span class="portal-reaccion-conteo"> (<h:outputText value="#{aNoticiasPortal.contarReacciones(pub.idNotificacion, 'Celebrar')}"/>)</span>
                                     </p:commandLink>
+                                    <ui:fragment rendered="#{not empty aNoticiasPortal.idContactoVinculacion}">
+                                        <button type="button"
+                                                class="portal-reaccion-btn portal-mensaje-privado-btn"
+                                                title="Enviar mensaje privado"
+                                                aria-label="Enviar mensaje privado"
+                                                data-chat-contacto="#{aNoticiasPortal.idContactoVinculacion}"
+                                                data-chat-contexto="#{aNoticiasPortal.contextoPublicacion(pub)}">
+                                            <svg class="portal-icono-avion" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <line x1="22" y1="2" x2="11" y2="13"/>
+                                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                            </svg>
+                                        </button>
+                                    </ui:fragment>
                                 </div>
 
                                 <div class="portal-comentarios">
@@ -173,7 +187,10 @@
                     <ui:repeat value="#{aNoticiasPortal.eventosFiltrados}" var="evento">
                         <article class="vacante">
                             <h2><h:outputText value="#{evento.titulo}"/></h2>
-                            <p class="empresa"><h:outputText value="#{evento.tipo}"/></p>
+                            <p class="empresa">
+                                <h:outputText value="#{evento.tipo}"/>
+                                <span class="portal-publicado-por"> · Publicado por <strong><h:outputText value="#{aNoticiasPortal.autorInstitucional}"/></strong></span>
+                            </p>
                             <p>
                                 <h:outputText value="#{evento.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="#{aNoticiasPortal.zonaHoraria}"/></h:outputText>
                                 · <h:outputText value="#{evento.sede}"/>
@@ -208,6 +225,19 @@
                                         <span> Celebrar</span>
                                         <span class="portal-reaccion-conteo"> (<h:outputText value="#{aNoticiasPortal.contarReaccionesEvento(evento.idEvento, 'Celebrar')}"/>)</span>
                                     </p:commandLink>
+                                    <ui:fragment rendered="#{not empty aNoticiasPortal.idContactoVinculacion}">
+                                        <button type="button"
+                                                class="portal-reaccion-btn portal-mensaje-privado-btn"
+                                                title="Enviar mensaje privado"
+                                                aria-label="Enviar mensaje privado"
+                                                data-chat-contacto="#{aNoticiasPortal.idContactoVinculacion}"
+                                                data-chat-contexto="#{aNoticiasPortal.contextoEvento(evento)}">
+                                            <svg class="portal-icono-avion" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <line x1="22" y1="2" x2="11" y2="13"/>
+                                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                            </svg>
+                                        </button>
+                                    </ui:fragment>
                                 </div>
 
                                 <div class="portal-comentarios">

@@ -16,13 +16,16 @@
         }
     }
 
-    function mostrar(visible) {
+    function mostrar(visible, urlPersonalizada) {
         panel.classList.toggle('portal-panel-mensajes-abierto', visible);
         panel.inert = !visible;
         panel.setAttribute('aria-hidden', String(!visible));
         abrir.setAttribute('aria-expanded', String(visible));
 
-        if (visible && !marco.hasAttribute('src')) {
+        if (visible && urlPersonalizada) {
+            cargando.hidden = false;
+            marco.src = urlPersonalizada;
+        } else if (visible && !marco.hasAttribute('src')) {
             cargando.hidden = false;
             marco.src = marco.dataset.src;
         }
@@ -30,6 +33,27 @@
         if (visible) cerrar.focus({preventScroll: true});
         else abrir.focus({preventScroll: true});
     }
+
+    function abrirConContacto(idContacto, contexto) {
+        if (!idContacto) {
+            mostrar(true);
+            return;
+        }
+        const params = new URLSearchParams();
+        params.set('contacto', String(idContacto));
+        if (contexto) params.set('contexto', contexto);
+        params.set('_t', String(Date.now()));
+        mostrar(true, marco.dataset.src + '?' + params.toString());
+    }
+
+    window.PortalMensajes = {abrirConContacto};
+
+    document.addEventListener('click', evento => {
+        const disparador = evento.target.closest('[data-chat-contacto]');
+        if (!disparador) return;
+        evento.preventDefault();
+        abrirConContacto(disparador.dataset.chatContacto, disparador.dataset.chatContexto || '');
+    });
 
     function escapar(evento) {
         if (evento.key === 'Escape' && abrir.getAttribute('aria-expanded') === 'true') {

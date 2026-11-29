@@ -36,6 +36,20 @@ public class UsuarioFacade extends AbstractFacade<Usuario> {
         return indices.longValue() > 0;
     }
 
+    public java.util.List<Usuario> consultarContactosChat(Integer idUsuarioActual, boolean soloVinculacion) {
+        if (em == null || idUsuarioActual == null) {
+            return java.util.Collections.emptyList();
+        }
+        String jpql = soloVinculacion
+                ? "SELECT u FROM Usuario u WHERE u.estado = 'Activo' AND u.idUsuario <> :actual "
+                  + "AND u.rol = 'Vinculación' ORDER BY u.nombre ASC"
+                : "SELECT u FROM Usuario u WHERE u.estado = 'Activo' AND u.idUsuario <> :actual "
+                  + "AND u.rol = 'Egresado' ORDER BY u.nombre ASC";
+        return em.createQuery(jpql, Usuario.class)
+                .setParameter("actual", idUsuarioActual)
+                .getResultList();
+    }
+
     public void sincronizar() { em.flush(); }
 
     public UsuarioFacade() {
