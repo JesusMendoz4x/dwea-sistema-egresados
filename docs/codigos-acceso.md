@@ -2,7 +2,7 @@
 
 ## Preparar
 
-1. Configura tu Gmail en `sistema-residentes-ejb/src/conf/correo.properties` según `correo-gmail.md`. El archivo externo anterior sigue siendo una alternativa cuando el del EJB está vacío.
+1. Copia `sistema-residentes-ejb/src/conf/correo.properties.example` como `correo.properties` en la misma carpeta y configura tu Gmail según `correo-gmail.md`. El archivo local `correo.properties` está ignorado por Git. La configuración externa anterior sigue siendo una alternativa.
 2. Desde la raíz del proyecto, prepara la base **antes de desplegar**:
 
    ```bash

@@ -13,6 +13,7 @@ mysql --default-character-set=utf8mb4 -u root -p < docs/sql/script-unico.sql
 
 ## Correo
 
-Completa tu copia de `sistema-residentes-ejb/src/conf/correo.properties` y ejecuta
-Clean and Build → Run. El archivo compartido debe conservar los valores vacíos.
+Copia `sistema-residentes-ejb/src/conf/correo.properties.example` como
+`correo.properties`, completa tu copia local y ejecuta Clean and Build → Run.
+Git ignora el archivo local para proteger las credenciales.
 Consulta [la configuración de Gmail](docs/correo-gmail.md).
