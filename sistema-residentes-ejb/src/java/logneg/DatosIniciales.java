@@ -178,7 +178,9 @@ public class DatosIniciales {
         }
         existe = false;
         for (Notificacion n : notificaciones.findAll()) {
-            if ("Bienvenida — ejemplo".equals(n.getTitulo()) && n.getIdUsuario().getIdUsuario().equals(usuarioEgresado.getIdUsuario())) {
+            if ("Bienvenida — ejemplo".equals(n.getTitulo())
+                    && n.getIdUsuario() != null
+                    && n.getIdUsuario().getIdUsuario().equals(usuarioEgresado.getIdUsuario())) {
                 existe = true;
             }
         }
@@ -187,6 +189,7 @@ public class DatosIniciales {
             n.setTitulo("Bienvenida — ejemplo");
             n.setCuerpo("Aviso inicial de demostración.");
             n.setTipo("Aviso");
+            n.setAlcance(MNotificacion.ALCANCE_INDIVIDUAL);
             n.setIdUsuario(usuarioEgresado);
             n.setFechaEmision(new Date());
             notificaciones.create(n);

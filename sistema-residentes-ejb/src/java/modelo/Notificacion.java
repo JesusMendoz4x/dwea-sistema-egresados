@@ -51,17 +51,23 @@ public class Notificacion implements Serializable {
     @Size(max = 255)
     @Column(name = "tipo")
     private String tipo;
-    @Size(max = 255)
-    @Column(name = "cuerpo")
+    @Size(max = 1000)
+    @Column(name = "cuerpo", length = 1000)
     private String cuerpo;
+    @Size(max = 20)
+    @Column(name = "alcance", length = 20)
+    private String alcance;
+    @Size(max = 255)
+    @Column(name = "carrera")
+    private String carrera;
     @Size(max = 255)
     @Column(name = "enlaceDirecto")
     private String enlaceDirecto;
     @Column(name = "fechaEmision")
     @Temporal(TemporalType.DATE)
     private Date fechaEmision;
-    @JoinColumn(name = "idUsuario", referencedColumnName = "idUsuario")
-    @ManyToOne(optional = false)
+    @JoinColumn(name = "idUsuario", referencedColumnName = "idUsuario", nullable = true)
+    @ManyToOne(optional = true)
     private Usuario idUsuario;
 
     public Notificacion() {
@@ -101,6 +107,22 @@ public class Notificacion implements Serializable {
 
     public void setCuerpo(String cuerpo) {
         this.cuerpo = cuerpo;
+    }
+
+    public String getAlcance() {
+        return alcance;
+    }
+
+    public void setAlcance(String alcance) {
+        this.alcance = alcance;
+    }
+
+    public String getCarrera() {
+        return carrera;
+    }
+
+    public void setCarrera(String carrera) {
+        this.carrera = carrera;
     }
 
     public String getEnlaceDirecto() {

@@ -4,6 +4,7 @@
       xmlns:f="http://xmlns.jcp.org/jsf/core"
       xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
       xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<ui:insert name="metadata"/>
 <h:head>
     <title><ui:insert name="title">Inicio</ui:insert> | Portal de egresados</title>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -34,14 +35,28 @@
             <div class="barra-utilidades">
                 <ui:insert name="busquedaNavbar"/>
                 <div class="barra-cuenta">
-                    <details class="portal-notificaciones">
-                        <summary class="barra-enlace-notificaciones" aria-label="Notificaciones" title="Notificaciones">
+                    <details id="portalNotificaciones" class="portal-notificaciones"
+                             data-tiene-no-leidos="#{aPortalComunicacion.tieneAvisosNoLeidos}">
+                        <summary class="barra-enlace-notificaciones"
+                                 aria-label="#{aPortalComunicacion.ariaLabelNotificaciones}"
+                                 title="#{aPortalComunicacion.ariaLabelNotificaciones}">
                             <span class="portal-campana" aria-hidden="true"></span>
+                            <h:panelGroup id="badgeAvisos" styleClass="portal-campana-badge"
+                                          rendered="#{aPortalComunicacion.tieneAvisosNoLeidos}" pt:aria-hidden="true">
+                                <h:outputText value="#{aPortalComunicacion.textoBadgeAvisos}"/>
+                            </h:panelGroup>
                         </summary>
                         <section class="portal-notificaciones-panel" aria-labelledby="portalAvisosTitulo">
-                            <h2 id="portalAvisosTitulo">Notificaciones</h2>
+                            <h2 id="portalAvisosTitulo">Avisos</h2>
                             <ui:repeat value="#{aPortalComunicacion.avisosRecientes}" var="aviso">
-                                <article class="portal-aviso">
+                                <article class="portal-aviso #{aPortalComunicacion.isAvisoNoLeido(aviso) ? 'portal-aviso-no-leido' : ''}">
+                                    <div class="portal-aviso-meta">
+                                        <h:panelGroup styleClass="portal-etiqueta portal-etiqueta-nuevo"
+                                                      rendered="#{aPortalComunicacion.isAvisoNoLeido(aviso)}">Nuevo</h:panelGroup>
+                                        <span class="portal-etiqueta portal-etiqueta-alcance">
+                                            <h:outputText value="#{aPortalComunicacion.etiquetaAlcance(aviso)}"/>
+                                        </span>
+                                    </div>
                                     <h3><h:outputText value="#{aviso.titulo}"/></h3>
                                     <p><h:outputText value="#{aviso.cuerpo}"/></p>
                                     <h:outputText value="#{aviso.fechaEmision}" styleClass="portal-aviso-fecha">
@@ -55,10 +70,16 @@
                             <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorAvisos}">
                                 No pudimos cargar tus avisos. Recarga la página para intentarlo de nuevo.
                             </h:panelGroup>
-                            <h:link value="Ver todas las notificaciones" outcome="/vistas/egresado/notificaciones"
+                            <h:link value="Ver todos los avisos" outcome="/vistas/egresado/notificaciones"
                                     styleClass="portal-notificaciones-todas"/>
                         </section>
                     </details>
+                    <h:form id="formMarcarAvisosLeidos" styleClass="portal-form-oculto">
+                        <h:commandButton id="btnMarcarAvisosLeidos" value="Marcar avisos leídos"
+                                         action="#{aPortalComunicacion.marcarAvisosLeidos}">
+                            <f:ajax execute="@this" render="@none"/>
+                        </h:commandButton>
+                    </h:form>
                     <details class="cuenta">
                         <summary>Mi cuenta</summary>
                         <div class="cuenta-menu">
@@ -94,5 +115,6 @@
         </aside>
         <script src="#{request.contextPath}/resource/js/portal-mensajes.js" defer="defer"></script>
     </ui:fragment>
+    <script src="#{request.contextPath}/resource/js/portal-notificaciones.js" defer="defer"></script>
 </h:body>
 </html>

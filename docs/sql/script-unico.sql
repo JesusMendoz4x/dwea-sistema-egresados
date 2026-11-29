@@ -119,10 +119,12 @@ CREATE TABLE IF NOT EXISTS `Notificacion` (
     `idNotificacion` INT NOT NULL AUTO_INCREMENT,
     `titulo` VARCHAR(255) NULL,
     `tipo` VARCHAR(255) NULL,
-    `cuerpo` VARCHAR(255) NULL,
+    `cuerpo` VARCHAR(1000) NULL,
+    `alcance` VARCHAR(20) NULL,
+    `carrera` VARCHAR(255) NULL,
     `enlaceDirecto` VARCHAR(255) NULL,
     `fechaEmision` DATE NULL,
-    `idUsuario` INT NOT NULL,
+    `idUsuario` INT NULL,
     PRIMARY KEY (`idNotificacion`),
     CONSTRAINT `fk_notificacion_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -181,6 +183,18 @@ CREATE TABLE IF NOT EXISTS `TokenAcceso` (
     PRIMARY KEY (`idTokenAcceso`),
     UNIQUE KEY `uk_token_cuenta_tipo` (`idCuentaAcceso`, `tipo`),
     CONSTRAINT `fk_token_cuenta` FOREIGN KEY (`idCuentaAcceso`) REFERENCES `CuentaAcceso` (`idCuentaAcceso`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `NotificacionLeida` (
+    `idNotificacionLeida` BIGINT NOT NULL AUTO_INCREMENT,
+    `idNotificacion` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    `fechaLectura` DATETIME NOT NULL,
+    PRIMARY KEY (`idNotificacionLeida`),
+    UNIQUE KEY `uk_notificacion_leida_usuario` (`idNotificacion`, `idUsuario`),
+    KEY `ix_notificacion_leida_usuario` (`idUsuario`, `idNotificacion`),
+    CONSTRAINT `fk_notificacion_leida_notificacion` FOREIGN KEY (`idNotificacion`) REFERENCES `Notificacion` (`idNotificacion`) ON DELETE CASCADE,
+    CONSTRAINT `fk_notificacion_leida_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Completar las columnas de instalaciones anteriores.
@@ -287,5 +301,32 @@ SET @residentes_ddl = (
 PREPARE residentes_stmt FROM @residentes_ddl;
 EXECUTE residentes_stmt;
 DEALLOCATE PREPARE residentes_stmt;
+
+-- HU 9: Avisos y noticias con alcance (Todos, Carrera, Individual) y cuerpo amplio.
+ALTER TABLE `Notificacion`
+    MODIFY COLUMN `cuerpo` VARCHAR(1000) NULL,
+    MODIFY COLUMN `idUsuario` INT NULL;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Notificacion` ADD COLUMN `alcance` VARCHAR(20) NULL AFTER `cuerpo`', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Notificacion' AND COLUMN_NAME = 'alcance'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Notificacion` ADD COLUMN `carrera` VARCHAR(255) NULL AFTER `alcance`', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Notificacion' AND COLUMN_NAME = 'carrera'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+UPDATE `Notificacion`
+SET `alcance` = 'Individual'
+WHERE `idNotificacion` > 0 AND `alcance` IS NULL AND `idUsuario` IS NOT NULL;
 
 SELECT 'Base de datos preparada. Ejecuta Clean and Build y Run en NetBeans.' AS resultado;
