@@ -29,11 +29,17 @@
                 <p:column headerText="Usuario">
                     <h:outputText value="#{fila.idUsuario.nombre}"/>
                 </p:column>
+                <p:column headerText="Correo">
+                    <h:outputText value="#{fila.idUsuario.correo}"/>
+                </p:column>
                 <p:column headerText="Carrera">
                     <h:outputText value="#{fila.carrera}" styleClass="tabla-gestion-texto-principal"/>
                 </p:column>
                 <p:column headerText="Año de egreso">
                     <h:outputText value="#{fila.añoEgreso}"/>
+                </p:column>
+                <p:column headerText="Estado">
+                    <h:outputText value="#{fila.idUsuario.estado}"/>
                 </p:column>
                 <p:column headerText="Acciones" styleClass="tabla-gestion-acciones">
                     <p:commandButton
@@ -56,34 +62,34 @@
                 </p:column>
             </p:dataTable>
         </h:panelGroup>
-        <p:panel header="Ficha de egresado">
+        <p:panel header="Ficha de egresado (selecciona un egresado de la tabla para editar)">
             <div class="ficha ficha-egresado">
                 <fieldset>
-                    <legend>Usuario asociado</legend>
+                    <legend>Egresado seleccionado</legend>
                     <div class="gestion-grid">
                         <div>
-                            <h:outputLabel for="campo2" value="Usuario"/>
+                            <h:outputLabel value="Nombre"/>
+                            <h:outputText value="#{aEgresado.actual.idUsuario != null ? aEgresado.actual.idUsuario.nombre : 'Ninguno seleccionado'}" styleClass="tabla-gestion-texto-principal"/>
+                        </div>
+                        <div>
+                            <h:outputLabel for="campoEstado" value="Estado"/>
                             <p:selectOneMenu
-                                id="campo2"
-                                value="#{aEgresado.idUsuario}"
-                                required="true"
-                                label="Usuario">
+                                id="campoEstado"
+                                value="#{aEgresado.estado}"
+                                required="false"
+                                label="Estado">
                                 <f:selectItem
                                     itemLabel="Selecciona..."
                                     itemValue="#{null}"
                                     noSelectionOption="true"/>
-                                <f:selectItems
-                                    value="#{aEgresado.opcionesUsuario}"
-                                    var="op"
-                                    itemLabel="#{op.nombre}"
-                                    itemValue="#{op.idUsuario}"/>
+                                <f:selectItems value="#{aCatalogos.estadosUsuario}"/>
                             </p:selectOneMenu>
                         </div>
                     </div>
                 </fieldset>
                 <fieldset>
                     <legend>Trayectoria académica</legend>
-                    <div class="gestion-grid">
+                    <div class="gestion-grid" style="display:flex; flex-direction:column; gap:14px;">
                         <div>
                             <h:outputLabel for="campo0" value="Carrera"/>
                             <p:selectOneMenu

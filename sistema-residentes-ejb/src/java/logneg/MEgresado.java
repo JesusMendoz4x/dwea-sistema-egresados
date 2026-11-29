@@ -52,6 +52,36 @@ public class MEgresado {
         }
     }
 
+    public void actualizar(Egresado dato, String estado) {
+        if (dato.getIdEgresado() == null) {
+            throw new IllegalArgumentException("Selecciona un egresado existente para editar.");
+        }
+        Egresado existente = dao.find(dato.getIdEgresado());
+        if (existente == null) {
+            throw new IllegalArgumentException("El registro ya no existe.");
+        }
+        catalogos.validar("carreras", dato.getCarrera());
+        if (dato.getCarrera() == null || dato.getCarrera().trim().isEmpty()) {
+            throw new IllegalArgumentException("Carrera es obligatorio.");
+        }
+        if (dato.getAñoEgreso() == null || dato.getAñoEgreso() < 1900 || dato.getAñoEgreso() > java.time.Year.now().getValue()) {
+            throw new IllegalArgumentException("Año de egreso inválido.");
+        }
+        catalogos.validar("estadosUsuario", estado);
+
+        existente.setCarrera(dato.getCarrera());
+        existente.setAñoEgreso(dato.getAñoEgreso());
+        dao.edit(existente);
+
+        Usuario u = existente.getIdUsuario();
+        if (u != null) {
+            u.setEstado(estado);
+            u.setCarrera(dato.getCarrera());
+            u.setAñoEgreso(dato.getAñoEgreso());
+            daoUsuario.edit(u);
+        }
+    }
+
     public void eliminar(Integer id) {
         Egresado existente = id == null ? null : dao.find(id);
         if (existente == null) {
