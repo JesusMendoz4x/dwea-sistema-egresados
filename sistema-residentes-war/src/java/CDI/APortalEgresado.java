@@ -3,6 +3,9 @@ package CDI;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -15,6 +18,10 @@ import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
 import javax.enterprise.context.RequestScoped;
 import javax.inject.Named;
+import javax.faces.application.FacesMessage;
+import javax.faces.context.FacesContext;
+import logneg.MComentarioVacante;
+import modelo.ComentarioVacante;
 import logneg.ContactoChat;
 import logneg.MMensaje;
 import logneg.MVacante;
@@ -29,6 +36,53 @@ public class APortalEgresado {
     private MVacante servicio;
     @EJB
     private MMensaje mensajeria;
+    @EJB
+    private MComentarioVacante comentarios;
+    private Map<Integer, List<ComentarioVacante>> comentariosPorVacante;
+    private final Map<Integer, String> borradores = new HashMap<>();
+    private String errorComentario;
+
+    public List<ComentarioVacante> comentariosDe(Integer idVacante) {
+        if (comentariosPorVacante == null) {
+            cargarComentarios();
+        }
+        return comentariosPorVacante.getOrDefault(idVacante, Collections.emptyList());
+    }
+
+    private void cargarComentarios() {
+        comentariosPorVacante = new HashMap<>();
+        try {
+            List<Integer> ids = vacantes.stream().map(Vacante::getIdVacante).collect(Collectors.toList());
+            for (ComentarioVacante comentario : comentarios.consultar(ids)) {
+                comentariosPorVacante.computeIfAbsent(comentario.getIdVacante(), id -> new ArrayList<>())
+                        .add(comentario);
+            }
+        } catch (RuntimeException ex) {
+            errorComentario = "No se pudieron cargar los comentarios.";
+            Logger.getLogger(getClass().getName()).log(Level.WARNING, errorComentario, ex);
+        }
+    }
+
+    public void comentar(Integer idVacante) {
+        FacesContext contexto = FacesContext.getCurrentInstance();
+        Usuario usuario = AccesoVista.usuarioActual();
+        try {
+            comentarios.comentar(idVacante, usuario == null ? null : usuario.getIdUsuario(),
+                    borradores.get(idVacante));
+            borradores.remove(idVacante);
+            comentariosPorVacante = null;
+        } catch (RuntimeException ex) {
+            Throwable causa = ex;
+            while (causa.getCause() != null) causa = causa.getCause();
+            String mensaje = causa instanceof IllegalArgumentException ? causa.getMessage()
+                    : "No se pudo publicar el comentario. Intenta de nuevo.";
+            contexto.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, mensaje, null));
+        }
+    }
+
+    public Map<Integer, String> getBorradores() { return borradores; }
+    public String getErrorComentario() { return errorComentario; }
+
     private List<Vacante> vacantes = Collections.emptyList();
     private ContactoChat contactoVinculacion;
     private boolean error;

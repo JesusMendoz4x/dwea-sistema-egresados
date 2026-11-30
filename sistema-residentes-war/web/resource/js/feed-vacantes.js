@@ -193,3 +193,13 @@
     for (const tarjeta of tarjetas) tarjeta.querySelector('.feed-vacante-acciones').hidden = false;
     actualizarFiltro();
 })();
+
+document.getElementById('feedVacantes')?.addEventListener('click', (evento) => {
+    const abrir = evento.target.closest('[data-abrir-comentarios]');
+    if (abrir) {
+        const dialogo = document.getElementById(abrir.getAttribute('aria-controls'));
+        if (dialogo && !dialogo.open) dialogo.showModal();
+    }
+    const cerrar = evento.target.closest('[data-cerrar-comentarios]');
+    if (cerrar) cerrar.closest('dialog').close();
+});

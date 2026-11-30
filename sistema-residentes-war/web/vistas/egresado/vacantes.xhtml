@@ -7,7 +7,7 @@
                 template="/templates/portal-egresado.xhtml">
     <ui:define name="title">Feed</ui:define>
     <ui:define name="estilosVista">
-        <script src="#{request.contextPath}/resource/js/feed-vacantes.js?v=alcance-1" defer="defer"></script>
+        <script src="#{request.contextPath}/resource/js/feed-vacantes.js?v=comentarios-1" defer="defer"></script>
     </ui:define>
     <ui:define name="busquedaNavbar">
         <div class="feed-busqueda" role="search" hidden="hidden">
@@ -81,7 +81,9 @@
                 </h:panelGroup>
                 <div id="feedVacantes" data-clave="#{request.contextPath}:feed-vacantes:#{aAcceso.usuario.idUsuario}">
                     <ui:repeat value="#{aPortalEgresado.vacantes}" var="vacante">
-                        <ui:include src="/templates/egresado/TarjetaVacante.xhtml"/>
+                        <ui:include src="/templates/egresado/TarjetaVacante.xhtml">
+                            <ui:param name="permitirComentarios" value="#{true}"/>
+                        </ui:include>
                     </ui:repeat>
                 </div>
             </section>

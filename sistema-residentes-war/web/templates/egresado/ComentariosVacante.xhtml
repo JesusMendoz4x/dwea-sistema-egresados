@@ -1,0 +1,60 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+    <h:form id="comentariosVacanteForm">
+        <button type="button" class="feed-abrir-comentarios" data-abrir-comentarios="true"
+                aria-haspopup="dialog" aria-controls="comentarios-vacante-#{vacante.idVacante}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 4h16v12H10l-6 4z"/>
+            </svg>
+            Comentarios (<h:panelGroup id="totalComentarios"><h:outputText value="#{aPortalEgresado.comentariosDe(vacante.idVacante).size()}"/></h:panelGroup>)
+        </button>
+        <dialog class="feed-dialogo-comentarios" id="comentarios-vacante-#{vacante.idVacante}"
+                aria-labelledby="titulo-vacante-#{vacante.idVacante}">
+            <header class="feed-dialogo-comentarios-cabecera">
+                <div>
+                    <h2 id="titulo-vacante-#{vacante.idVacante}"><h:outputText value="#{vacante.puesto}"/></h2>
+                    <p><h:outputText value="#{vacante.idEmpresa.nombre} · #{vacante.ubicacion}"/></p>
+                </div>
+                <button type="button" data-cerrar-comentarios="true" autofocus="autofocus">Cerrar</button>
+            </header>
+            <p class="portal-comentario-texto feed-dialogo-descripcion"><h:outputText value="#{vacante.descripcion}"/></p>
+            <h3 class="portal-comentarios-titulo">Comentarios</h3>
+            <h:panelGroup id="contenidoComentarios" layout="block">
+                <p:messages id="erroresComentario"/>
+                <h:panelGroup layout="block" rendered="#{not empty aPortalEgresado.errorComentario}">
+                    <h:outputText value="#{aPortalEgresado.errorComentario}"/>
+                </h:panelGroup>
+                <h:panelGroup layout="block" styleClass="portal-comentarios-vacio"
+                              rendered="#{empty aPortalEgresado.errorComentario and empty aPortalEgresado.comentariosDe(vacante.idVacante)}">
+                    Sé el primero en comentar esta vacante.
+                </h:panelGroup>
+                <h:panelGroup layout="block" rendered="#{not empty aPortalEgresado.comentariosDe(vacante.idVacante)}">
+                    <ul class="feed-comentarios-lista">
+                        <ui:repeat value="#{aPortalEgresado.comentariosDe(vacante.idVacante)}" var="comentario">
+                            <li class="feed-comentario">
+                                <div class="portal-comentario-cabecera">
+                                    <strong><h:outputText value="#{comentario.nombreAutor}"/></strong>
+                                    <h:outputText value="#{comentario.fecha}" styleClass="feed-comentario-fecha">
+                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
+                                    </h:outputText>
+                                </div>
+                                <p class="portal-comentario-texto"><h:outputText value="#{comentario.contenido}"/></p>
+                            </li>
+                        </ui:repeat>
+                    </ul>
+                </h:panelGroup>
+                <div class="portal-comentario-form">
+                    <h:outputLabel for="texto" value="Tu comentario"/>
+                    <p:inputTextarea id="texto" value="#{aPortalEgresado.borradores[vacante.idVacante]}"
+                                     rows="2" maxlength="500"/>
+                    <p:commandButton value="Comentar" action="#{aPortalEgresado.comentar(vacante.idVacante)}"
+                                     process="@form" update="contenidoComentarios totalComentarios" styleClass="portal-comentario-enviar"/>
+                </div>
+            </h:panelGroup>
+        </dialog>
+    </h:form>
+</ui:composition>

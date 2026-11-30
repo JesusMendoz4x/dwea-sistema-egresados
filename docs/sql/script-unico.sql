@@ -555,4 +555,16 @@ PREPARE residentes_stmt FROM @residentes_ddl;
 EXECUTE residentes_stmt;
 DEALLOCATE PREPARE residentes_stmt;
 
+CREATE TABLE IF NOT EXISTS `ComentarioVacante` (
+    `idComentario` INT NOT NULL AUTO_INCREMENT,
+    `idVacante` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    `contenido` VARCHAR(500) NOT NULL,
+    `fecha` DATETIME NOT NULL,
+    PRIMARY KEY (`idComentario`),
+    KEY `ix_comentario_vacante_fecha` (`idVacante`, `fecha`),
+    CONSTRAINT `fk_comentario_vacante` FOREIGN KEY (`idVacante`) REFERENCES `Vacante` (`idVacante`) ON DELETE CASCADE,
+    CONSTRAINT `fk_comentario_vacante_autor` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SELECT 'Base de datos preparada. Ejecuta Clean and Build y Run en NetBeans.' AS resultado;

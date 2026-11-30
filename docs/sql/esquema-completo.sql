@@ -262,3 +262,15 @@ CREATE TABLE `Auditoria` (
     KEY `ix_auditoria_categoria` (`categoria`),
     CONSTRAINT `fk_auditoria_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `ComentarioVacante` (
+    `idComentario` INT NOT NULL AUTO_INCREMENT,
+    `idVacante` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    `contenido` VARCHAR(500) NOT NULL,
+    `fecha` DATETIME NOT NULL,
+    PRIMARY KEY (`idComentario`),
+    KEY `ix_comentario_vacante_fecha` (`idVacante`, `fecha`),
+    CONSTRAINT `fk_comentario_vacante` FOREIGN KEY (`idVacante`) REFERENCES `Vacante` (`idVacante`) ON DELETE CASCADE,
+    CONSTRAINT `fk_comentario_vacante_autor` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

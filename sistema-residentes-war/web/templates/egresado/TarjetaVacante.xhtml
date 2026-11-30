@@ -61,6 +61,9 @@
         <button type="button" data-accion="interes" aria-pressed="false">
             <span aria-hidden="true">♡</span> Me gusta
         </button>
+        <ui:fragment rendered="#{permitirComentarios}">
+            <ui:include src="/templates/egresado/ComentariosVacante.xhtml"/>
+        </ui:fragment>
         <button type="button" data-accion="favorito" aria-pressed="false">
             <span aria-hidden="true">☆</span> Guardar en favoritos
         </button>
