@@ -7,14 +7,20 @@
     xmlns:p="http://primefaces.org/ui">
     <h:form id="gestionEgresado">
         <p:messages id="mensajes" showDetail="true"/>
-        <p:panel header="Solicitudes de registro pendientes de aprobación" styleClass="gestion-pendientes">
+        <section class="gestion-listado gestion-pendientes" aria-labelledby="registrosPendientesTitulo">
+            <h2 id="registrosPendientesTitulo">Solicitudes de registro pendientes de aprobación</h2>
             <p:dataTable
+                id="registrosPendientes"
+                paginator="true"
+                paginatorPosition="bottom"
+                alwaysVisible="false"
+                rows="10"
                 value="#{aEgresado.pendientesRegistro}"
                 var="pendiente"
                 emptyMessage="No hay registros pendientes de aprobación."
                 styleClass="tabla-gestion">
                 <p:column headerText="Nombre">
-                    <h:outputText value="#{pendiente.idUsuario.nombre}"/>
+                    <h:outputText value="#{pendiente.idUsuario.nombre}" styleClass="tabla-gestion-texto-principal"/>
                 </p:column>
                 <p:column headerText="Correo">
                     <h:outputText value="#{pendiente.idUsuario.correo}"/>
@@ -43,16 +49,22 @@
                         oncomplete="PF('dlgRechazo').show()"/>
                 </p:column>
             </p:dataTable>
-        </p:panel>
+        </section>
 
-        <p:panel header="Perfiles profesionales pendientes de validación" styleClass="gestion-pendientes">
+        <section class="gestion-listado gestion-pendientes" aria-labelledby="perfilesPendientesTitulo">
+            <h2 id="perfilesPendientesTitulo">Perfiles profesionales pendientes de validación</h2>
             <p:dataTable
+                id="perfilesPendientes"
+                paginator="true"
+                paginatorPosition="bottom"
+                alwaysVisible="false"
+                rows="10"
                 value="#{aEgresado.pendientesPerfil}"
                 var="revision"
                 emptyMessage="No hay perfiles pendientes de validación."
                 styleClass="tabla-gestion">
                 <p:column headerText="Nombre">
-                    <h:outputText value="#{revision.idUsuario.nombre}"/>
+                    <h:outputText value="#{revision.idUsuario.nombre}" styleClass="tabla-gestion-texto-principal"/>
                 </p:column>
                 <p:column headerText="Correo">
                     <h:outputText value="#{revision.idUsuario.correo}"/>
@@ -62,9 +74,10 @@
                         <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
                     </h:outputText>
                 </p:column>
-                <p:column headerText="Revisión">
+                <p:column headerText="Revisión" styleClass="tabla-gestion-acciones">
                     <p:commandButton
                         value="Ver perfil"
+                        styleClass="accion-editar"
                         icon="ui-icon-search"
                         action="#{aEgresado.verPerfil(revision)}"
                         process="@this"
@@ -89,7 +102,7 @@
                         oncomplete="PF('dlgRechazo').show()"/>
                 </p:column>
             </p:dataTable>
-        </p:panel>
+        </section>
         <p:dialog
             id="dialogoDetallePerfil"
             widgetVar="dlgDetallePerfil"
