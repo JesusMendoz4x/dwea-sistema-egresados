@@ -30,7 +30,7 @@ El mismo `docs/sql/script-unico.sql` sirve para instalaciones nuevas y bases ant
 
 - El formulario solicita nombre, correo, carrera del catálogo, año de egreso, contraseña y confirmación.
 - Java valida los datos; el año va de 1900 al año actual. Las contraseñas deben coincidir y tener entre 10 y 128 caracteres.
-- El servidor asigna siempre rol **Egresado** y estado **Activo**. La petición no acepta rol, estado ni identificador de otro usuario.
+- El servidor asigna siempre rol **Egresado** y estado **Pendiente**. La petición no acepta rol, estado ni identificador de otro usuario. Al confirmar el código (o completar la recuperación de contraseña), la cuenta pasa a **Activo**.
 - Se crean `Usuario`, `Egresado`, `CuentaAcceso` y el código de confirmación en una transacción EJB. La cuenta nueva tiene `correoConfirmado=false` y no puede iniciar sesión hasta verificar su correo. La excepción de aplicación marca rollback si una creación falla. El hash usa el mismo PBKDF2 que el login existente; no se guarda contraseña en texto plano.
 - Se normaliza el correo (espacios exteriores y minúsculas). La columna generada y su índice único evitan duplicados, incluso en registros concurrentes y altas desde Administración.
 - El servicio comprueba que exista el índice antes de habilitar el registro público. Si falta la migración o falla la consulta, la página muestra que el registro no está disponible; el login existente continúa funcionando.

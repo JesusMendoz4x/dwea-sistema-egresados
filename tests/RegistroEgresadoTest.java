@@ -78,7 +78,7 @@ public class RegistroEgresadoTest {
         caso.servicio.registrar("  Ana López  ", "  ANA@EXAMPLE.COM  ", "Sistemas", 2025, clave, clave);
         verificar("Ana López".equals(caso.usuarios.creado.getNombre()), "Limpia el nombre");
         verificar("ana@example.com".equals(caso.usuarios.creado.getCorreo()), "Normaliza el correo");
-        verificar("Egresado".equals(caso.usuarios.creado.getRol()) && "Activo".equals(caso.usuarios.creado.getEstado()), "Rol y estado controlados por Java");
+        verificar("Egresado".equals(caso.usuarios.creado.getRol()) && "Pendiente".equals(caso.usuarios.creado.getEstado()), "Rol y estado controlados por Java");
         verificar(caso.egresados.creado.getIdUsuario() == caso.usuarios.creado && caso.cuentas.creada.getUsuario() == caso.usuarios.creado, "Los tres registros pertenecen a la misma cuenta");
         verificar("Sistemas".equals(caso.egresados.creado.getCarrera()) && caso.egresados.creado.getAñoEgreso() == 2025, "Conserva los datos académicos");
         verificar(!caso.cuentas.creada.isCorreoConfirmado() && caso.tokens.pendiente == caso.cuentas.creada,
