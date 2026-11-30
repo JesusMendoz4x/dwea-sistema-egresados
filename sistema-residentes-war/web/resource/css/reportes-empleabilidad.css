@@ -8,14 +8,39 @@
 .reporte-filtro .ui-selectonemenu, .reporte-filtro .ui-inputfield { width: 100% !important; min-width: 0; box-sizing: border-box; }
 .reporte-filtro .ui-selectonemenu-label { width: 100% !important; box-sizing: border-box; }
 .reporte-filtro .ui-selectonemenu-trigger { width: 28px; }
-.reporte-generar.ui-button { min-height: 39px; background: #193c5c; border-color: #193c5c; }
+.reporte-generar.ui-button { min-height: 39px; }
 .reporte-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px; border: 1px solid #dce4eb; border-radius: 12px 12px 0 0; background: #f7fafc; }
 .reporte-marcas { display: flex; align-items: center; gap: 12px; color: #193c5c; }
 .reporte-marcas img { width: 48px; height: 48px; object-fit: contain; }
 .reporte-marcas span, .reporte-marcas small { display: block; }
 .reporte-marcas small { margin-top: 4px; color: #5b6875; font-size: 12px; }
 .reporte-exportar { display: flex; gap: 8px; flex-wrap: wrap; }
-.reporte-exportar .ui-button { background: #193c5c; border-color: #193c5c; }
+.reporte-empleabilidad .reporte-generar.ui-button,
+.reporte-empleabilidad .reporte-exportar .ui-button {
+    background: #193c5c;
+    border-color: #193c5c;
+    color: #fff;
+}
+
+.reporte-empleabilidad .reporte-generar.ui-button:hover,
+.reporte-empleabilidad .reporte-exportar .ui-button:hover {
+    background: #285075;
+    border-color: #285075;
+}
+
+.reporte-empleabilidad .reporte-exportar .reporte-excel.ui-button {
+    background: #166534;
+    border-color: #166534;
+}
+
+.reporte-empleabilidad .reporte-exportar .reporte-excel.ui-button:hover {
+    background: #14532d;
+    border-color: #14532d;
+}
+
+.reporte-empleabilidad .ui-button .ui-icon {
+    filter: brightness(0) invert(1);
+}
 .reporte-exportar .reporte-excel { background: #23734b; border-color: #23734b; }
 .reporte-fecha { margin: 0; padding: 10px 16px; background: #fff; border: 1px solid #dce4eb; border-top: 0; color: #5b6875; font-size: 12px; }
 .reporte-indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }

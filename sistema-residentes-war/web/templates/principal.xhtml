@@ -15,7 +15,7 @@
         <link rel="stylesheet" type="text/css"
               href="#{request.contextPath}/resource/css/estilos.css?v=gestion-egresados-1"/>
         <link rel="stylesheet" href="#{request.contextPath}/resource/css/tarjeta-vacante.css"/>
-        <link rel="stylesheet" href="#{request.contextPath}/resource/css/reportes-empleabilidad.css"/>
+        <link rel="stylesheet" href="#{request.contextPath}/resource/css/reportes-empleabilidad.css?v=3"/>
     </h:head>
 
     <h:body>
@@ -55,26 +55,23 @@
                             <p:submenu id="comunicacion" label="Comunicación" icon="ui-icon-mail-closed">
                                 <p:menuitem value="Mensajería" icon="ui-icon-mail-closed"
                                             outcome="/vistas/comunicacion/mensajeria" styleClass="#{view.viewId eq '/vistas/comunicacion/mensajeria.xhtml' ? 'opcion-actual' : ''}"/>
-                                <p:menuitem value="Conversaciones" icon="ui-icon-comment"
-                                            outcome="/vistas/comunicacion/conversaciones" styleClass="#{view.viewId eq '/vistas/comunicacion/conversaciones.xhtml' ? 'opcion-actual' : ''}"/>
                                 <p:menuitem value="Eventos" icon="ui-icon-calendar"
                                             outcome="/vistas/comunicacion/eventos" styleClass="#{view.viewId eq '/vistas/comunicacion/eventos.xhtml' ? 'opcion-actual' : ''}"/>
                                 <p:menuitem value="Avisos" icon="ui-icon-flag"
                                             outcome="/vistas/comunicacion/avisos" styleClass="#{view.viewId eq '/vistas/comunicacion/avisos.xhtml' ? 'opcion-actual' : ''}"/>
                             </p:submenu>
 
-                            <p:submenu id="egresados" label="Egresados" icon="ui-icon-person">
+                            <p:submenu id="egresados" rendered="#{aAcceso.usuario.rol eq 'Administrador'}" label="Egresados" icon="ui-icon-person">
                                 <p:menuitem value="Gestión de egresados" icon="ui-icon-person"
                                             outcome="/vistas/egresados/gestionEgresados" styleClass="#{view.viewId eq '/vistas/egresados/gestionEgresados.xhtml' ? 'opcion-actual' : ''}" rendered="#{aAcceso.usuario.rol eq 'Administrador'}"/>
-                                <p:menuitem value="Reportes de empleabilidad" icon="ui-icon-document"
-                                            outcome="/vistas/administracion/reportesEmpleabilidad"
-                                            styleClass="#{view.viewId eq '/vistas/administracion/reportesEmpleabilidad.xhtml' ? 'opcion-actual' : ''}"
-                                            rendered="#{aAcceso.usuario.rol eq 'Administrador' or aAcceso.usuario.rol eq 'Vinculación'}"/>
                             </p:submenu>
 
                         <p:submenu id="administracion" label="Administración" icon="ui-icon-gear" rendered="#{aAcceso.usuario.rol eq 'Administrador'}">
 <p:menuitem value="Usuarios y roles" outcome="/vistas/administracion/usuarios" styleClass="#{view.viewId eq '/vistas/administracion/usuarios.xhtml' ? 'opcion-actual' : ''}"/>
 <p:menuitem value="Empresas" outcome="/vistas/administracion/empresas" styleClass="#{view.viewId eq '/vistas/administracion/empresas.xhtml' ? 'opcion-actual' : ''}"/>
+                                <p:menuitem value="Reportes" icon="ui-icon-document"
+                                            outcome="/vistas/administracion/reportesEmpleabilidad"
+                                            styleClass="#{view.viewId eq '/vistas/administracion/reportesEmpleabilidad.xhtml' ? 'opcion-actual' : ''}"/>
                         </p:submenu>
 </p:panelMenu>
                     </h:form>
