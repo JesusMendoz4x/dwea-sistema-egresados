@@ -67,4 +67,36 @@ public class MensajeFacade extends AbstractFacade<Mensaje> {
         }
         return mapa;
     }
+
+    public java.util.List<Mensaje> consultarNoLeidosDeEgresados(Integer idUsuarioLector) {
+        if (em == null || idUsuarioLector == null) {
+            return java.util.Collections.emptyList();
+        }
+        return em.createQuery(
+                "SELECT m FROM Mensaje m JOIN FETCH m.idUsuario "
+                + "JOIN FETCH m.idConversacion JOIN FETCH m.idConversacion.idUsuario1 "
+                + "JOIN FETCH m.idConversacion.idUsuario2 "
+                + "WHERE (m.idConversacion.idUsuario1.idUsuario = :usuario "
+                + "OR m.idConversacion.idUsuario2.idUsuario = :usuario) "
+                + "AND m.idUsuario.idUsuario <> :usuario AND m.idUsuario.rol = 'Egresado' "
+                + "AND (m.leido = false OR m.leido IS NULL) "
+                + "ORDER BY m.fechaHoraEnvio DESC, m.idMensaje DESC", Mensaje.class)
+                .setParameter("usuario", idUsuarioLector)
+                .setMaxResults(20)
+                .getResultList();
+    }
+
+    public long contarNoLeidosDeEgresados(Integer idUsuarioLector) {
+        if (em == null || idUsuarioLector == null) {
+            return 0;
+        }
+        return em.createQuery(
+                "SELECT COUNT(m) FROM Mensaje m "
+                + "WHERE (m.idConversacion.idUsuario1.idUsuario = :usuario "
+                + "OR m.idConversacion.idUsuario2.idUsuario = :usuario) "
+                + "AND m.idUsuario.idUsuario <> :usuario AND m.idUsuario.rol = 'Egresado' "
+                + "AND (m.leido = false OR m.leido IS NULL)", Long.class)
+                .setParameter("usuario", idUsuarioLector)
+                .getSingleResult();
+    }
 }

@@ -14,25 +14,37 @@
             enlace.setAttribute('aria-current', 'page');
         }
 
-        // La cookie de PrimeFaces 5 usa la ruta de la vista actual.
+        // La ruta del primer enlace identifica la sección entre vistas JSF.
+        function claveSeccion(panel) {
+            return panel.find('a.ui-menuitem-link')[0].pathname;
+        }
+
         menu.saveState = function () {
-            window.sessionStorage.setItem(claveEstado, this.expandedNodes.join(','));
+            var visibles = [];
+            menu.headers.each(function () {
+                var titulo = jQuery(this);
+                var abierto = titulo.hasClass('ui-state-active');
+                titulo.attr('aria-expanded', abierto);
+                if (abierto) visibles.push(claveSeccion(titulo.next()));
+            });
+            window.sessionStorage.setItem(claveEstado, visibles.join(','));
         };
+
         menu.expandedNodes = [];
         menu.headers.each(function () {
             var titulo = jQuery(this);
             var panel = titulo.next();
-            if (abiertas ? abiertas.includes(panel.attr('id')) : this === tituloActual) {
+            var abrir = abiertas === null ? this === tituloActual
+                    : abiertas.includes(claveSeccion(panel)) || abiertas.includes(panel.attr('id'));
+            if (abrir) {
                 menu.expandRootSubmenu(titulo, true);
                 menu.expandedNodes.push(panel.attr('id'));
+            } else if (titulo.hasClass('ui-state-active')) {
+                menu.collapseRootSubmenu(titulo);
+                panel.stop(true, true);
             }
-            titulo.attr('aria-expanded', titulo.hasClass('ui-state-active'));
         });
         menu.saveState();
-
-        menu.headers.on('click', function () {
-            this.setAttribute('aria-expanded', this.classList.contains('ui-state-active'));
-        });
 
         var claveVisibilidad = claveEstado + ':oculto';
         function mostrarPanel(visible) {
