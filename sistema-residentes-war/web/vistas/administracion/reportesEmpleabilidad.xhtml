@@ -1,0 +1,161 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:p="http://primefaces.org/ui"
+    template="/templates/principal.xhtml">
+    <ui:define name="title">Reportes de empleabilidad</ui:define>
+    <ui:define name="ayudaVista">Genera indicadores de perfiles aprobados, trayectoria laboral, sectores y vacantes vigentes; descarga el resultado en PDF o Excel.</ui:define>
+    <ui:define name="content">
+        <section class="reporte-empleabilidad">
+            <div class="reporte-intro">
+                <h2>Empleabilidad y trayectoria profesional</h2>
+                <p>Indicadores calculados con información actual del sistema. Los perfiles incluidos deben estar aprobados y tener una cuenta activa.</p>
+            </div>
+            <h:form id="reporteForm">
+                <p:messages id="mensajes" showDetail="true" closable="true"/>
+                <div class="reporte-filtros">
+                    <div class="reporte-filtro">
+                        <h:outputLabel for="carrera" value="Carrera"/>
+                        <p:selectOneMenu id="carrera" value="#{aReporteEmpleabilidad.carrera}">
+                            <f:selectItem itemLabel="Todas las carreras" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{aReporteEmpleabilidad.carreras}"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="reporte-filtro">
+                        <h:outputLabel for="anioDesde" value="Año de egreso desde"/>
+                        <p:inputText id="anioDesde" value="#{aReporteEmpleabilidad.anioDesde}" type="number"
+                                     label="Año de egreso desde" placeholder="Sin límite">
+                            <f:convertNumber integerOnly="true"/>
+                        </p:inputText>
+                    </div>
+                    <div class="reporte-filtro">
+                        <h:outputLabel for="anioHasta" value="Año de egreso hasta"/>
+                        <p:inputText id="anioHasta" value="#{aReporteEmpleabilidad.anioHasta}" type="number"
+                                     label="Año de egreso hasta" placeholder="Sin límite">
+                            <f:convertNumber integerOnly="true"/>
+                        </p:inputText>
+                    </div>
+                    <p:commandButton value="Generar reporte" icon="ui-icon-refresh"
+                                     action="#{aReporteEmpleabilidad.generar}" process="@form" update="@form"
+                                     styleClass="reporte-generar"/>
+                </div>
+
+                <h:panelGroup id="resultado" layout="block" rendered="#{not empty aReporteEmpleabilidad.reporte}">
+                    <div class="reporte-cabecera">
+                        <div class="reporte-marcas">
+                            <img src="#{request.contextPath}/resource/img/ITO.png" alt="Instituto Tecnológico de Oaxaca"/>
+                            <span>
+                                <strong>Tecnológico Nacional de México</strong>
+                                <small>Instituto Tecnológico de Oaxaca · Gestión y Vinculación</small>
+                            </span>
+                        </div>
+                        <div class="reporte-exportar">
+                            <p:commandButton value="Descargar PDF" icon="ui-icon-document"
+                                             ajax="false" process="@this" styleClass="reporte-pdf">
+                                <p:fileDownload value="#{aReporteEmpleabilidad.archivoPdf}"/>
+                            </p:commandButton>
+                            <p:commandButton value="Descargar Excel" icon="ui-icon-calculator"
+                                             ajax="false" process="@this" styleClass="reporte-excel">
+                                <p:fileDownload value="#{aReporteEmpleabilidad.archivoExcel}"/>
+                            </p:commandButton>
+                        </div>
+                    </div>
+                    <p class="reporte-fecha">
+                        Generado el
+                        <h:outputText value="#{aReporteEmpleabilidad.reporte.generado}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
+                        </h:outputText>
+                        · Carrera: #{empty aReporteEmpleabilidad.reporte.carrera ? 'Todas' : aReporteEmpleabilidad.reporte.carrera}
+                        · Cohorte: #{empty aReporteEmpleabilidad.reporte.anioDesde ? 'sin límite' : aReporteEmpleabilidad.reporte.anioDesde}
+                        – #{empty aReporteEmpleabilidad.reporte.anioHasta ? 'sin límite' : aReporteEmpleabilidad.reporte.anioHasta}
+                    </p>
+                    <div class="reporte-indicadores">
+                        <article class="reporte-indicador">
+                            <span>Perfiles aprobados</span>
+                            <strong><h:outputText value="#{aReporteEmpleabilidad.reporte.egresados}"/></strong>
+                        </article>
+                        <article class="reporte-indicador">
+                            <span>Empleados actualmente</span>
+                            <strong><h:outputText value="#{aReporteEmpleabilidad.reporte.empleadosActuales}"/></strong>
+                        </article>
+                        <article class="reporte-indicador">
+                            <span>Tasa de empleabilidad</span>
+                            <strong><h:outputText value="#{aReporteEmpleabilidad.reporte.tasaEmpleabilidad}"/>%</strong>
+                            <small>Perfiles con empleo actual / perfiles aprobados</small>
+                        </article>
+                        <article class="reporte-indicador">
+                            <span>Con experiencia registrada</span>
+                            <strong><h:outputText value="#{aReporteEmpleabilidad.reporte.egresadosConExperiencia}"/></strong>
+                        </article>
+                        <article class="reporte-indicador">
+                            <span>Vacantes vigentes</span>
+                            <strong><h:outputText value="#{aReporteEmpleabilidad.reporte.vacantesVigentes}"/></strong>
+                            <small>Sin filtro de carrera o cohorte</small>
+                        </article>
+                        <article class="reporte-indicador">
+                            <span>Salario promedio publicado</span>
+                            <h:panelGroup layout="block" rendered="#{not empty aReporteEmpleabilidad.reporte.salarioPromedio}">
+                                <strong>
+                                    <h:outputText value="#{aReporteEmpleabilidad.reporte.salarioPromedio}">
+                                        <f:convertNumber type="currency" currencyCode="MXN" locale="es_MX"/>
+                                    </h:outputText>
+                                </strong>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" rendered="#{empty aReporteEmpleabilidad.reporte.salarioPromedio}">
+                                <strong>Sin dato</strong>
+                            </h:panelGroup>
+                            <small>MXN · vacantes vigentes con salario registrado</small>
+                        </article>
+                    </div>
+                    <div class="reporte-tablas">
+                        <section class="reporte-tabla">
+                            <h3>Empresas con mayor incidencia</h3>
+                            <p:dataTable value="#{aReporteEmpleabilidad.reporte.empresas}" var="filaEmpresa"
+                                         emptyMessage="No hay experiencias laborales para estos filtros.">
+                                <p:column headerText="Empresa"><h:outputText value="#{filaEmpresa.etiqueta}"/></p:column>
+                                <p:column headerText="Experiencias"><h:outputText value="#{filaEmpresa.registros}"/></p:column>
+                                <p:column headerText="Egresados"><h:outputText value="#{filaEmpresa.egresados}"/></p:column>
+                            </p:dataTable>
+                        </section>
+                        <section class="reporte-tabla">
+                            <h3>Sectores de inserción laboral</h3>
+                            <p:dataTable value="#{aReporteEmpleabilidad.reporte.sectores}" var="filaSector"
+                                         emptyMessage="No hay sectores para estos filtros.">
+                                <p:column headerText="Sector"><h:outputText value="#{filaSector.etiqueta}"/></p:column>
+                                <p:column headerText="Experiencias"><h:outputText value="#{filaSector.registros}"/></p:column>
+                                <p:column headerText="Egresados"><h:outputText value="#{filaSector.egresados}"/></p:column>
+                            </p:dataTable>
+                            <p class="reporte-nota">El sector se asigna cuando el nombre de la empresa de la experiencia coincide con una empresa del catálogo; el resto se agrupa como “Sin clasificar”.</p>
+                        </section>
+                        <section class="reporte-tabla">
+                            <h3>Puestos más frecuentes</h3>
+                            <p:dataTable value="#{aReporteEmpleabilidad.reporte.puestos}" var="filaPuesto"
+                                         emptyMessage="No hay puestos para estos filtros.">
+                                <p:column headerText="Puesto"><h:outputText value="#{filaPuesto.etiqueta}"/></p:column>
+                                <p:column headerText="Experiencias"><h:outputText value="#{filaPuesto.registros}"/></p:column>
+                                <p:column headerText="Egresados"><h:outputText value="#{filaPuesto.egresados}"/></p:column>
+                            </p:dataTable>
+                        </section>
+                        <section class="reporte-tabla">
+                            <h3>Vacantes vigentes por sector</h3>
+                            <p:dataTable value="#{aReporteEmpleabilidad.reporte.vacantesPorSector}" var="filaVacante"
+                                         emptyMessage="No hay vacantes vigentes.">
+                                <p:column headerText="Sector"><h:outputText value="#{filaVacante.etiqueta}"/></p:column>
+                                <p:column headerText="Vacantes"><h:outputText value="#{filaVacante.registros}"/></p:column>
+                                <p:column headerText="Salario promedio">
+                                    <h:outputText value="#{filaVacante.salarioPromedio}" rendered="#{not empty filaVacante.salarioPromedio}">
+                                        <f:convertNumber type="currency" currencyCode="MXN" locale="es_MX"/>
+                                    </h:outputText>
+                                    <h:outputText value="Sin dato" rendered="#{empty filaVacante.salarioPromedio}"/>
+                                </p:column>
+                            </p:dataTable>
+                            <p class="reporte-nota">Las vacantes vigentes son una métrica actual y no se limitan por la carrera ni el año de egreso seleccionados.</p>
+                        </section>
+                    </div>
+                </h:panelGroup>
+            </h:form>
+        </section>
+    </ui:define>
+</ui:composition>

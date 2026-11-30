@@ -7,9 +7,14 @@ import javax.ejb.*;
 @LocalBean
 public class MEmpresa {
     @EJB private EmpresaFacade dao;
+    @EJB private MCatalogo catalogos;
     public List<Empresa> consultar() { return dao.findAll(); }
     public void guardar(Empresa dato) {
         if (dato.getNombre() == null || dato.getNombre().trim().isEmpty()) throw new IllegalArgumentException("Nombre es obligatorio.");
+        dato.setNombre(dato.getNombre().trim());
+        if (dato.getSector() == null || !catalogos.consultar("sectoresEmpresa").contains(dato.getSector())) {
+            throw new IllegalArgumentException("Selecciona un sector válido.");
+        }
         if (dato.getIdEmpresa() == null) dao.create(dato);
         else { if (dao.find(dato.getIdEmpresa()) == null) throw new IllegalArgumentException("El registro ya no existe."); dao.edit(dato); }
     }

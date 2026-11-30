@@ -46,6 +46,10 @@ public class DatosIniciales {
         agregar("carreras", "Ingeniería en Sistemas Computacionales", "Ingeniería Industrial", "Ingeniería Civil", "Licenciatura en Administración");
         agregar("tiposEvento", "Conferencia", "Taller", "Feria de empleo", "Encuentro de egresados");
         agregar("estadosCredencial", "Pendiente", "Requiere corrección", "Aprobada", "Emitida", "Entregada");
+        agregar("sectoresEmpresa", "Agroindustria y alimentos", "Comercio", "Construcción e infraestructura",
+                "Educación", "Energía y medio ambiente", "Finanzas y seguros", "Gobierno y sector público",
+                "Industria manufacturera", "Salud", "Servicios profesionales", "Tecnologías de información",
+                "Telecomunicaciones", "Transporte y logística", "Turismo y hospitalidad", "Otro");
         Usuario admin = usuario("Administrador inicial", "admin@residentes.local", "Administrador");
         configurarAccesoAdmin(admin);
         asegurarNoticiaInstitucionalInicial();
@@ -89,6 +93,7 @@ public class DatosIniciales {
         if (!encontrado) {
             Empresa e = new Empresa();
             e.setNombre("Empresa de ejemplo");
+            e.setSector("Tecnologías de información");
             empresas.create(e);
         }
         completarEjemplos(admin, egresado);
@@ -154,6 +159,10 @@ public class DatosIniciales {
         for (Empresa e : empresas.findAll()) {
             if ("Empresa de ejemplo".equals(e.getNombre())) {
                 empresa = e;
+                if (e.getSector() == null) {
+                    e.setSector("Tecnologías de información");
+                    empresas.edit(e);
+                }
             }
         }
         existe = false;

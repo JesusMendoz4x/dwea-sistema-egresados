@@ -38,6 +38,7 @@ public class AEmpresa implements Serializable {
  actual = new Empresa();
         actual.setIdEmpresa(dato.getIdEmpresa());
         actual.setNombre(dato.getNombre());
+ actual.setSector(dato.getSector());
 
     }
     public void guardar() {
