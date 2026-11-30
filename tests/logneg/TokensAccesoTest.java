@@ -78,6 +78,19 @@ public class TokensAccesoTest {
         alta.servicio.confirmar("ana@example.com", codigo);
         verificar(alta.cuenta.isCorreoConfirmado() && registro.isUsado(), "Confirma y consume de forma conjunta");
         verificar(acceso.autenticar("ana@example.com", "Clave anterior 123") != null, "Permite entrar después de confirmar");
+        verificar("Activo".equals(alta.cuenta.getUsuario().getEstado()), "La confirmación no cambia el estado de la cuenta");
+        Caso pendienteAprobacion = new Caso(false);
+        pendienteAprobacion.cuenta.getUsuario().setEstado("Pendiente");
+        pendienteAprobacion.servicio.emitirConfirmacion(pendienteAprobacion.cuenta);
+        pendienteAprobacion.servicio.confirmar("ana@example.com", pendienteAprobacion.codigo());
+        MAcceso accesoPendiente = new MAcceso(); inyectar(accesoPendiente, "cuentas", pendienteAprobacion.cuentas);
+        verificar(accesoPendiente.autenticar("ana@example.com", "Clave anterior 123") == null,
+                "Una cuenta confirmada pero pendiente de aprobación no puede entrar");
+        verificar(accesoPendiente.autenticarCredenciales("ana@example.com", "Clave anterior 123") != null,
+                "Las credenciales se reconocen para explicar el estado pendiente");
+        pendienteAprobacion.cuenta.getUsuario().setEstado("Activo");
+        verificar(accesoPendiente.autenticar("ana@example.com", "Clave anterior 123") != null,
+                "El acceso se habilita cuando el directivo aprueba el registro");
         rechazar(() -> alta.servicio.confirmar("ana@example.com", codigo));
         Caso vencido = new Caso(false); vencido.solicitar(MTokensAcceso.CONFIRMAR); vencido.avanzar(600);
         rechazar(() -> vencido.servicio.confirmar("ana@example.com", vencido.codigo()));

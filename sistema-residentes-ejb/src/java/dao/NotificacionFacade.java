@@ -43,7 +43,7 @@ public class NotificacionFacade extends AbstractFacade<Notificacion> {
 
     public List<Notificacion> consultarParaEgresado(Integer idUsuario, String carrera) {
         boolean tieneCarrera = carrera != null && !carrera.trim().isEmpty();
-        String filtroTipo = "(n.tipo IN ('Aviso', 'Vacante', 'Evento', 'Mensaje') OR n.tipo IS NULL OR TRIM(n.tipo) = '')";
+        String filtroTipo = "(n.tipo IN ('Aviso', 'Vacante', 'Evento', 'Mensaje', 'Validación') OR n.tipo IS NULL OR TRIM(n.tipo) = '')";
         String filtroAlcance = tieneCarrera
                 ? "(u.idUsuario = :idUsuario "
                   + "OR n.alcance = 'Todos' "

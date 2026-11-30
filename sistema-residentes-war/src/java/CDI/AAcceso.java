@@ -28,6 +28,16 @@ public class AAcceso implements Serializable {
                 contexto.getExternalContext().getSessionMap().put("versionAcceso", version);
                 return "Egresado".equals(usuario.getRol()) ? "/vistas/egresado/vacantes?faces-redirect=true" : "/vistas/dashboard?faces-redirect=true";
             }
+            // Credenciales correctas pero la cuenta aún no puede entrar: explica el motivo.
+            Usuario credenciales = servicio.autenticarCredenciales(correo, clave);
+            if (credenciales != null && !"Activo".equals(credenciales.getEstado())) {
+                String texto = "Pendiente".equals(credenciales.getEstado())
+                        ? "Tu registro está en revisión. Podrás acceder a la plataforma cuando un directivo lo apruebe."
+                        : "Tu cuenta no está activa. Contacta a la coordinación de egresados.";
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_WARN, texto, null));
+                return null;
+            }
         } catch (Exception ex) {
             java.util.logging.Logger.getLogger(getClass().getName()).warning("No se pudo completar el acceso.");
         } finally { clave = null; }

@@ -1,33 +1,254 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 template="/templates/portal-egresado.xhtml">
     <ui:define name="title">Mi perfil</ui:define>
     <ui:define name="content">
         <section class="vacante portal-perfil" aria-labelledby="datosCuenta">
-            <h1 id="datosCuenta">Datos de mi cuenta</h1>
-            <dl>
-                <dt>Nombre</dt>
-                <dd><h:outputText value="#{aAcceso.usuario.nombre}"/></dd>
-                <dt>Correo electrónico</dt>
-                <dd><h:outputText value="#{aAcceso.usuario.correo}"/></dd>
-            </dl>
-            <h:panelGroup layout="block" rendered="#{not empty aPerfilEgresado.perfil}">
-                <h2>Información académica</h2>
-                <dl>
-                    <dt>Carrera</dt>
-                    <dd><h:outputText value="#{aPerfilEgresado.perfil.carrera}"/></dd>
-                    <dt>Año de egreso</dt>
-                    <dd><h:outputText value="#{aPerfilEgresado.perfil.añoEgreso}"/></dd>
-                </dl>
-            </h:panelGroup>
-            <h:panelGroup rendered="#{aPerfilEgresado.error}">
-                <p role="alert">No se pudo cargar tu información académica. Vuelve a intentarlo.</p>
-            </h:panelGroup>
-            <h:panelGroup rendered="#{not aPerfilEgresado.error and empty aPerfilEgresado.perfil}">
-                <p>Tu cuenta todavía no tiene un registro académico asociado. Contacta a administración para completarlo.</p>
-            </h:panelGroup>
+            <header class="perfil-hero">
+                <span class="perfil-eyebrow">Tu trayectoria, en un solo lugar</span>
+                <h1 id="datosCuenta">Mi perfil profesional</h1>
+                <p>Completa tu información para que empresas y directivos conozcan tu experiencia y habilidades.</p>
+            </header>
+            <h:form id="perfilForm" styleClass="perfil-formulario">
+                <p:growl id="perfilMensajes" showDetail="true" life="5000"/>
+                <div class="perfil-cuenta">
+                    <div><span class="perfil-cuenta-icono"><i class="ui-icon ui-icon-person"/></span><span class="perfil-cuenta-dato"><strong>Nombre</strong><span><h:outputText value="#{aAcceso.usuario.nombre}"/></span></span></div>
+                    <div><span class="perfil-cuenta-icono"><i class="ui-icon ui-icon-mail-closed"/></span><span class="perfil-cuenta-dato"><strong>Correo de acceso</strong><span><h:outputText value="#{aAcceso.usuario.correo}"/></span></span></div>
+                </div>
+                <h:panelGroup layout="block" styleClass="perfil-error" rendered="#{aPerfilEgresado.error}">
+                    No se pudo cargar tu perfil. Recarga la página para volver a intentarlo.
+                </h:panelGroup>
+                <h:panelGroup layout="block" rendered="#{not aPerfilEgresado.error and empty aPerfilEgresado.perfil}">
+                    Tu cuenta no tiene un registro académico asociado. Contacta a administración para completar el registro.
+                </h:panelGroup>
+                <h:panelGroup layout="block" rendered="#{not empty aPerfilEgresado.perfil}">
+                    <div class="perfil-validacion">
+                        <div class="perfil-validacion-estado">
+                            <strong>Estado de revisión</strong>
+                            <span class="perfil-estado perfil-estado-#{empty aPerfilEgresado.perfil.estadoValidacion ? 'sin-enviar' : aPerfilEgresado.perfil.estadoValidacion.toLowerCase()}">
+                                <h:outputText value="#{empty aPerfilEgresado.perfil.estadoValidacion ? 'Sin enviar' : aPerfilEgresado.perfil.estadoValidacion}"/>
+                            </span>
+                        </div>
+                        <h:panelGroup layout="block" styleClass="perfil-comentario"
+                                      rendered="#{not empty aPerfilEgresado.perfil.comentarioValidacion}">
+                            <strong>Comentario del directivo</strong>
+                            <p><h:outputText value="#{aPerfilEgresado.perfil.comentarioValidacion}"/></p>
+                        </h:panelGroup>
+                    </div>
+                </h:panelGroup>
+                <h:panelGroup layout="block" styleClass="perfil-no-aprobado"
+                              rendered="#{not aPerfilEgresado.error and not empty aPerfilEgresado.perfil and not aPerfilEgresado.puedeEditar}">
+                    Podrás editar tu perfil cuando un directivo apruebe tu registro.
+                </h:panelGroup>
+                <h:panelGroup layout="block" rendered="#{aPerfilEgresado.puedeEditar}">
+                    <p:panel header="Información personal y académica" styleClass="perfil-editor-panel">
+                        <p class="perfil-seccion-ayuda">Mantén actualizados tus datos y la información de egreso.</p>
+                        <div class="perfil-editor-grid">
+                            <div>
+                                <p:outputLabel for="nombre" value="Nombre *"/>
+                                <p:inputText id="nombre" value="#{aPerfilEgresado.nombre}"
+                                             maxlength="255" label="Nombre"/>
+                            </div>
+                            <div>
+                                <p:outputLabel for="telefono" value="Teléfono *"/>
+                                <p:inputText id="telefono" value="#{aPerfilEgresado.perfil.telefono}"
+                                             maxlength="30" pt:autocomplete="tel"/>
+                            </div>
+                            <div>
+                                <p:outputLabel for="ciudad" value="Ciudad *"/>
+                                <p:inputText id="ciudad" value="#{aPerfilEgresado.perfil.ciudad}"
+                                             maxlength="120"/>
+                            </div>
+                            <div>
+                                <p:outputLabel for="carrera" value="Carrera *"/>
+                                <p:selectOneMenu id="carrera" value="#{aPerfilEgresado.perfil.carrera}"
+                                                 label="Carrera">
+                                    <f:selectItem itemLabel="Selecciona..." itemValue="#{null}" noSelectionOption="true"/>
+                                    <f:selectItems value="#{aPerfilEgresado.carreras}"/>
+                                </p:selectOneMenu>
+                            </div>
+                            <div>
+                                <p:outputLabel for="anioEgreso" value="Año de egreso *"/>
+                                <p:inputText id="anioEgreso" value="#{aPerfilEgresado.perfil.añoEgreso}"
+                                             maxlength="4" label="Año de egreso">
+                                    <f:convertNumber integerOnly="true"/>
+                                </p:inputText>
+                            </div>
+                            <div class="perfil-editor-ancho">
+                                <p:outputLabel for="resumen" value="Resumen profesional"/>
+                                <p:inputTextarea id="resumen" value="#{aPerfilEgresado.perfil.resumen}"
+                                                 rows="4" maxlength="1000" autoResize="false"/>
+                            </div>
+                        </div>
+                    </p:panel>
+
+                    <p:panel id="formacionPanel" header="Formación académica" styleClass="perfil-editor-panel">
+                        <p class="perfil-seccion-ayuda">Agrega estudios, certificaciones o cursos relevantes.</p>
+                        <ui:repeat value="#{aPerfilEgresado.formaciones}" var="formacion" varStatus="fila">
+                            <div class="perfil-repetible">
+                                <h3>Estudio #{fila.index + 1}</h3>
+                                <div class="perfil-editor-grid">
+                                    <div>
+                                        <p:outputLabel for="institucion" value="Institución *"/>
+                                        <p:inputText id="institucion" value="#{formacion.institucion}" maxlength="255"
+                                                     label="Institución"/>
+                                    </div>
+                                    <div>
+                                        <p:outputLabel for="titulo" value="Título *"/>
+                                        <p:inputText id="titulo" value="#{formacion.titulo}" maxlength="255"
+                                                     label="Título"/>
+                                    </div>
+                                    <div>
+                                        <p:outputLabel for="area" value="Área de estudio"/>
+                                        <p:inputText id="area" value="#{formacion.area}" maxlength="255"/>
+                                    </div>
+                                    <div>
+                                        <p:outputLabel for="inicioFormacion" value="Fecha de inicio *"/>
+                                        <p:calendar id="inicioFormacion" value="#{formacion.fechaInicio}"
+                                                    pattern="dd/MM/yyyy" navigator="true" yearRange="c-80:c+0"
+                                                    label="Inicio de formación"/>
+                                    </div>
+                                    <div>
+                                        <p:outputLabel for="finFormacion" value="Fecha de fin"/>
+                                        <p:calendar id="finFormacion" value="#{formacion.fechaFin}"
+                                                    pattern="dd/MM/yyyy" navigator="true" yearRange="c-80:c+0"/>
+                                    </div>
+                                </div>
+                                <p:commandButton value="Quitar formación" icon="ui-icon-trash"
+                                                 action="#{aPerfilEgresado.quitarFormacion(fila.index)}"
+                                                 process=":perfilForm:formacionPanel" update=":perfilForm:formacionPanel"
+                                                 styleClass="perfil-quitar"/>
+                            </div>
+                        </ui:repeat>
+                        <p:commandButton value="Agregar formación" icon="ui-icon-plus"
+                                         action="#{aPerfilEgresado.agregarFormacion}"
+                                         process=":perfilForm:formacionPanel" update=":perfilForm:formacionPanel"
+                                         styleClass="perfil-agregar"/>
+                    </p:panel>
+
+                    <p:panel id="experienciaPanel" header="Trayectoria laboral" styleClass="perfil-editor-panel">
+                        <p class="perfil-seccion-ayuda">Describe tus puestos anteriores y tu empleo actual.</p>
+                        <ui:repeat value="#{aPerfilEgresado.experiencias}" var="experiencia" varStatus="fila">
+                            <div class="perfil-repetible">
+                                <h3>Experiencia #{fila.index + 1}</h3>
+                                <div class="perfil-editor-grid">
+                                    <div>
+                                        <p:outputLabel for="empresa" value="Empresa *"/>
+                                        <p:inputText id="empresa" value="#{experiencia.empresa}" maxlength="255"
+                                                     label="Empresa"/>
+                                    </div>
+                                    <div>
+                                        <p:outputLabel for="puesto" value="Puesto *"/>
+                                        <p:inputText id="puesto" value="#{experiencia.puesto}" maxlength="255"
+                                                     label="Puesto"/>
+                                    </div>
+                                    <div>
+                                        <p:outputLabel for="inicioExperiencia" value="Fecha de inicio *"/>
+                                        <p:calendar id="inicioExperiencia" value="#{experiencia.fechaInicio}"
+                                                    pattern="dd/MM/yyyy" navigator="true" yearRange="c-80:c+0"
+                                                    label="Inicio de experiencia"/>
+                                    </div>
+                                    <div>
+                                        <p:outputLabel for="finExperiencia" value="Fecha de fin"/>
+                                        <p:calendar id="finExperiencia" value="#{experiencia.fechaFin}"
+                                                    pattern="dd/MM/yyyy" navigator="true" yearRange="c-80:c+0"
+                                                    disabled="#{experiencia.actual}"/>
+                                    </div>
+                                    <div class="perfil-editor-ancho">
+                                        <p:selectBooleanCheckbox id="experienciaActual" value="#{experiencia.actual}">
+                                            <p:ajax process="@this" update="finExperiencia"/>
+                                        </p:selectBooleanCheckbox>
+                                        <p:outputLabel for="experienciaActual" value="Actualmente trabajo aquí"/>
+                                    </div>
+                                    <div class="perfil-editor-ancho">
+                                        <p:outputLabel for="descripcion" value="Descripción"/>
+                                        <p:inputTextarea id="descripcion" value="#{experiencia.descripcion}"
+                                                         rows="3" maxlength="1000" autoResize="false"/>
+                                    </div>
+                                </div>
+                                <p:commandButton value="Quitar experiencia" icon="ui-icon-trash"
+                                                 action="#{aPerfilEgresado.quitarExperiencia(fila.index)}"
+                                                 process=":perfilForm:experienciaPanel" update=":perfilForm:experienciaPanel"
+                                                 styleClass="perfil-quitar"/>
+                            </div>
+                        </ui:repeat>
+                        <p:commandButton value="Agregar experiencia" icon="ui-icon-plus"
+                                         action="#{aPerfilEgresado.agregarExperiencia}"
+                                         process=":perfilForm:experienciaPanel" update=":perfilForm:experienciaPanel"
+                                         styleClass="perfil-agregar"/>
+                    </p:panel>
+
+                    <p:panel id="habilidadesPanel" header="Habilidades" styleClass="perfil-editor-panel">
+                        <p class="perfil-seccion-ayuda">Incluye competencias técnicas y profesionales.</p>
+                        <ui:repeat value="#{aPerfilEgresado.habilidades}" var="habilidad" varStatus="fila">
+                            <div class="perfil-repetible perfil-editor-grid">
+                                <div>
+                                    <p:outputLabel for="nombreHabilidad" value="Habilidad *"/>
+                                    <p:inputText id="nombreHabilidad" value="#{habilidad.nombre}" maxlength="120"
+                                                 label="Habilidad"/>
+                                </div>
+                                <div>
+                                    <p:outputLabel for="nivelHabilidad" value="Nivel *"/>
+                                    <p:selectOneMenu id="nivelHabilidad" value="#{habilidad.nivel}" label="Nivel">
+                                        <f:selectItem itemLabel="Selecciona..." itemValue="#{null}" noSelectionOption="true"/>
+                                        <f:selectItem itemLabel="Básico" itemValue="Básico"/>
+                                        <f:selectItem itemLabel="Intermedio" itemValue="Intermedio"/>
+                                        <f:selectItem itemLabel="Avanzado" itemValue="Avanzado"/>
+                                    </p:selectOneMenu>
+                                </div>
+                                <p:commandButton value="Quitar habilidad" icon="ui-icon-trash"
+                                                 action="#{aPerfilEgresado.quitarHabilidad(fila.index)}"
+                                                 process=":perfilForm:habilidadesPanel" update=":perfilForm:habilidadesPanel"
+                                                 styleClass="perfil-quitar"/>
+                            </div>
+                        </ui:repeat>
+                        <p:commandButton value="Agregar habilidad" icon="ui-icon-plus"
+                                         action="#{aPerfilEgresado.agregarHabilidad}"
+                                         process=":perfilForm:habilidadesPanel" update=":perfilForm:habilidadesPanel"
+                                         styleClass="perfil-agregar"/>
+                    </p:panel>
+
+                    <p:panel id="enlacesPanel" header="Enlaces a portafolio" styleClass="perfil-editor-panel">
+                        <p class="perfil-seccion-ayuda">Comparte tu portafolio, repositorios o perfil profesional.</p>
+                        <ui:repeat value="#{aPerfilEgresado.enlaces}" var="enlace" varStatus="fila">
+                            <div class="perfil-repetible perfil-editor-grid">
+                                <div>
+                                    <p:outputLabel for="nombreEnlace" value="Nombre *"/>
+                                    <p:inputText id="nombreEnlace" value="#{enlace.nombre}" maxlength="120"
+                                                 label="Nombre del enlace"/>
+                                </div>
+                                <div>
+                                    <p:outputLabel for="urlEnlace" value="URL *"/>
+                                    <p:inputText id="urlEnlace" value="#{enlace.url}" maxlength="500"
+                                                 label="URL del portafolio"
+                                                 pt:placeholder="https://ejemplo.com/mi-portafolio"/>
+                                </div>
+                                <p:commandButton value="Quitar enlace" icon="ui-icon-trash"
+                                                 action="#{aPerfilEgresado.quitarEnlace(fila.index)}"
+                                                 process=":perfilForm:enlacesPanel" update=":perfilForm:enlacesPanel"
+                                                 styleClass="perfil-quitar"/>
+                            </div>
+                        </ui:repeat>
+                        <p:commandButton value="Agregar enlace" icon="ui-icon-plus"
+                                         action="#{aPerfilEgresado.agregarEnlace}"
+                                         process=":perfilForm:enlacesPanel" update=":perfilForm:enlacesPanel"
+                                         styleClass="perfil-agregar"/>
+                    </p:panel>
+
+                    <div class="perfil-guardar-wrap">
+                    <p:commandButton value="Guardar perfil y enviar a revisión"
+                                     action="#{aPerfilEgresado.guardar}"
+                                     process="@form" update="@form"
+                                     styleClass="portal-pref-guardar perfil-guardar"
+                                     oncomplete="if (!args.validationFailed) document.getElementById('datosCuenta').scrollIntoView({behavior: 'smooth', block: 'start'});"/>
+                    <span>Al guardar, tus cambios quedarán pendientes de validación.</span>
+                    </div>
+                </h:panelGroup>
+            </h:form>
         </section>
 
         <section class="vacante portal-perfil portal-preferencias" aria-labelledby="tituloPreferencias">

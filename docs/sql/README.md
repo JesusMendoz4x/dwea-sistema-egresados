@@ -21,6 +21,6 @@ El script cubre instalaciones nuevas y bases con el esquema anterior de este pro
 - El script usa el nombre `gestion_egresados`. Para usar otro, ajusta `CREATE DATABASE` y `USE` y la conexión de `GESTION2` en Payara.
 - JPA tiene desactivada la creación automática del esquema.
 - Al desplegar en una base nueva, `DatosIniciales` carga los catálogos y ejemplos. El acceso inicial se describe en `../inicializacion-y-acceso.md`.
-- Los archivos numerados 001, 002, 003 y `esquema-completo.sql` quedan como referencia de los cambios anteriores. Para preparar la base usa únicamente `script-unico.sql`; no es necesario ejecutarlos además.
+- Los archivos numerados 001 a 008 y `esquema-completo.sql` quedan como referencia de los cambios anteriores. Para preparar la base usa únicamente `script-unico.sql`; no es necesario ejecutarlos además.
 
 Clonar el repositorio o hacer `git pull` trae el archivo SQL, pero no modifica MySQL automáticamente.

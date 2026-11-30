@@ -69,7 +69,7 @@ public class ATokensAcceso {
             // También se invalida la sesión del navegador que termina la recuperación.
             if (isRecuperacion()) contexto().getExternalContext().invalidateSession();
             contexto().getExternalContext().getFlash().setKeepMessages(true);
-            mensaje(isRecuperacion() ? "Contraseña actualizada. Inicia sesión con tu nueva contraseña." : "Correo confirmado. Ya puedes iniciar sesión.", false);
+            mensaje(isRecuperacion() ? "Contraseña actualizada. Inicia sesión con tu nueva contraseña." : "Correo confirmado. Tu registro quedó en revisión: podrás acceder cuando un directivo lo apruebe.", false);
             return "/login?faces-redirect=true";
         } catch (TokenAccesoException ex) { mensaje(ex.getMessage(), true); }
         catch (RuntimeException ex) { mensaje("No se pudo completar la operación. Intenta más tarde.", true); }

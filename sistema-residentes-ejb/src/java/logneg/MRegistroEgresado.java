@@ -58,7 +58,7 @@ public class MRegistroEgresado {
             throw new RegistroEgresadoException("El correo ya está registrado. Inicia sesión con tu cuenta.");
 
         // El cliente nunca proporciona el rol, estado ni identificadores de otra cuenta.
-        // Queda Pendiente hasta que confirme el código enviado a su correo.
+        // Queda Pendiente: primero confirma el código y después un directivo aprueba el registro.
         Usuario usuario = new Usuario();
         usuario.setNombre(nombre);
         usuario.setCorreo(correo);
@@ -70,6 +70,7 @@ public class MRegistroEgresado {
         perfil.setIdUsuario(usuario);
         perfil.setCarrera(carrera);
         perfil.setAñoEgreso(anio);
+        perfil.setEstadoValidacion(MEgresado.VALIDACION_SIN_ENVIAR);
         CuentaAcceso cuenta = new CuentaAcceso();
         cuenta.setUsuario(usuario);
         cuenta.setHashClave(MAcceso.hash(clave));
