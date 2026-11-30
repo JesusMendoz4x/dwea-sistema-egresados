@@ -27,6 +27,8 @@ CREATE TABLE IF NOT EXISTS `Empresa` (
     `idEmpresa` INT NOT NULL AUTO_INCREMENT,
     `nombre` VARCHAR(255) NOT NULL,
     `sector` VARCHAR(255) NULL,
+    `ubicacion` VARCHAR(160) NULL,
+    `contacto` VARCHAR(300) NULL,
     PRIMARY KEY (`idEmpresa`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -517,6 +519,37 @@ SET @residentes_ddl = (
     SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Empresa` ADD COLUMN `sector` VARCHAR(255) NULL', 'SELECT 1 AS cambio_ya_aplicado')
     FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Empresa' AND COLUMN_NAME = 'sector'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Empresa` ADD COLUMN `ubicacion` VARCHAR(160) NULL', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Empresa' AND COLUMN_NAME = 'ubicacion'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Empresa` ADD COLUMN `contacto` VARCHAR(300) NULL', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Empresa' AND COLUMN_NAME = 'contacto'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+-- Recupera el correo anterior si existe y el nuevo campo sigue vacío.
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) > 0,
+        'UPDATE `Empresa` SET `contacto` = TRIM(`correoContacto`) WHERE `contacto` IS NULL AND CHAR_LENGTH(TRIM(`correoContacto`)) > 0',
+        'SELECT 1 AS sin_correo_anterior')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Empresa'
+        AND COLUMN_NAME = 'correoContacto'
 );
 PREPARE residentes_stmt FROM @residentes_ddl;
 EXECUTE residentes_stmt;

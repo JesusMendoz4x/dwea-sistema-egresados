@@ -44,7 +44,7 @@
                           styleClass="#{aVacante.estiloEstadoVacante(vacante)}"/>
         </p:column>
         <p:column headerText="Vista previa" rendered="#{aVacante.consulta}" styleClass="tabla-gestion-acciones">
-            <p:commandButton title="Ver como egresado" icon="ui-icon-eye"
+            <p:commandButton title="Ver como egresado" icon="icono-vista-previa" styleClass="accion-vista-previa"
                              action="#{aVacante.previsualizar(vacante)}" process="@this"
                              update=":consultaVacantes:vistaPreviaContenido" oncomplete="PF('vistaPreviaVacante').show()"/>
         </p:column>

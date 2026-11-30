@@ -48,7 +48,7 @@
                             </p:selectOneMenu>
                             <p:message for="campo5"/>
                         </div>
-                        <div>
+                        <h:panelGroup layout="block" rendered="#{aVacante.edicion}">
                             <h:outputLabel for="campo6" value="Responsable"/>
                             <p:selectOneMenu
                                 id="campo6"
@@ -68,7 +68,7 @@
                                     itemValue="#{op.idUsuario}"/>
                             </p:selectOneMenu>
                             <p:message for="campo6"/>
-                        </div>
+                        </h:panelGroup>
                     </div>
                 </fieldset>
                 <fieldset class="vacante-seccion-descripcion">

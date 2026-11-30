@@ -7,6 +7,8 @@
     <h:form id="gestionEmpresa">
         <p:messages id="mensajes" showDetail="true"/>
         <div class="gestion-listado-acciones">
+            <p:commandButton value="Agregar empresa" icon="ui-icon-plus" styleClass="accion-principal"
+                action="#{aEmpresa.nuevo}" process="@this" update="@form" resetValues="true"/>
             <p:commandButton
                 value="Actualizar registros y opciones"
                 action="#{aEmpresa.cargar}"
@@ -21,8 +23,8 @@
                 var="fila"
                 paginator="true"
                 rows="10"
-                emptyMessage="No hay registros. Crea uno en el formulario inferior."
-                styleClass="tabla-gestion tabla-gestion-simple"
+                emptyMessage="No hay empresas registradas. Usa Agregar empresa para crear una."
+                styleClass="tabla-gestion"
                 paginatorPosition="bottom"
                 id="registros"
                 rowKey="#{fila.idEmpresa}">
@@ -31,6 +33,12 @@
                 </p:column>
                 <p:column headerText="Sector">
                     <h:outputText value="#{empty fila.sector ? 'Sin clasificar' : fila.sector}"/>
+                </p:column>
+                <p:column headerText="Ubicación">
+                    <h:outputText value="#{empty fila.ubicacion ? '—' : fila.ubicacion}"/>
+                </p:column>
+                <p:column headerText="Correo de contacto">
+                    <h:outputText value="#{empty fila.contacto ? '—' : fila.contacto}"/>
                 </p:column>
                 <p:column headerText="Acciones" styleClass="tabla-gestion-acciones">
                     <p:commandButton
@@ -52,7 +60,8 @@
                 </p:column>
             </p:dataTable>
         </h:panelGroup>
-        <p:panel header="Datos de la empresa">
+        <p:panel rendered="#{aEmpresa.formularioVisible}"
+                 header="#{empty aEmpresa.actual.idEmpresa ? 'Agregar empresa' : 'Editar empresa'}">
             <div class="ficha ficha-empresa">
                 <div class="gestion-grid">
                     <div>
@@ -74,6 +83,15 @@
                             <f:selectItems value="#{aCatalogos.sectoresEmpresa}"/>
                         </p:selectOneMenu>
                     </div>
+                    <div>
+                        <h:outputLabel for="ubicacion" value="Ubicación (municipio y estado)"/>
+                        <p:inputText id="ubicacion" value="#{aEmpresa.actual.ubicacion}" maxlength="160"/>
+                    </div>
+                    <div>
+                        <h:outputLabel for="contacto" value="Correo de contacto"/>
+                        <p:inputText id="contacto" type="email" value="#{aEmpresa.actual.contacto}" maxlength="254"
+                                     placeholder="Ej. correo@empresa.mx"/>
+                    </div>
                 </div>
             </div>
             <div class="gestion-actions">
@@ -84,8 +102,8 @@
                     process="@form"
                     update="@form"/>
                 <p:commandButton
-                    value="Nuevo / cancelar edición"
-                    action="#{aEmpresa.nuevo}"
+                    value="Cancelar"
+                    action="#{aEmpresa.cancelar}"
                     process="@this"
                     update="@form"
                     resetValues="true"/>

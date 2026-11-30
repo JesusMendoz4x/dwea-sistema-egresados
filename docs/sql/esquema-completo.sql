@@ -26,6 +26,8 @@ CREATE TABLE `Empresa` (
     `idEmpresa` INT NOT NULL AUTO_INCREMENT,
     `nombre` VARCHAR(255) NOT NULL,
     `sector` VARCHAR(255) NULL,
+    `ubicacion` VARCHAR(160) NULL,
+    `contacto` VARCHAR(300) NULL,
     PRIMARY KEY (`idEmpresa`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

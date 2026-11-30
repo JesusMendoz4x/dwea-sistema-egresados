@@ -16,6 +16,7 @@ public class AEmpresa implements Serializable {
     private static final long serialVersionUID = 1L;
     @EJB private MEmpresa servicio;
     @EJB private MAuditoria auditoria;
+    private boolean formularioVisible;
     private Empresa actual = new Empresa();
     private List<Empresa> registros = Collections.emptyList();
     private void error(Exception ex) {
@@ -33,14 +34,18 @@ public class AEmpresa implements Serializable {
     }
     public void nuevo() {
         if (!AccesoVista.permitir("/vistas/administracion/empresas.xhtml", true)) return;
- actual = new Empresa();
+        actual = new Empresa();
+        formularioVisible = true;
     }
     public void editar(Empresa dato) {
         if (!AccesoVista.permitir("/vistas/administracion/empresas.xhtml", true)) return;
  actual = new Empresa();
         actual.setIdEmpresa(dato.getIdEmpresa());
         actual.setNombre(dato.getNombre());
- actual.setSector(dato.getSector());
+        actual.setSector(dato.getSector());
+        actual.setUbicacion(dato.getUbicacion());
+        actual.setContacto(dato.getContacto());
+        formularioVisible = true;
 
     }
     public void guardar() {
@@ -59,10 +64,17 @@ public class AEmpresa implements Serializable {
                         (esNueva ? "Se registró" : "Se actualizó") + " la empresa «" + nombre + "»"
                                 + (sector == null || sector.trim().isEmpty() ? "" : " (sector: " + sector.trim() + ")") + ".");
             }
-            nuevo(); cargar();
+            cancelar();
+            cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro guardado."));
         } catch (Exception ex) { error(ex); }
     }
+    public void cancelar() {
+        formularioVisible = false;
+        actual = new Empresa();
+    }
+
+    public boolean isFormularioVisible() { return formularioVisible; }
     public Empresa getActual() { return actual; }
     public List<Empresa> getRegistros() { return registros; }
     public void eliminar(Empresa dato) {
@@ -76,7 +88,8 @@ public class AEmpresa implements Serializable {
                         "Eliminación de empresa", "Empresa", idElim,
                         "Se eliminó la empresa «" + nombre + "».");
             }
-            nuevo(); cargar();
+            cancelar();
+            cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro eliminado."));
         } catch (Exception ex) { error(ex); }
     }

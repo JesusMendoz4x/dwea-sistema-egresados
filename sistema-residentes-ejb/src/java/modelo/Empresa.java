@@ -49,8 +49,31 @@ public class Empresa implements Serializable {
     @Size(max = 255)
     @Column(name = "sector", length = 255)
     private String sector;
+
+    @Column(name = "ubicacion", length = 160)
+    private String ubicacion;
+
+    @Column(name = "contacto", length = 300)
+    private String contacto;
+
+    public String getContacto() {
+        return contacto;
+    }
+
+    public void setContacto(String contacto) {
+        this.contacto = contacto;
+    }
+
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "idEmpresa")
     private Collection<Vacante> vacanteCollection;
+
+    public String getUbicacion() {
+        return ubicacion;
+    }
+
+    public void setUbicacion(String ubicacion) {
+        this.ubicacion = ubicacion;
+    }
 
     public Empresa() {
     }

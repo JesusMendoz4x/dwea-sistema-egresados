@@ -103,7 +103,15 @@ public class AVacante implements Serializable {
             String puesto = actual.getPuesto();
             String ubicacion = actual.getUbicacion();
             String nombreEmpresa = nombreEmpresaPorId(idEmpresa);
-            servicio.guardar(actual, idEmpresa, idUsuario);
+            Integer responsable = idUsuario;
+            if (isPublicacion()) {
+                Usuario usuario = AccesoVista.usuarioActual();
+                if (usuario == null || usuario.getIdUsuario() == null) {
+                    throw new IllegalArgumentException("Inicia sesión para publicar una vacante.");
+                }
+                responsable = usuario.getIdUsuario();
+            }
+            servicio.guardar(actual, idEmpresa, responsable);
             Integer idGuardado = actual.getIdVacante();
             if (auditoria != null) {
                 auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_PUBLICACION,
