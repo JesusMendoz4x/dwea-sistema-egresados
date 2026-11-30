@@ -5,3 +5,6 @@ nbproject/private/
 
 # Credenciales locales de correo
 /sistema-residentes-ejb/src/conf/correo.properties
+
+# Configuración local de NetBeans
+**/nbproject/private/private.properties
