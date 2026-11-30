@@ -10,6 +10,10 @@ Para crear o actualizar la base usa un solo archivo:
 mysql --default-character-set=utf8mb4 -u root -p < docs/sql/script-unico.sql
 ```
 
+## Reportes de empleabilidad (HU17)
+
+Administración y Vinculación pueden abrir **Egresados → Reportes de empleabilidad**, filtrar por carrera y año de egreso y descargar el reporte en PDF o Excel. Los perfiles se consideran solo cuando están aprobados y la cuenta permanece activa. La metodología y el tratamiento de empresas sin sector están descritos en [docs/reportes-empleabilidad.md](docs/reportes-empleabilidad.md).
+
 
 ## Correo
 

@@ -29,6 +29,9 @@
                 <p:column headerText="Nombre">
                     <h:outputText value="#{fila.nombre}" styleClass="tabla-gestion-texto-principal"/>
                 </p:column>
+                <p:column headerText="Sector">
+                    <h:outputText value="#{empty fila.sector ? 'Sin clasificar' : fila.sector}"/>
+                </p:column>
                 <p:column headerText="Acciones" styleClass="tabla-gestion-acciones">
                     <p:commandButton
                         styleClass="accion-editar"
@@ -60,6 +63,16 @@
                             required="true"
                             label="Nombre"
                             maxlength="255"/>
+                    </div>
+                    <div>
+                        <h:outputLabel for="sectorEmpresa" value="Sector"/>
+                        <p:selectOneMenu id="sectorEmpresa"
+                            value="#{aEmpresa.actual.sector}"
+                            required="true"
+                            label="Sector">
+                            <f:selectItem itemLabel="Selecciona un sector" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{aCatalogos.sectoresEmpresa}"/>
+                        </p:selectOneMenu>
                     </div>
                 </div>
             </div>

@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS `Usuario` (
 CREATE TABLE IF NOT EXISTS `Empresa` (
     `idEmpresa` INT NOT NULL AUTO_INCREMENT,
     `nombre` VARCHAR(255) NOT NULL,
+    `sector` VARCHAR(255) NULL,
     PRIMARY KEY (`idEmpresa`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -503,6 +504,15 @@ SET @residentes_ddl = (
     SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Egresado` ADD COLUMN `fechaValidacion` DATETIME NULL', 'SELECT 1 AS cambio_ya_aplicado')
     FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Egresado' AND COLUMN_NAME = 'fechaValidacion'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Empresa` ADD COLUMN `sector` VARCHAR(255) NULL', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Empresa' AND COLUMN_NAME = 'sector'
 );
 PREPARE residentes_stmt FROM @residentes_ddl;
 EXECUTE residentes_stmt;

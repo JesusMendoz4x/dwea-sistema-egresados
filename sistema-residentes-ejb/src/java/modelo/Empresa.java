@@ -46,6 +46,9 @@ public class Empresa implements Serializable {
     @Size(min = 1, max = 255)
     @Column(name = "nombre")
     private String nombre;
+    @Size(max = 255)
+    @Column(name = "sector", length = 255)
+    private String sector;
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "idEmpresa")
     private Collection<Vacante> vacanteCollection;
 
@@ -75,6 +78,14 @@ public class Empresa implements Serializable {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getSector() {
+        return sector;
+    }
+
+    public void setSector(String sector) {
+        this.sector = sector;
     }
 
     @XmlTransient

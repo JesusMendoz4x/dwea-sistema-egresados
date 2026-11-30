@@ -15,6 +15,7 @@
         <link rel="stylesheet" type="text/css"
               href="#{request.contextPath}/resource/css/estilos.css?v=dashboard-consultas-1"/>
         <link rel="stylesheet" href="#{request.contextPath}/resource/css/tarjeta-vacante.css"/>
+        <link rel="stylesheet" href="#{request.contextPath}/resource/css/reportes-empleabilidad.css"/>
     </h:head>
 
     <h:body>
@@ -65,6 +66,10 @@
                             <p:submenu id="egresados" label="Egresados" icon="ui-icon-person">
                                 <p:menuitem value="Gestión de egresados" icon="ui-icon-person"
                                             outcome="/vistas/egresados/gestionEgresados" styleClass="#{view.viewId eq '/vistas/egresados/gestionEgresados.xhtml' ? 'opcion-actual' : ''}" rendered="#{aAcceso.usuario.rol eq 'Administrador'}"/>
+                                <p:menuitem value="Reportes de empleabilidad" icon="ui-icon-document"
+                                            outcome="/vistas/administracion/reportesEmpleabilidad"
+                                            styleClass="#{view.viewId eq '/vistas/administracion/reportesEmpleabilidad.xhtml' ? 'opcion-actual' : ''}"
+                                            rendered="#{aAcceso.usuario.rol eq 'Administrador' or aAcceso.usuario.rol eq 'Vinculación'}"/>
                                 <p:menuitem value="Credenciales" icon="ui-icon-person" outcome="/vistas/credenciales/index" styleClass="#{view.viewId eq '/vistas/credenciales/index.xhtml' ? 'opcion-actual' : ''}"/>
                             </p:submenu>
 
