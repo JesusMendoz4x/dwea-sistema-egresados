@@ -1687,3 +1687,8 @@ body {
 .chat-volver.ui-button, .chat-volver.ui-button.ui-state-default { display: none; align-items: center; justify-content: center; flex-shrink: 0; min-width: 32px; height: 32px; padding: 0; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--text) !important; box-shadow: none; text-shadow: none; }
 .chat-volver.ui-button .ui-button-text { padding: 0 8px; font-size: 15px; line-height: 1; color: inherit !important; }
 .chat-volver.ui-button:hover { background: var(--surface-alt); }
+
+.accion-vista-previa.ui-button .icono-vista-previa {
+    background: currentColor;
+    mask: url("../img/ojo-vista-previa.svg") center / contain no-repeat;
+}

@@ -14,6 +14,7 @@ import javax.inject.Named;
 public class AEmpresa implements Serializable {
     private static final long serialVersionUID = 1L;
     @EJB private MEmpresa servicio;
+    private boolean formularioVisible;
     private Empresa actual = new Empresa();
     private List<Empresa> registros = Collections.emptyList();
     private void error(Exception ex) {
@@ -31,26 +32,36 @@ public class AEmpresa implements Serializable {
     }
     public void nuevo() {
         if (!AccesoVista.permitir("/vistas/administracion/empresas.xhtml", true)) return;
- actual = new Empresa();
+        actual = new Empresa();
+        formularioVisible = true;
     }
     public void editar(Empresa dato) {
         if (!AccesoVista.permitir("/vistas/administracion/empresas.xhtml", true)) return;
  actual = new Empresa();
         actual.setIdEmpresa(dato.getIdEmpresa());
         actual.setNombre(dato.getNombre());
- actual.setSector(dato.getSector());
+        actual.setSector(dato.getSector());
+        actual.setUbicacion(dato.getUbicacion());
+        actual.setContacto(dato.getContacto());
+        formularioVisible = true;
 
     }
     public void guardar() {
         if (!AccesoVista.permitir("/vistas/administracion/empresas.xhtml", true)) return;
 
-        try { servicio.guardar(actual); nuevo(); cargar();
+        try { servicio.guardar(actual); cancelar(); cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro guardado."));
         } catch (Exception ex) { error(ex); }
     }
+    public void cancelar() {
+        formularioVisible = false;
+        actual = new Empresa();
+    }
+
+    public boolean isFormularioVisible() { return formularioVisible; }
     public Empresa getActual() { return actual; }
     public List<Empresa> getRegistros() { return registros; }
 public void eliminar(Empresa dato){
         if (!AccesoVista.permitir("/vistas/administracion/empresas.xhtml", true)) return;
-try{servicio.eliminar(dato.getIdEmpresa());nuevo();cargar();FacesContext.getCurrentInstance().addMessage(null,new FacesMessage("Registro eliminado."));}catch(Exception ex){error(ex);}}
+try{servicio.eliminar(dato.getIdEmpresa());cancelar();cargar();FacesContext.getCurrentInstance().addMessage(null,new FacesMessage("Registro eliminado."));}catch(Exception ex){error(ex);}}
 }
