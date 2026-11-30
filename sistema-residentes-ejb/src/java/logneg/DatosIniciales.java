@@ -42,7 +42,7 @@ public class DatosIniciales {
     @PostConstruct
     public void iniciar() {
         agregar("roles", "Administrador", "Vinculación", "Egresado");
-        agregar("estadosUsuario", "Activo", "Inactivo");
+        agregar("estadosUsuario", "Activo", "Inactivo", "Pendiente");
         agregar("carreras", "Ingeniería en Sistemas Computacionales", "Ingeniería Industrial", "Ingeniería Civil", "Licenciatura en Administración");
         agregar("tiposEvento", "Conferencia", "Taller", "Feria de empleo", "Encuentro de egresados");
         agregar("estadosCredencial", "Pendiente", "Requiere corrección", "Aprobada", "Emitida", "Entregada");
