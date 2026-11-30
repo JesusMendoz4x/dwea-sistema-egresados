@@ -13,7 +13,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
         <link rel="stylesheet" type="text/css"
-              href="#{request.contextPath}/resource/css/estilos.css?v=dashboard-consultas-1"/>
+              href="#{request.contextPath}/resource/css/estilos.css?v=notificaciones-admin-2"/>
         <link rel="stylesheet" href="#{request.contextPath}/resource/css/tarjeta-vacante.css"/>
     </h:head>
 
@@ -62,19 +62,26 @@
                                             outcome="/vistas/comunicacion/avisos" styleClass="#{view.viewId eq '/vistas/comunicacion/avisos.xhtml' ? 'opcion-actual' : ''}"/>
                             </p:submenu>
 
-                            <p:submenu id="egresados" label="Egresados" icon="ui-icon-person">
+                            <p:submenu id="egresados" rendered="#{aAcceso.usuario.rol eq 'Administrador'}" label="Egresados" icon="ui-icon-person">
                                 <p:menuitem value="Gestión de egresados" icon="ui-icon-person"
                                             outcome="/vistas/egresados/gestionEgresados" styleClass="#{view.viewId eq '/vistas/egresados/gestionEgresados.xhtml' ? 'opcion-actual' : ''}" rendered="#{aAcceso.usuario.rol eq 'Administrador'}"/>
-                                <p:menuitem value="Credenciales" icon="ui-icon-person" outcome="/vistas/credenciales/index" styleClass="#{view.viewId eq '/vistas/credenciales/index.xhtml' ? 'opcion-actual' : ''}"/>
                             </p:submenu>
 
                         <p:submenu id="administracion" label="Administración" icon="ui-icon-gear" rendered="#{aAcceso.usuario.rol eq 'Administrador'}">
 <p:menuitem value="Usuarios y roles" outcome="/vistas/administracion/usuarios" styleClass="#{view.viewId eq '/vistas/administracion/usuarios.xhtml' ? 'opcion-actual' : ''}"/>
 <p:menuitem value="Empresas" outcome="/vistas/administracion/empresas" styleClass="#{view.viewId eq '/vistas/administracion/empresas.xhtml' ? 'opcion-actual' : ''}"/>
-</p:submenu><p:submenu id="sesion" label="Sesión" icon="ui-icon-person"><p:menuitem value="Cerrar sesión" action="#{aAcceso.salir}" ajax="false"/></p:submenu>
+                        </p:submenu>
 </p:panelMenu>
                     </h:form>
                 </nav>
+
+                <div class="sidebar-footer">
+                    <h:form id="sesionForm">
+                        <p:commandButton value="Cerrar sesión" action="#{aAcceso.salir}"
+                                         ajax="false" icon="ui-icon-power"
+                                         styleClass="sidebar-logout"/>
+                    </h:form>
+                </div>
 
             </aside>
 
@@ -90,7 +97,91 @@
                     </div>
                     <div class="topbar-actions">
                         <h:form id="formNotif">
-                            <p:button value="Avisos" outcome="/vistas/comunicacion/avisos" icon="ui-icon-mail-closed"/>
+                            <h:panelGroup id="adminCampanaShell" layout="block" styleClass="admin-campana-shell"
+                                          rendered="#{aNotificacionesAdmin.administrador}">
+                              <h:panelGroup id="adminCampanaSlot" layout="block">
+                               <h:panelGroup id="adminCampana" layout="block" styleClass="admin-campana-contenedor">
+                                <p:commandButton id="campanaAdmin" type="button" value=" "
+                                                 icon="icono-campana-admin" title="Notificaciones administrativas"
+                                                 pt:aria-label="Notificaciones administrativas"
+                                                 styleClass="admin-campana"/>
+                                <h:panelGroup id="contadorCampana">
+                                <h:panelGroup id="adminBellBadge" layout="block"
+                                              styleClass="admin-campana-badge"
+                                              rendered="#{aNotificacionesAdmin.total gt 0}">
+                                    <h:outputText value="#{aNotificacionesAdmin.total gt 99 ? '99+' : aNotificacionesAdmin.total}"/>
+                                </h:panelGroup>
+                                </h:panelGroup>
+                                <p:overlayPanel id="adminBellPanel" for="campanaAdmin"
+                                                widgetVar="adminBellPanel" styleClass="admin-campana-panel"
+                                                showCloseIcon="true" dismissable="true" showEffect="fade">
+                                    <h:panelGroup id="adminBellContent" layout="block" styleClass="admin-campana-contenido">
+                                        <div class="admin-campana-encabezado">
+                                            <strong>Notificaciones</strong>
+                                            <span><h:outputText value="#{aNotificacionesAdmin.total}"/> pendientes</span>
+                                        </div>
+                                        <section class="admin-campana-seccion">
+                                            <h3>Registros pendientes</h3>
+                                            <h:panelGroup layout="block" styleClass="admin-campana-vacio"
+                                                          rendered="#{empty aNotificacionesAdmin.registrosPendientes}">
+                                                Sin registros nuevos.
+                                            </h:panelGroup>
+                                            <ui:repeat value="#{aNotificacionesAdmin.registrosPendientes}" var="registroPendiente">
+                                                <div class="admin-campana-item">
+                                                    <span class="ui-icon ui-icon-person" aria-hidden="true"></span>
+                                                    <div>
+                                                        <strong><h:outputText value="#{registroPendiente.idUsuario.nombre}"/></strong>
+                                                        <small>Registro pendiente de aprobación</small>
+                                                    </div>
+                                                </div>
+                                            </ui:repeat>
+                                            <h:link value="Revisar registros →" outcome="/vistas/egresados/gestionEgresados"
+                                                    styleClass="admin-campana-enlace"/>
+                                        </section>
+                                        <section class="admin-campana-seccion">
+                                            <h3>Perfiles por validar</h3>
+                                            <h:panelGroup layout="block" styleClass="admin-campana-vacio"
+                                                          rendered="#{empty aNotificacionesAdmin.perfilesPendientes}">
+                                                Sin perfiles por validar.
+                                            </h:panelGroup>
+                                            <ui:repeat value="#{aNotificacionesAdmin.perfilesPendientes}" var="perfilPendiente">
+                                                <div class="admin-campana-item">
+                                                    <span class="ui-icon ui-icon-document" aria-hidden="true"></span>
+                                                    <div>
+                                                        <strong><h:outputText value="#{perfilPendiente.idUsuario.nombre}"/></strong>
+                                                        <small>Perfil profesional enviado</small>
+                                                    </div>
+                                                </div>
+                                            </ui:repeat>
+                                            <h:link value="Revisar perfiles →" outcome="/vistas/egresados/gestionEgresados"
+                                                    styleClass="admin-campana-enlace"/>
+                                        </section>
+                                        <section class="admin-campana-seccion">
+                                            <h3>Mensajes nuevos</h3>
+                                            <h:panelGroup layout="block" styleClass="admin-campana-vacio"
+                                                          rendered="#{empty aNotificacionesAdmin.mensajesNoLeidos}">
+                                                Sin mensajes nuevos.
+                                            </h:panelGroup>
+                                            <ui:repeat value="#{aNotificacionesAdmin.mensajesNoLeidos}" var="mensajeNuevo">
+                                                <div class="admin-campana-item">
+                                                    <span class="ui-icon ui-icon-mail-closed" aria-hidden="true"></span>
+                                                    <div>
+                                                        <strong><h:outputText value="#{mensajeNuevo.idUsuario.nombre}"/></strong>
+                                                        <small><h:outputText value="#{mensajeNuevo.contenido}"/></small>
+                                                    </div>
+                                                </div>
+                                            </ui:repeat>
+                                            <h:link value="Abrir mensajería →" outcome="/vistas/comunicacion/mensajeria"
+                                                    styleClass="admin-campana-enlace"/>
+                                        </section>
+                                    </h:panelGroup>
+                                </p:overlayPanel>
+                               </h:panelGroup>
+                              </h:panelGroup>
+                                <p:growl id="alertaCampana" for="campanaAdmin" life="5000"/>
+                                <p:poll interval="30" listener="#{aNotificacionesAdmin.cargar}"
+                                        process="@this" update="contadorCampana adminBellContent alertaCampana" global="false"/>
+                            </h:panelGroup>
                         </h:form>
                         <div class="topbar-logos">
                             <img src="#{request.contextPath}/resource/img/ITO.png" width="44" height="42"
@@ -127,6 +218,6 @@
 
         </div>
 
-    <script src="#{request.contextPath}/resource/js/seleccion.js"></script>
+    <script src="#{request.contextPath}/resource/js/seleccion.js?v=menu-2"></script>
     </h:body>
 </html>

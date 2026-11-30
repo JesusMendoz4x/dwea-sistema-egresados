@@ -1,5 +1,4 @@
 """Pruebas del panel local: crean y eliminan registros temporales.
-La credencial de ejemplo se aprueba y emite si aún está pendiente.
 Ejecutar solo contra la instancia local con los datos de ejemplo iniciales.
 """
 from html.parser import HTMLParser
@@ -40,7 +39,7 @@ password='2026'
 url,html,p=post('/login.xhtml','acceso','Iniciar sesión',{'acceso:correo':'admin@residentes.local','acceso:password':password})
 assert '/vistas/dashboard.xhtml' in url,html[:600]
 print('Autenticación y protección de rutas: correctas.')
-for path in ['dashboard','vacantes/consultar','vacantes/publicar','vacantes/editar','egresados/gestionEgresados','comunicacion/mensajeria','comunicacion/conversaciones','comunicacion/avisos','comunicacion/eventos','credenciales/index','administracion/usuarios','administracion/empresas']:
+for path in ['dashboard','vacantes/consultar','vacantes/publicar','vacantes/editar','egresados/gestionEgresados','comunicacion/mensajeria','comunicacion/conversaciones','comunicacion/avisos','comunicacion/eventos','administracion/usuarios','administracion/empresas']:
  url,html,p=get('/vistas/'+path+'.xhtml');assert path in url and 'No se pudo completar' not in html,(path,html[-1000:]); print(path+': OK')
 url,html,p=get('/vistas/administracion/usuarios.xhtml')
 assert 'Administrador' in html and 'Egresado' in html and 'Vinculación' in html
@@ -80,35 +79,10 @@ _,html=enviar(path,html,'gestionEvento','Eliminar',key=key)
 assert 'Registro eliminado.' in html and 'Prueba funcional temporal' not in html
 print('Evento: alta y eliminación reales correctas; prueba temporal retirada.')
 
-path='/vistas/credenciales/index.xhtml';_,html,p=get(path)
-# Usa exclusivamente la solicitud de ejemplo, nunca registros ajenos.
-row=next(row for row in re.findall(r'<tr\b[^>]*>[\s\S]*?</tr>',html) if 'Egresado de ejemplo' in row)
-if 'Pendiente' in row:
- buttons=Page('<form id="r">'+row+'</form>').forms['r']['buttons'];key=next(k for k,v in buttons.items() if v=='Editar')
- _,html=enviar(path,html,'gestionCredencial','Editar',key=key)
- _,html=enviar(path,html,'gestionCredencial','Guardar',{'gestionCredencial:campo1_input':'Entregada'})
- assert 'El estado debe seguir' in html,html[-4000:]
- _,html=enviar(path,html,'gestionCredencial','Guardar',{'gestionCredencial:campo1_input':'Aprobada'})
- assert 'Registro guardado.' in html,html[-4000:]
- _,html=enviar(path,html,'gestionCredencial','Editar')
- _,html=enviar(path,html,'gestionCredencial','Guardar',{'gestionCredencial:campo1_input':'Emitida'})
- assert 'Registro guardado.' in html,html[-4000:]
- row=next(row for row in re.findall(r'<tr\b[^>]*>[\s\S]*?</tr>',html) if 'Egresado de ejemplo' in row)
- buttons=Page('<form id="r">'+row+'</form>').forms['r']['buttons'];key=next(k for k,v in buttons.items() if v=='Imprimir')
- url,html=enviar(path,html,'gestionCredencial','Imprimir',key=key)
- assert '/imprimir.xhtml' in url and 'EG-' in html and 'Egresado de ejemplo' in html
- print('Credencial de ejemplo: salto inválido rechazado; aprobación, emisión, folio e impresión correctos.')
-else:print('La credencial de ejemplo ya estaba avanzada; no se alteró su estado.')
 
 _,html,_=get('/vistas/dashboard.xhtml');counts=re.findall(r'<h2>(\d+)</h2>',html)
 print('Totales del dashboard guardados para comparar el siguiente despliegue:',counts)
 
-path='/vistas/credenciales/index.xhtml';_,html,_=get(path)
-row=next(row for row in re.findall(r'<tr\b[^>]*>[\s\S]*?</tr>',html) if 'Egresado de ejemplo' in row)
-buttons=Page('<form id="r">'+row+'</form>').forms['r']['buttons'];key=next(k for k,v in buttons.items() if v=='Imprimir')
-url,html=enviar(path,html,'gestionCredencial','Imprimir',key=key)
-assert '/imprimir.xhtml' in url and 'EG-' in html and 'Egresado de ejemplo' in html
-print('Impresión real de la credencial emitida: OK.')
 path='/vistas/administracion/usuarios.xhtml';_,html,_=get(path)
 for row in re.findall(r'<tr\b[^>]*>[\s\S]*?</tr>',html):
  if 'prueba-temporal@example.com' in row:

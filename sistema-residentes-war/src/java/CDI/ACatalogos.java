@@ -6,5 +6,4 @@ import java.util.*;import javax.ejb.EJB;import javax.inject.Named;import javax.e
  public List<String> getEstadosUsuario(){return servicio.consultar("estadosUsuario");}
  public List<String> getCarreras(){return servicio.consultar("carreras");}
  public List<String> getTiposEvento(){return servicio.consultar("tiposEvento");}
- public List<String> getEstadosCredencial(){return servicio.consultar("estadosCredencial");}
 }

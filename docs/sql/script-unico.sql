@@ -194,20 +194,6 @@ CREATE TABLE IF NOT EXISTS `Evento` (
     PRIMARY KEY (`idEvento`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `Credencial` (
-    `idCredencial` INT NOT NULL AUTO_INCREMENT,
-    `idEgresado` INT NOT NULL,
-    `estado` VARCHAR(60) NOT NULL,
-    `fechaSolicitud` DATE NULL,
-    `fechaEmision` DATE NULL,
-    `folio` VARCHAR(60) NULL,
-    `observaciones` VARCHAR(1000) NULL,
-    PRIMARY KEY (`idCredencial`),
-    UNIQUE KEY `uk_credencial_egresado` (`idEgresado`),
-    UNIQUE KEY `uk_credencial_folio` (`folio`),
-    CONSTRAINT `fk_credencial_egresado` FOREIGN KEY (`idEgresado`) REFERENCES `Egresado` (`idEgresado`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS `visualizacionVacante` (
     `idVisualizacion` BIGINT NOT NULL AUTO_INCREMENT,
     `idVacante` INT NOT NULL,

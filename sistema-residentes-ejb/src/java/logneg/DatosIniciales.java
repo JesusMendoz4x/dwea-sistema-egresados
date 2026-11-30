@@ -36,8 +36,6 @@ public class DatosIniciales {
     private MensajeFacade mensajes;
     @EJB
     private NotificacionFacade notificaciones;
-    @EJB
-    private CredencialFacade credenciales;
 
     @PostConstruct
     public void iniciar() {
@@ -45,7 +43,6 @@ public class DatosIniciales {
         agregar("estadosUsuario", "Activo", "Inactivo", "Pendiente");
         agregar("carreras", "Ingeniería en Sistemas Computacionales", "Ingeniería Industrial", "Ingeniería Civil", "Licenciatura en Administración");
         agregar("tiposEvento", "Conferencia", "Taller", "Feria de empleo", "Encuentro de egresados");
-        agregar("estadosCredencial", "Pendiente", "Requiere corrección", "Aprobada", "Emitida", "Entregada");
         Usuario admin = usuario("Administrador inicial", "admin@residentes.local", "Administrador");
         configurarAccesoAdmin(admin);
         asegurarNoticiaInstitucionalInicial();
@@ -219,28 +216,6 @@ public class DatosIniciales {
             n.setIdUsuario(usuarioEgresado);
             n.setFechaEmision(new Date());
             notificaciones.create(n);
-        }
-        Egresado egresado = null;
-        for (Egresado e : egresados.findAll()) {
-            if (e.getIdUsuario().getIdUsuario().equals(usuarioEgresado.getIdUsuario())) {
-                egresado = e;
-            }
-        }
-        if (egresado != null) {
-            existe = false;
-            for (Credencial c : credenciales.findAll()) {
-                if (c.getEgresado().getIdEgresado().equals(egresado.getIdEgresado())) {
-                    existe = true;
-                }
-            }
-            if (!existe) {
-                Credencial c = new Credencial();
-                c.setEgresado(egresado);
-                c.setEstado("Pendiente");
-                c.setFechaSolicitud(new Date());
-                c.setObservaciones("Solicitud de ejemplo.");
-                credenciales.create(c);
-            }
         }
     }
 
