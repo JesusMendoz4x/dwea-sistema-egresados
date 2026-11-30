@@ -14,6 +14,12 @@ public final class AccesoVista {
                 || (!soloAdministrador && "Vinculación".equals(usuario.getRol()));
     }
 
+    public static Usuario usuarioActual() {
+        FacesContext contexto = FacesContext.getCurrentInstance();
+        if (contexto == null) return null;
+        return (Usuario) contexto.getExternalContext().getSessionMap().get("usuarioPanel");
+    }
+
     public static boolean permitir(String ruta, boolean soloAdministrador) {
         FacesContext contexto = FacesContext.getCurrentInstance();
         if (contexto == null || contexto.getViewRoot() == null) return false;
