@@ -97,7 +97,18 @@ public class AVacante implements Serializable {
             if (!((isPublicacion() && !isRegistroSeleccionado()) || (isEdicion() && isRegistroSeleccionado()))) {
                 throw new IllegalArgumentException("Publica las vacantes desde Publicar vacante o selecciona un registro en Editar vacantes.");
             }
-            servicio.guardar(actual, idEmpresa, idUsuario); nuevo(); cargar();
+            Integer responsable = idUsuario;
+            if (isPublicacion()) {
+                Usuario usuario = (Usuario) FacesContext.getCurrentInstance().getExternalContext()
+                        .getSessionMap().get("usuarioPanel");
+                if (usuario == null || usuario.getIdUsuario() == null) {
+                    throw new IllegalArgumentException("Inicia sesión para publicar una vacante.");
+                }
+                responsable = usuario.getIdUsuario();
+            }
+            servicio.guardar(actual, idEmpresa, responsable);
+            nuevo();
+            cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro guardado."));
         } catch (Exception ex) { error(ex); }
     }
