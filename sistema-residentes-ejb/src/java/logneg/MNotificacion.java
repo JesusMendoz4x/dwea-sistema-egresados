@@ -17,6 +17,7 @@ public class MNotificacion {
     public static final String TIPO_VACANTE = "Vacante";
     public static final String TIPO_EVENTO = "Evento";
     public static final String TIPO_MENSAJE = "Mensaje";
+    public static final String TIPO_VALIDACION = "Validación";
     public static final List<String> TIPOS = Collections.unmodifiableList(
             Arrays.asList(TIPO_AVISO, TIPO_NOTICIA, TIPO_LOGRO));
     public static final List<String> ALCANCES = Collections.unmodifiableList(
@@ -112,7 +113,7 @@ public class MNotificacion {
         }
         String t = tipo.trim();
         return TIPO_AVISO.equals(t) || TIPO_VACANTE.equals(t)
-                || TIPO_EVENTO.equals(t) || TIPO_MENSAJE.equals(t);
+                || TIPO_EVENTO.equals(t) || TIPO_MENSAJE.equals(t) || TIPO_VALIDACION.equals(t);
     }
 
     public static int contarNoLeidos(Collection<Notificacion> avisos, Collection<Integer> idsLeidos) {
@@ -186,6 +187,19 @@ public class MNotificacion {
         n.setTitulo(recortar("Nuevo mensaje de " + (remitente.getNombre() == null ? "Vinculación" : remitente.getNombre()), 255));
         n.setCuerpo(recortar(contenido == null || contenido.trim().isEmpty() ? "Tienes un mensaje nuevo en tu chat." : contenido, 180));
         n.setEnlaceDirecto("/vistas/egresado/mensajeria.xhtml");
+        n.setFechaEmision(new Date());
+        dao.create(n);
+    }
+
+    public void registrarValidacion(Usuario destinatario, String titulo, String cuerpo, String enlace) {
+        if (destinatario == null || dao == null) return;
+        Notificacion n = new Notificacion();
+        n.setTipo(TIPO_VALIDACION);
+        n.setAlcance(ALCANCE_INDIVIDUAL);
+        n.setIdUsuario(destinatario);
+        n.setTitulo(recortar(titulo, 255));
+        n.setCuerpo(recortar(cuerpo, 1000));
+        n.setEnlaceDirecto(enlace);
         n.setFechaEmision(new Date());
         dao.create(n);
     }

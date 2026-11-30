@@ -40,9 +40,64 @@ CREATE TABLE IF NOT EXISTS `Egresado` (
     `idEgresado` INT NOT NULL AUTO_INCREMENT,
     `carrera` VARCHAR(255) NULL,
     `añoEgreso` INT NULL,
+    `telefono` VARCHAR(30) NULL,
+    `ciudad` VARCHAR(120) NULL,
+    `resumen` VARCHAR(1000) NULL,
+    `estadoValidacion` VARCHAR(20) NULL,
+    `comentarioValidacion` VARCHAR(1000) NULL,
+    `fechaEnvioValidacion` DATETIME NULL,
+    `fechaValidacion` DATETIME NULL,
     `idUsuario` INT NOT NULL,
     PRIMARY KEY (`idEgresado`),
     CONSTRAINT `fk_egresado_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- HU 4: formación académica, trayectoria laboral, habilidades y enlaces del egresado.
+CREATE TABLE IF NOT EXISTS `FormacionAcademica` (
+    `idFormacion` INT NOT NULL AUTO_INCREMENT,
+    `institucion` VARCHAR(255) NULL,
+    `titulo` VARCHAR(255) NULL,
+    `area` VARCHAR(255) NULL,
+    `fechaInicio` DATE NULL,
+    `fechaFin` DATE NULL,
+    `idEgresado` INT NOT NULL,
+    PRIMARY KEY (`idFormacion`),
+    KEY `ix_formacion_egresado` (`idEgresado`),
+    CONSTRAINT `fk_formacion_egresado` FOREIGN KEY (`idEgresado`) REFERENCES `Egresado` (`idEgresado`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ExperienciaLaboral` (
+    `idExperiencia` INT NOT NULL AUTO_INCREMENT,
+    `empresa` VARCHAR(255) NULL,
+    `puesto` VARCHAR(255) NULL,
+    `descripcion` VARCHAR(1000) NULL,
+    `fechaInicio` DATE NULL,
+    `fechaFin` DATE NULL,
+    `actual` BOOLEAN NULL,
+    `idEgresado` INT NOT NULL,
+    PRIMARY KEY (`idExperiencia`),
+    KEY `ix_experiencia_egresado` (`idEgresado`),
+    CONSTRAINT `fk_experiencia_egresado` FOREIGN KEY (`idEgresado`) REFERENCES `Egresado` (`idEgresado`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `Habilidad` (
+    `idHabilidad` INT NOT NULL AUTO_INCREMENT,
+    `nombre` VARCHAR(120) NULL,
+    `nivel` VARCHAR(30) NULL,
+    `idEgresado` INT NOT NULL,
+    PRIMARY KEY (`idHabilidad`),
+    KEY `ix_habilidad_egresado` (`idEgresado`),
+    CONSTRAINT `fk_habilidad_egresado` FOREIGN KEY (`idEgresado`) REFERENCES `Egresado` (`idEgresado`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `EnlacePortafolio` (
+    `idEnlace` INT NOT NULL AUTO_INCREMENT,
+    `nombre` VARCHAR(120) NULL,
+    `url` VARCHAR(500) NULL,
+    `idEgresado` INT NOT NULL,
+    PRIMARY KEY (`idEnlace`),
+    KEY `ix_enlace_egresado` (`idEgresado`),
+    CONSTRAINT `fk_enlace_egresado` FOREIGN KEY (`idEgresado`) REFERENCES `Egresado` (`idEgresado`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `CuentaAcceso` (
@@ -388,5 +443,69 @@ DEALLOCATE PREPARE residentes_stmt;
 UPDATE `Notificacion`
 SET `alcance` = 'Individual'
 WHERE `idNotificacion` > 0 AND `alcance` IS NULL AND `idUsuario` IS NOT NULL;
+
+-- HU 4/HU 5: datos personales, estado de validación y fechas del perfil del egresado.
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Egresado` ADD COLUMN `telefono` VARCHAR(30) NULL', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Egresado' AND COLUMN_NAME = 'telefono'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Egresado` ADD COLUMN `ciudad` VARCHAR(120) NULL', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Egresado' AND COLUMN_NAME = 'ciudad'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Egresado` ADD COLUMN `resumen` VARCHAR(1000) NULL', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Egresado' AND COLUMN_NAME = 'resumen'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Egresado` ADD COLUMN `estadoValidacion` VARCHAR(20) NULL', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Egresado' AND COLUMN_NAME = 'estadoValidacion'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Egresado` ADD COLUMN `comentarioValidacion` VARCHAR(1000) NULL', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Egresado' AND COLUMN_NAME = 'comentarioValidacion'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Egresado` ADD COLUMN `fechaEnvioValidacion` DATETIME NULL', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Egresado' AND COLUMN_NAME = 'fechaEnvioValidacion'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
+
+SET @residentes_ddl = (
+    SELECT IF(COUNT(*) = 0, 'ALTER TABLE `Egresado` ADD COLUMN `fechaValidacion` DATETIME NULL', 'SELECT 1 AS cambio_ya_aplicado')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Egresado' AND COLUMN_NAME = 'fechaValidacion'
+);
+PREPARE residentes_stmt FROM @residentes_ddl;
+EXECUTE residentes_stmt;
+DEALLOCATE PREPARE residentes_stmt;
 
 SELECT 'Base de datos preparada. Ejecuta Clean and Build y Run en NetBeans.' AS resultado;

@@ -50,10 +50,23 @@ public class MAcceso {
     }
 
     public AccesoAutenticado autenticarSesion(String correo, String clave) {
+        Usuario usuario = autenticarCredenciales(correo, clave);
+        if (usuario == null || !"Activo".equals(usuario.getEstado())) {
+            return null;
+        }
+        return new AccesoAutenticado(usuario, versionSesion(usuario.getIdUsuario()));
+    }
+
+    /**
+     * Comprueba correo y contraseña sin exigir que la cuenta esté aprobada.
+     * Permite distinguir entre credenciales incorrectas y una cuenta pendiente.
+     */
+    public Usuario autenticarCredenciales(String correo, String clave) {
         for (CuentaAcceso c : cuentas.findAll()) {
             Usuario u = c.getUsuario();
-            if (u.getCorreo().equalsIgnoreCase(correo == null ? "" : correo.trim()) && "Activo".equals(u.getEstado()) && c.isCorreoConfirmado() && verificar(clave, c.getHashClave())) {
-                return new AccesoAutenticado(u, c.getVersionSesion());
+            if (u.getCorreo().equalsIgnoreCase(correo == null ? "" : correo.trim())
+                    && c.isCorreoConfirmado() && verificar(clave, c.getHashClave())) {
+                return u;
             }
         }
         return null;

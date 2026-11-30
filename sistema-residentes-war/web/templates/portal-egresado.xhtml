@@ -112,7 +112,7 @@
         </div>
     </h:panelGroup>
 
-    <h:panelGroup id="contenidoPortal" layout="block" styleClass="contenedor #{portalEnMensajeria ? 'contenedor-mensajes' : ''} #{view.viewId eq '/vistas/egresado/vacantes.xhtml' ? 'contenedor-feed' : ''}" pt:role="main">
+    <h:panelGroup id="contenidoPortal" layout="block" styleClass="contenedor #{portalEnMensajeria ? 'contenedor-mensajes' : ''} #{view.viewId eq '/vistas/egresado/vacantes.xhtml' ? 'contenedor-feed' : ''} #{view.viewId eq '/vistas/egresado/perfil.xhtml' ? 'contenedor-perfil' : ''}" pt:role="main">
         <ui:insert name="content"/>
     </h:panelGroup>
     <h:link outcome="/vistas/egresado/mensajeria" title="Mensajes" pt:aria-label="Abrir mensajes"

@@ -3,9 +3,213 @@
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     xmlns:h="http://xmlns.jcp.org/jsf/html"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:p="http://primefaces.org/ui">
     <h:form id="gestionEgresado">
         <p:messages id="mensajes" showDetail="true"/>
+        <p:panel header="Solicitudes de registro pendientes de aprobación" styleClass="gestion-pendientes">
+            <p:dataTable
+                value="#{aEgresado.pendientesRegistro}"
+                var="pendiente"
+                emptyMessage="No hay registros pendientes de aprobación."
+                styleClass="tabla-gestion">
+                <p:column headerText="Nombre">
+                    <h:outputText value="#{pendiente.idUsuario.nombre}"/>
+                </p:column>
+                <p:column headerText="Correo">
+                    <h:outputText value="#{pendiente.idUsuario.correo}"/>
+                </p:column>
+                <p:column headerText="Carrera">
+                    <h:outputText value="#{pendiente.carrera}"/>
+                </p:column>
+                <p:column headerText="Año de egreso">
+                    <h:outputText value="#{pendiente.añoEgreso}"/>
+                </p:column>
+                <p:column headerText="Acciones" styleClass="tabla-gestion-acciones">
+                    <p:commandButton
+                        styleClass="accion-principal"
+                        value="Aprobar"
+                        title="Aprobar registro"
+                        action="#{aEgresado.aprobarRegistro(pendiente)}"
+                        process="@this"
+                        update="@form"/>
+                    <p:commandButton
+                        styleClass="accion-eliminar"
+                        value="Rechazar"
+                        title="Rechazar registro"
+                        action="#{aEgresado.prepararRechazoRegistro(pendiente)}"
+                        process="@this"
+                        update="@form"
+                        oncomplete="PF('dlgRechazo').show()"/>
+                </p:column>
+            </p:dataTable>
+        </p:panel>
+
+        <p:panel header="Perfiles profesionales pendientes de validación" styleClass="gestion-pendientes">
+            <p:dataTable
+                value="#{aEgresado.pendientesPerfil}"
+                var="revision"
+                emptyMessage="No hay perfiles pendientes de validación."
+                styleClass="tabla-gestion">
+                <p:column headerText="Nombre">
+                    <h:outputText value="#{revision.idUsuario.nombre}"/>
+                </p:column>
+                <p:column headerText="Correo">
+                    <h:outputText value="#{revision.idUsuario.correo}"/>
+                </p:column>
+                <p:column headerText="Enviado">
+                    <h:outputText value="#{revision.fechaEnvioValidacion}">
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Revisión">
+                    <p:commandButton
+                        value="Ver perfil"
+                        icon="ui-icon-search"
+                        action="#{aEgresado.verPerfil(revision)}"
+                        process="@this"
+                        update=":gestionEgresado:detallePerfilContenido :gestionEgresado:mensajes"
+                        oncomplete="PF('dlgDetallePerfil').show()"/>
+                </p:column>
+                <p:column headerText="Acciones" styleClass="tabla-gestion-acciones">
+                    <p:commandButton
+                        styleClass="accion-principal"
+                        value="Aprobar"
+                        title="Aprobar perfil"
+                        action="#{aEgresado.aprobarPerfil(revision)}"
+                        process="@this"
+                        update="@form"/>
+                    <p:commandButton
+                        styleClass="accion-eliminar"
+                        value="Rechazar"
+                        title="Rechazar perfil"
+                        action="#{aEgresado.prepararRechazoPerfil(revision)}"
+                        process="@this"
+                        update="@form"
+                        oncomplete="PF('dlgRechazo').show()"/>
+                </p:column>
+            </p:dataTable>
+        </p:panel>
+        <p:dialog
+            id="dialogoDetallePerfil"
+            widgetVar="dlgDetallePerfil"
+            header="Detalle del perfil profesional"
+            modal="true"
+            resizable="false"
+            width="760"
+            appendTo="@(body)"
+            styleClass="dialogo-detalle-egresado">
+            <p:outputPanel id="detallePerfilContenido" layout="block">
+                <h:panelGroup layout="block" styleClass="egresado-detalle"
+                              rendered="#{not empty aEgresado.perfilDetalle}">
+                    <header class="egresado-detalle-cabecera">
+                        <h2><h:outputText value="#{aEgresado.perfilDetalle.idUsuario.nombre}"/></h2>
+                        <p><h:outputText value="#{aEgresado.perfilDetalle.idUsuario.correo}"/></p>
+                    </header>
+                    <section class="egresado-detalle-seccion">
+                        <h3>Información personal y académica</h3>
+                        <dl class="egresado-detalle-grid">
+                            <div><dt>Teléfono</dt><dd><h:outputText value="#{aEgresado.perfilDetalle.telefono}" /></dd></div>
+                            <div><dt>Ciudad</dt><dd><h:outputText value="#{aEgresado.perfilDetalle.ciudad}" /></dd></div>
+                            <div><dt>Carrera</dt><dd><h:outputText value="#{aEgresado.perfilDetalle.carrera}" /></dd></div>
+                            <div><dt>Año de egreso</dt><dd><h:outputText value="#{aEgresado.perfilDetalle.añoEgreso}" /></dd></div>
+                            <div class="egresado-detalle-ancho">
+                                <dt>Resumen profesional</dt>
+                                <dd><h:outputText value="#{aEgresado.perfilDetalle.resumen}" /></dd>
+                            </div>
+                        </dl>
+                    </section>
+                    <section class="egresado-detalle-seccion">
+                        <h3>Formación académica</h3>
+                        <ui:repeat value="#{aEgresado.perfilDetalle.formacionAcademicaCollection}" var="formacion">
+                            <article class="egresado-detalle-item">
+                                <strong><h:outputText value="#{formacion.titulo}"/></strong>
+                                <span><h:outputText value="#{formacion.institucion}"/></span>
+                                <h:panelGroup rendered="#{not empty formacion.area}">
+                                    <span>Área: <h:outputText value="#{formacion.area}"/></span>
+                                </h:panelGroup>
+                                <span>
+                                    <h:outputText value="#{formacion.fechaInicio}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                    –
+                                    <h:outputText value="#{formacion.fechaFin}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                </span>
+                            </article>
+                        </ui:repeat>
+                        <h:panelGroup layout="block" styleClass="egresado-detalle-vacio"
+                                      rendered="#{empty aEgresado.perfilDetalle.formacionAcademicaCollection}">
+                            Sin información de formación académica.
+                        </h:panelGroup>
+                    </section>
+                    <section class="egresado-detalle-seccion">
+                        <h3>Trayectoria laboral</h3>
+                        <ui:repeat value="#{aEgresado.perfilDetalle.experienciaLaboralCollection}" var="experiencia">
+                            <article class="egresado-detalle-item">
+                                <strong><h:outputText value="#{experiencia.puesto}"/></strong>
+                                <span><h:outputText value="#{experiencia.empresa}"/></span>
+                                <span>
+                                    <h:outputText value="#{experiencia.fechaInicio}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                    –
+                                    <h:panelGroup rendered="#{experiencia.actual}">Actualidad</h:panelGroup>
+                                    <h:panelGroup rendered="#{not experiencia.actual}">
+                                        <h:outputText value="#{experiencia.fechaFin}">
+                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                        </h:outputText>
+                                    </h:panelGroup>
+                                </span>
+                                <h:panelGroup layout="block" rendered="#{not empty experiencia.descripcion}">
+                                    <h:outputText value="#{experiencia.descripcion}"/>
+                                </h:panelGroup>
+                            </article>
+                        </ui:repeat>
+                        <h:panelGroup layout="block" styleClass="egresado-detalle-vacio"
+                                      rendered="#{empty aEgresado.perfilDetalle.experienciaLaboralCollection}">
+                            Sin información de trayectoria laboral.
+                        </h:panelGroup>
+                    </section>
+                    <section class="egresado-detalle-seccion">
+                        <h3>Habilidades</h3>
+                        <div class="egresado-detalle-etiquetas">
+                            <ui:repeat value="#{aEgresado.perfilDetalle.habilidadCollection}" var="habilidad">
+                                <span class="egresado-detalle-etiqueta">
+                                    <h:outputText value="#{habilidad.nombre}"/> · <h:outputText value="#{habilidad.nivel}"/>
+                                </span>
+                            </ui:repeat>
+                        </div>
+                        <h:panelGroup layout="block" styleClass="egresado-detalle-vacio"
+                                      rendered="#{empty aEgresado.perfilDetalle.habilidadCollection}">
+                            Sin habilidades registradas.
+                        </h:panelGroup>
+                    </section>
+                    <section class="egresado-detalle-seccion">
+                        <h3>Enlaces a portafolio</h3>
+                        <ui:repeat value="#{aEgresado.perfilDetalle.enlacePortafolioCollection}" var="enlace">
+                            <article class="egresado-detalle-item">
+                                <strong><h:outputText value="#{enlace.nombre}"/></strong>
+                                <span><h:outputText value="#{enlace.url}"/></span>
+                            </article>
+                        </ui:repeat>
+                        <h:panelGroup layout="block" styleClass="egresado-detalle-vacio"
+                                      rendered="#{empty aEgresado.perfilDetalle.enlacePortafolioCollection}">
+                            Sin enlaces de portafolio.
+                        </h:panelGroup>
+                    </section>
+                    <div class="egresado-detalle-acciones">
+                        <p:commandButton value="Cerrar" type="button"
+                                         onclick="PF('dlgDetallePerfil').hide()"/>
+                    </div>
+                </h:panelGroup>
+                <h:panelGroup layout="block" styleClass="egresado-detalle-vacio"
+                              rendered="#{empty aEgresado.perfilDetalle}">
+                    No se pudo cargar el detalle del perfil. Cierra esta ventana e inténtalo de nuevo.
+                </h:panelGroup>
+            </p:outputPanel>
+        </p:dialog>
         <div class="gestion-listado-acciones">
             <p:commandButton
                 value="Actualizar registros y opciones"
@@ -40,6 +244,9 @@
                 </p:column>
                 <p:column headerText="Estado">
                     <h:outputText value="#{fila.idUsuario.estado}"/>
+                </p:column>
+                <p:column headerText="Validación">
+                    <h:outputText value="#{empty fila.estadoValidacion ? 'Sin enviar' : fila.estadoValidacion}"/>
                 </p:column>
                 <p:column headerText="Acciones" styleClass="tabla-gestion-acciones">
                     <p:commandButton
@@ -131,5 +338,36 @@
                     resetValues="true"/>
             </div>
         </p:panel>
+        <p:dialog
+            id="dialogoRechazo"
+            widgetVar="dlgRechazo"
+            header="Motivo del rechazo"
+            modal="true"
+            resizable="false"
+            appendTo="@(body)">
+            <div style="display:flex; flex-direction:column; gap:12px; min-width:320px;">
+                <p>
+                    <h:outputText value="#{aEgresado.rechazoPerfil
+                        ? 'Explica al egresado por qué rechazas su perfil profesional.'
+                        : 'Explica al egresado por qué rechazas su registro.'}"/>
+                </p>
+                <p:inputTextarea
+                    id="comentarioRevision"
+                    value="#{aEgresado.comentarioRevision}"
+                    rows="4"
+                    maxlength="1000"
+                    required="true"
+                    requiredMessage="Escribe el motivo del rechazo."
+                    pt:placeholder="Describe qué debe corregir el egresado."
+                    label="Motivo del rechazo"/>
+                <p:commandButton
+                    value="Confirmar rechazo"
+                    styleClass="accion-eliminar"
+                    action="#{aEgresado.confirmarRechazo}"
+                    process="@this comentarioRevision"
+                    update="@form"
+                    oncomplete="if (!args.validationFailed) PF('dlgRechazo').hide()"/>
+            </div>
+        </p:dialog>
     </h:form>
 </ui:composition>

@@ -35,7 +35,7 @@ public class MTokensAcceso {
     private boolean permitida(CuentaAcceso cuenta, String tipo) {
         if (cuenta == null) return false;
         String estado = cuenta.getUsuario().getEstado();
-        // Pendiente solo mientras el alta no esté confirmada; el resto de flujos exige Activo.
+        // Pendiente cubre el alta hasta que un directivo la apruebe; el resto de flujos exige Activo.
         if (!"Activo".equals(estado) && !"Pendiente".equals(estado)) return false;
         return CONFIRMAR.equals(tipo)
                 ? !cuenta.isCorreoConfirmado() && "Egresado".equals(cuenta.getUsuario().getRol())
@@ -67,7 +67,7 @@ public class MTokensAcceso {
     public void confirmar(String correo, String codigo) throws TokenAccesoException {
         CuentaAcceso cuenta = cuentas.porCorreo(normalizar(correo), true);
         TokenAcceso token = validar(cuenta, CONFIRMAR, codigo);
-        cuenta.getUsuario().setEstado("Activo");
+        // La cuenta queda Pendiente: un directivo debe aprobar el registro antes del primer acceso.
         cuenta.setCorreoConfirmado(true);
         token.setUsado(true);
     }
@@ -79,7 +79,6 @@ public class MTokensAcceso {
         CuentaAcceso cuenta = cuentas.porCorreo(normalizar(correo), true);
         TokenAcceso token = validar(cuenta, RECUPERAR, codigo);
         cuenta.setHashClave(MAcceso.hash(clave));
-        cuenta.getUsuario().setEstado("Activo");
         cuenta.setCorreoConfirmado(true);
         cuenta.setVersionSesion(cuenta.getVersionSesion() + 1);
         token.setUsado(true);
