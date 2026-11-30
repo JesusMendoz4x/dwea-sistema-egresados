@@ -1,5 +1,6 @@
 package CDI;
 import logneg.MAuditoria;
+import logneg.MComentarioVacante;
 import logneg.MVacante;
 import modelo.*;
 import java.util.*;
@@ -39,7 +40,10 @@ public class AVacante implements Serializable {
     @EJB private MVacante servicio;
     @EJB private MAuditoria auditoria;
     private Vacante actual = new Vacante();
+    @EJB private MComentarioVacante comentarios;
     private Vacante vistaPrevia;
+    private List<ComentarioVacante> comentariosVistaPrevia;
+    private boolean errorComentariosVistaPrevia;
     private List<Vacante> registros = Collections.emptyList();
     private Integer idEmpresa;
     private Integer idUsuario;
@@ -181,7 +185,22 @@ public class AVacante implements Serializable {
 
     public void previsualizar(Vacante vacante) {
         vistaPrevia = vacante;
+        comentariosVistaPrevia = Collections.emptyList();
+        errorComentariosVistaPrevia = false;
+        if (!isConsulta() || vacante == null) return;
+        try {
+            comentariosVistaPrevia = comentarios.consultar(Collections.singletonList(vacante.getIdVacante()));
+        } catch (RuntimeException ex) {
+            errorComentariosVistaPrevia = true;
+            error(ex);
+        }
     }
+
+    public List<ComentarioVacante> getComentariosVistaPrevia() {
+        return comentariosVistaPrevia == null ? Collections.emptyList() : comentariosVistaPrevia;
+    }
+
+    public boolean isErrorComentariosVistaPrevia() { return errorComentariosVistaPrevia; }
 
     public Vacante getVistaPrevia() { return vistaPrevia; }
 

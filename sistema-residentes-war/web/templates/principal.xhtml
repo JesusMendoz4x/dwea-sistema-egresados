@@ -125,6 +125,21 @@
                                             <strong>Notificaciones</strong>
                                             <span><h:outputText value="#{aNotificacionesAdmin.total}"/> pendientes</span>
                                         </div>
+                                        <h:panelGroup layout="block" styleClass="admin-campana-seccion"
+                                                      rendered="#{not empty aNotificacionesAdmin.interacciones}">
+                                            <h3>Actividad en vacantes</h3>
+                                            <ui:repeat value="#{aNotificacionesAdmin.interacciones}" var="actividad">
+                                                <div class="admin-campana-item">
+                                                    <div>
+                                                        <strong><h:outputText value="#{actividad.titulo}"/></strong>
+                                                        <small><h:outputText value="#{actividad.cuerpo}"/></small>
+                                                    </div>
+                                                </div>
+                                            </ui:repeat>
+                                            <p:commandLink value="Marcar actividad como leída"
+                                                           action="#{aNotificacionesAdmin.marcarInteraccionesLeidas}"
+                                                           process="@this" update="contadorCampana adminBellContent"/>
+                                        </h:panelGroup>
                                         <section class="admin-campana-seccion">
                                             <h3>Registros pendientes</h3>
                                             <h:panelGroup layout="block" styleClass="admin-campana-vacio"

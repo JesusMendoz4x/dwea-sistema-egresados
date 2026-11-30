@@ -58,7 +58,7 @@
         <span class="feed-vacante-ampliar" aria-hidden="true">Ver imagen</span>
     </a>
     <footer class="feed-vacante-acciones" hidden="hidden">
-        <button type="button" data-accion="interes" aria-pressed="false">
+        <button type="button" data-accion="interes" aria-pressed="#{permitirComentarios and aPortalEgresado.leGusta(vacante.idVacante)}">
             <span aria-hidden="true">♡</span> Me gusta
         </button>
         <ui:fragment rendered="#{permitirComentarios}">

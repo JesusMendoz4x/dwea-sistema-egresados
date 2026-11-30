@@ -95,6 +95,26 @@
                 <ui:include src="/templates/egresado/TarjetaVacante.xhtml">
                     <ui:param name="vacante" value="#{aVacante.vistaPrevia}"/>
                 </ui:include>
+                <section class="vista-previa-comentarios">
+                    <h3>Comentarios (<h:outputText value="#{aVacante.comentariosVistaPrevia.size()}"/>)</h3>
+                    <h:panelGroup rendered="#{aVacante.errorComentariosVistaPrevia}">
+                        No se pudieron cargar los comentarios.
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{not aVacante.errorComentariosVistaPrevia and empty aVacante.comentariosVistaPrevia}">
+                        Esta vacante aún no tiene comentarios.
+                    </h:panelGroup>
+                    <ui:repeat value="#{aVacante.comentariosVistaPrevia}" var="comentario">
+                        <article>
+                            <div class="vista-previa-comentario-cabecera">
+                                <strong><h:outputText value="#{comentario.nombreAutor}"/></strong>
+                                <h:outputText value="#{comentario.fecha}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
+                                </h:outputText>
+                            </div>
+                            <p><h:outputText value="#{comentario.contenido}"/></p>
+                        </article>
+                    </ui:repeat>
+                </section>
             </h:panelGroup>
         </h:panelGroup>
     </p:dialog>

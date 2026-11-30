@@ -7,7 +7,7 @@
                 template="/templates/portal-egresado.xhtml">
     <ui:define name="title">Feed</ui:define>
     <ui:define name="estilosVista">
-        <script src="#{request.contextPath}/resource/js/feed-vacantes.js?v=comentarios-1" defer="defer"></script>
+        <script src="#{request.contextPath}/resource/js/feed-vacantes.js?v=interacciones-2" defer="defer"></script>
     </ui:define>
     <ui:define name="busquedaNavbar">
         <div class="feed-busqueda" role="search" hidden="hidden">
@@ -19,6 +19,9 @@
     </ui:define>
     <ui:define name="content">
         <h:form id="alcanceVacantesForm">
+            <p:remoteCommand name="guardarMeGustaVacante" action="#{aPortalEgresado.guardarMeGusta}"
+                             process="@this" global="false" oncomplete="finalizarMeGustaVacante(args)"
+                             onerror="finalizarMeGustaVacante(null)"/>
             <p:remoteCommand name="registrarAlcanceVacantes" action="#{aAlcanceVacantes.registrar}"
                              process="@this" global="false"/>
         </h:form>
@@ -71,7 +74,7 @@
                     No hay vacantes que coincidan con tu búsqueda o filtros.
                 </p>
                 <p class="feed-preferencias-error" role="status" hidden="hidden">
-                    No se pudieron guardar las preferencias en este navegador.
+                    No se pudo guardar el cambio. Intenta de nuevo.
                 </p>
                 <h:panelGroup layout="block" rendered="#{aPortalEgresado.error}" pt:role="alert">
                     No pudimos cargar las vacantes. Vuelve a intentarlo en unos minutos.

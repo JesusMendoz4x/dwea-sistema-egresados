@@ -12,6 +12,9 @@ import javax.inject.Named;
 import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import logneg.MMensaje;
+import logneg.MNotificacion;
+import modelo.Notificacion;
+import java.util.stream.Collectors;
 import logneg.MValidacionEgresado;
 import modelo.Egresado;
 import modelo.Mensaje;
@@ -29,6 +32,8 @@ public class ANotificacionesAdmin implements Serializable {
     private List<Egresado> perfilesPendientes = Collections.emptyList();
     private List<Mensaje> mensajesNoLeidos = Collections.emptyList();
     private long cantidadMensajesNoLeidos;
+    @EJB private MNotificacion notificaciones;
+    private List<Notificacion> interacciones = Collections.emptyList();
 
     private Set<String> solicitudesAnteriores;
     private int ultimoMensaje;
@@ -44,7 +49,11 @@ public class ANotificacionesAdmin implements Serializable {
             perfilesPendientes = validacion.pendientesPerfil();
             mensajesNoLeidos = mensajeria.consultarNoLeidosDeEgresados(usuario.getIdUsuario());
             cantidadMensajesNoLeidos = mensajeria.contarNoLeidosDeEgresados(usuario.getIdUsuario());
+            interacciones = notificaciones.consultarInteraccionesAdmin(usuario.getIdUsuario());
             Set<String> solicitudes = new HashSet<>();
+            for (Notificacion nota : interacciones) {
+                solicitudes.add("interaccion:" + nota.getIdNotificacion());
+            }
             for (Egresado registro : registrosPendientes) {
                 solicitudes.add("registro:" + registro.getIdEgresado());
             }
@@ -82,8 +91,21 @@ public class ANotificacionesAdmin implements Serializable {
     public List<Egresado> getPerfilesPendientes() { return perfilesPendientes; }
     public List<Mensaje> getMensajesNoLeidos() { return mensajesNoLeidos; }
     public long getCantidadMensajesNoLeidos() { return cantidadMensajesNoLeidos; }
+    public List<Notificacion> getInteracciones() {
+        // Una vista conservada por Payara puede preceder a este campo.
+        return interacciones == null ? Collections.emptyList() : interacciones;
+    }
+
+    public void marcarInteraccionesLeidas() {
+        Usuario usuario = usuarioActual();
+        if (usuario == null || !"Administrador".equals(usuario.getRol())) return;
+        notificaciones.marcarInteraccionesAdmin(usuario.getIdUsuario(), getInteracciones().stream()
+                .map(Notificacion::getIdNotificacion).collect(Collectors.toList()));
+        cargar();
+    }
+
     public long getTotal() {
-        return registrosPendientes.size() + perfilesPendientes.size() + cantidadMensajesNoLeidos;
+        return registrosPendientes.size() + perfilesPendientes.size() + cantidadMensajesNoLeidos + getInteracciones().size();
     }
     public String getZonaHoraria() {
         return java.util.TimeZone.getDefault().getID();

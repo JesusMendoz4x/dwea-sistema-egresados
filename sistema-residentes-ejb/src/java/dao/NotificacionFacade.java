@@ -41,6 +41,14 @@ public class NotificacionFacade extends AbstractFacade<Notificacion> {
                 .getResultList();
     }
 
+    public List<Notificacion> consultarInteraccionesNoLeidas(Integer usuario, String tipo) {
+        return em.createQuery("SELECT n FROM Notificacion n WHERE n.idUsuario.idUsuario = :usuario "
+                + "AND n.tipo = :tipo AND NOT EXISTS (SELECT l.idNotificacionLeida FROM NotificacionLeida l "
+                + "WHERE l.idNotificacion = n AND l.idUsuario.idUsuario = :usuario) "
+                + "ORDER BY n.idNotificacion DESC", Notificacion.class)
+                .setParameter("usuario", usuario).setParameter("tipo", tipo).getResultList();
+    }
+
     public List<Notificacion> consultarParaEgresado(Integer idUsuario, String carrera) {
         boolean tieneCarrera = carrera != null && !carrera.trim().isEmpty();
         String filtroTipo = "(n.tipo IN ('Aviso', 'Vacante', 'Evento', 'Mensaje', 'Validación') OR n.tipo IS NULL OR TRIM(n.tipo) = '')";

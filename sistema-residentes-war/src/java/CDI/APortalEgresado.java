@@ -41,6 +41,37 @@ public class APortalEgresado {
     private Map<Integer, List<ComentarioVacante>> comentariosPorVacante;
     private final Map<Integer, String> borradores = new HashMap<>();
     private String errorComentario;
+    private List<Integer> vacantesConMeGusta;
+
+    public boolean leGusta(Integer idVacante) {
+        if (vacantesConMeGusta == null) {
+            Usuario usuario = AccesoVista.usuarioActual();
+            vacantesConMeGusta = Collections.emptyList();
+            if (usuario != null && "Egresado".equals(usuario.getRol())) {
+                try {
+                    vacantesConMeGusta = comentarios.consultarMeGusta(usuario.getIdUsuario());
+                } catch (RuntimeException ex) {
+                    Logger.getLogger(getClass().getName()).log(Level.WARNING, "No se pudieron cargar los Me gusta", ex);
+                }
+            }
+        }
+        return vacantesConMeGusta.contains(idVacante);
+    }
+
+    public void guardarMeGusta() {
+        FacesContext contexto = FacesContext.getCurrentInstance();
+        Map<String, String> parametros = contexto.getExternalContext().getRequestParameterMap();
+        Usuario usuario = AccesoVista.usuarioActual();
+        try {
+            Integer vacante = Integer.valueOf(parametros.get("vacanteMeGusta"));
+            boolean activo = "true".equals(parametros.get("activarMeGusta"));
+            comentarios.guardarMeGusta(vacante, usuario == null ? null : usuario.getIdUsuario(), activo);
+            org.primefaces.context.RequestContext.getCurrentInstance().addCallbackParam("meGustaGuardado", true);
+        } catch (RuntimeException ex) {
+            Logger.getLogger(getClass().getName()).log(Level.WARNING, "No se pudo guardar el Me gusta", ex);
+            contexto.validationFailed();
+        }
+    }
 
     public List<ComentarioVacante> comentariosDe(Integer idVacante) {
         if (comentariosPorVacante == null) {

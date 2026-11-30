@@ -56,4 +56,9 @@ public class UsuarioFacade extends AbstractFacade<Usuario> {
         super(Usuario.class);
     }
     
+    public java.util.List<Usuario> consultarAdministradoresActivos() {
+        return getEntityManager().createQuery(
+                "SELECT u FROM Usuario u WHERE u.rol = 'Administrador' AND u.estado = 'Activo'", Usuario.class)
+                .getResultList();
+    }
 }

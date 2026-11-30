@@ -169,6 +169,34 @@ public class MNotificacion {
         dao.create(n);
     }
 
+    public static final String TIPO_INTERACCION_VACANTE = "Interacción de vacante";
+
+    public void registrarInteraccionVacante(Usuario autor, Vacante vacante, String comentario) {
+        for (Usuario admin : daoUsuario.consultarAdministradoresActivos()) {
+            Notificacion aviso = new Notificacion();
+            aviso.setTipo(TIPO_INTERACCION_VACANTE);
+            aviso.setAlcance(ALCANCE_INDIVIDUAL);
+            aviso.setIdUsuario(admin);
+            aviso.setFechaEmision(new Date());
+            aviso.setTitulo(recortar(autor.getNombre() + (comentario == null
+                    ? " indicó Me gusta en " : " comentó en ") + vacante.getPuesto(), 255));
+            aviso.setCuerpo(comentario);
+            dao.create(aviso);
+        }
+    }
+
+    public List<Notificacion> consultarInteraccionesAdmin(Integer usuario) {
+        return dao.consultarInteraccionesNoLeidas(usuario, TIPO_INTERACCION_VACANTE);
+    }
+
+    public void marcarInteraccionesAdmin(Integer usuario, Collection<Integer> ids) {
+        List<Integer> propios = new ArrayList<>();
+        for (Notificacion aviso : consultarInteraccionesAdmin(usuario)) {
+            if (ids.contains(aviso.getIdNotificacion())) propios.add(aviso.getIdNotificacion());
+        }
+        daoLeida.marcarLeidas(usuario, propios);
+    }
+
     public void registrarAlertaMensaje(Conversacion conversacion, Usuario remitente, String contenido) {
         if (conversacion == null || remitente == null || dao == null) return;
         Usuario receptor = remitente.getIdUsuario().equals(conversacion.getIdUsuario1().getIdUsuario())

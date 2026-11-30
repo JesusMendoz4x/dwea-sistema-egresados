@@ -1710,3 +1710,37 @@ body {
     background: currentColor;
     mask: url("../img/ojo-vista-previa.svg") center / contain no-repeat;
 }
+
+.vista-previa-comentarios {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.vista-previa-comentarios h3 {
+    margin: 0 0 10px;
+}
+
+.vista-previa-comentarios article {
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.vista-previa-comentario-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+
+.vista-previa-comentario-cabecera span {
+    color: var(--muted);
+    font-size: .85em;
+}
+
+.vista-previa-comentarios p {
+    margin: 4px 0 0;
+    white-space: pre-wrap;
+}

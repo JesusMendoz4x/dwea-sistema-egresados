@@ -163,9 +163,39 @@
         boton.querySelector('span').textContent = iconos[boton.dataset.accion][Number(activo)];
     }
 
+    let meGustaPendiente = null;
+    window.finalizarMeGustaVacante = (respuesta) => {
+        if (!meGustaPendiente) return;
+        const {boton, activo} = meGustaPendiente;
+        meGustaPendiente = null;
+        boton.disabled = false;
+        if (respuesta?.meGustaGuardado) {
+            marcar(boton, activo);
+            aplicarFiltros();
+            error.hidden = true;
+        } else {
+            error.hidden = false;
+        }
+    };
+
+    for (const tarjeta of tarjetas) {
+        const boton = tarjeta.querySelector('[data-accion="interes"]');
+        marcar(boton, boton.getAttribute('aria-pressed') === 'true');
+        boton.addEventListener('click', () => {
+            if (meGustaPendiente) return;
+            const activo = boton.getAttribute('aria-pressed') !== 'true';
+            meGustaPendiente = {boton, activo};
+            boton.disabled = true;
+            window.guardarMeGustaVacante([
+                {name: 'vacanteMeGusta', value: tarjeta.dataset.vacante},
+                {name: 'activarMeGusta', value: String(activo)}
+            ]);
+        });
+    }
+
     try {
         for (const tarjeta of tarjetas) {
-            for (const boton of tarjeta.querySelectorAll('[data-accion]')) {
+            for (const boton of tarjeta.querySelectorAll('[data-accion="favorito"]')) {
                 const clave = [listado.dataset.clave, tarjeta.dataset.vacante, boton.dataset.accion].join(':');
                 marcar(boton, localStorage.getItem(clave) === 'true');
                 boton.addEventListener('click', () => {
@@ -184,10 +214,8 @@
         }
     } catch {
         error.hidden = false;
-        favoritos.checked = meGusta.checked = false;
-        favoritos.disabled = meGusta.disabled = true;
-        actualizarFiltro();
-        return;
+        favoritos.checked = false;
+        favoritos.disabled = true;
     }
 
     for (const tarjeta of tarjetas) tarjeta.querySelector('.feed-vacante-acciones').hidden = false;

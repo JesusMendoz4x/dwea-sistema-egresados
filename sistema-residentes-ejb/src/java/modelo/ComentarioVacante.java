@@ -5,7 +5,9 @@ import javax.persistence.*;
 
 @Entity
 @Table(name = "ComentarioVacante")
-public class ComentarioVacante {
+public class ComentarioVacante implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idComentario;

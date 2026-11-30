@@ -274,3 +274,11 @@ CREATE TABLE `ComentarioVacante` (
     CONSTRAINT `fk_comentario_vacante` FOREIGN KEY (`idVacante`) REFERENCES `Vacante` (`idVacante`) ON DELETE CASCADE,
     CONSTRAINT `fk_comentario_vacante_autor` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `MeGustaVacante` (
+    `idVacante` INT NOT NULL,
+    `idUsuario` INT NOT NULL,
+    PRIMARY KEY (`idVacante`, `idUsuario`),
+    CONSTRAINT `fk_megusta_vacante` FOREIGN KEY (`idVacante`) REFERENCES `Vacante` (`idVacante`) ON DELETE CASCADE,
+    CONSTRAINT `fk_megusta_usuario` FOREIGN KEY (`idUsuario`) REFERENCES `Usuario` (`idUsuario`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
