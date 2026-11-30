@@ -1,4 +1,5 @@
 package CDI;
+import logneg.MAuditoria;
 import logneg.MVacante;
 import modelo.*;
 import java.util.*;
@@ -36,6 +37,7 @@ public class AVacante implements Serializable {
             "Ixtlán de Juárez", "Santiago Juxtlahuaca", "Matías Romero Avendaño");
 
     @EJB private MVacante servicio;
+    @EJB private MAuditoria auditoria;
     private Vacante actual = new Vacante();
     private Vacante vistaPrevia;
     private List<Vacante> registros = Collections.emptyList();
@@ -97,9 +99,31 @@ public class AVacante implements Serializable {
             if (!((isPublicacion() && !isRegistroSeleccionado()) || (isEdicion() && isRegistroSeleccionado()))) {
                 throw new IllegalArgumentException("Publica las vacantes desde Publicar vacante o selecciona un registro en Editar vacantes.");
             }
-            servicio.guardar(actual, idEmpresa, idUsuario); nuevo(); cargar();
+            boolean esNueva = !isRegistroSeleccionado();
+            String puesto = actual.getPuesto();
+            String ubicacion = actual.getUbicacion();
+            String nombreEmpresa = nombreEmpresaPorId(idEmpresa);
+            servicio.guardar(actual, idEmpresa, idUsuario);
+            Integer idGuardado = actual.getIdVacante();
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_PUBLICACION,
+                        esNueva ? "Publicación de vacante" : "Edición de vacante",
+                        "Vacante", idGuardado,
+                        (esNueva ? "Se publicó" : "Se actualizó") + " la vacante «" + puesto + "»"
+                                + (nombreEmpresa.isEmpty() ? "" : " en " + nombreEmpresa)
+                                + (ubicacion == null || ubicacion.trim().isEmpty() ? "" : " · " + ubicacion.trim()) + ".");
+            }
+            nuevo(); cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro guardado."));
         } catch (Exception ex) { error(ex); }
+    }
+
+    private String nombreEmpresaPorId(Integer id) {
+        if (id == null || opcionesEmpresa == null) return "";
+        for (Empresa e : opcionesEmpresa) {
+            if (id.equals(e.getIdEmpresa()) && e.getNombre() != null) return e.getNombre();
+        }
+        return "";
     }
     public Date getVigenciaMinima() {
         return Date.from(MVacante.primeraVigenciaPermitida().atStartOfDay(MVacante.ZONA_VIGENCIA).toInstant());
@@ -222,7 +246,16 @@ public class AVacante implements Serializable {
     public void eliminar(Vacante dato) {
         try {
             if (!isEdicion()) throw new IllegalArgumentException("La eliminación solo está disponible en Editar vacantes.");
-            servicio.eliminar(dato.getIdVacante()); nuevo(); cargar();
+            Integer idElim = dato.getIdVacante();
+            String puesto = dato.getPuesto();
+            String empresa = dato.getIdEmpresa() == null ? "" : dato.getIdEmpresa().getNombre();
+            servicio.eliminar(idElim);
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_PUBLICACION,
+                        "Eliminación de vacante", "Vacante", idElim,
+                        "Se eliminó la vacante «" + puesto + "»" + (empresa == null || empresa.isEmpty() ? "" : " (" + empresa + ")") + ".");
+            }
+            nuevo(); cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro eliminado."));
         } catch (Exception ex) { error(ex); }
     }

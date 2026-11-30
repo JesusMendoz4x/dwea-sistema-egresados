@@ -1,4 +1,5 @@
 package CDI;
+import logneg.MAuditoria;
 import logneg.MEvento;
 import modelo.*;
 import java.util.*;
@@ -14,6 +15,7 @@ import javax.inject.Named;
 public class AEvento implements Serializable {
     private static final long serialVersionUID = 1L;
     @EJB private MEvento servicio;
+    @EJB private MAuditoria auditoria;
     private Evento actual = new Evento();
     private List<Evento> registros = Collections.emptyList();
     private void error(Exception ex) {
@@ -45,13 +47,40 @@ actual.setDescripcion(dato.getDescripcion());
     public void guardar() {
         if (!AccesoVista.permitir("/vistas/comunicacion/eventos.xhtml", false)) return;
 
-        try { servicio.guardar(actual); nuevo(); cargar();
+        try {
+            boolean esNuevo = actual.getIdEvento() == null;
+            String titulo = actual.getTitulo();
+            String tipo = actual.getTipo();
+            String sede = actual.getSede();
+            servicio.guardar(actual);
+            Integer idGuardado = actual.getIdEvento();
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_PUBLICACION,
+                        esNuevo ? "Publicación de evento" : "Edición de evento",
+                        "Evento", idGuardado,
+                        (esNuevo ? "Se publicó" : "Se actualizó") + " el evento «" + titulo + "» ("
+                                + tipo + ") en " + sede + ".");
+            }
+            nuevo(); cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro guardado."));
         } catch (Exception ex) { error(ex); }
     }
     public Evento getActual() { return actual; }
     public List<Evento> getRegistros() { return registros; }
-public void eliminar(Evento dato){
+    public void eliminar(Evento dato) {
         if (!AccesoVista.permitir("/vistas/comunicacion/eventos.xhtml", false)) return;
-try{servicio.eliminar(dato.getIdEvento());nuevo();cargar();FacesContext.getCurrentInstance().addMessage(null,new FacesMessage("Registro eliminado."));}catch(Exception ex){error(ex);}}
+        try {
+            Integer idElim = dato.getIdEvento();
+            String titulo = dato.getTitulo();
+            String sede = dato.getSede();
+            servicio.eliminar(idElim);
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_PUBLICACION,
+                        "Eliminación de evento", "Evento", idElim,
+                        "Se eliminó el evento «" + titulo + "» (" + sede + ").");
+            }
+            nuevo(); cargar();
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro eliminado."));
+        } catch (Exception ex) { error(ex); }
+    }
 }

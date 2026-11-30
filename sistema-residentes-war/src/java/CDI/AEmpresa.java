@@ -1,4 +1,5 @@
 package CDI;
+import logneg.MAuditoria;
 import logneg.MEmpresa;
 import modelo.*;
 import java.util.*;
@@ -14,6 +15,7 @@ import javax.inject.Named;
 public class AEmpresa implements Serializable {
     private static final long serialVersionUID = 1L;
     @EJB private MEmpresa servicio;
+    @EJB private MAuditoria auditoria;
     private Empresa actual = new Empresa();
     private List<Empresa> registros = Collections.emptyList();
     private void error(Exception ex) {
@@ -44,13 +46,38 @@ public class AEmpresa implements Serializable {
     public void guardar() {
         if (!AccesoVista.permitir("/vistas/administracion/empresas.xhtml", true)) return;
 
-        try { servicio.guardar(actual); nuevo(); cargar();
+        try {
+            boolean esNueva = actual.getIdEmpresa() == null;
+            String nombre = actual.getNombre();
+            String sector = actual.getSector();
+            servicio.guardar(actual);
+            Integer idGuardado = actual.getIdEmpresa();
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_EMPRESA,
+                        esNueva ? "Alta de empresa" : "Edición de empresa",
+                        "Empresa", idGuardado,
+                        (esNueva ? "Se registró" : "Se actualizó") + " la empresa «" + nombre + "»"
+                                + (sector == null || sector.trim().isEmpty() ? "" : " (sector: " + sector.trim() + ")") + ".");
+            }
+            nuevo(); cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro guardado."));
         } catch (Exception ex) { error(ex); }
     }
     public Empresa getActual() { return actual; }
     public List<Empresa> getRegistros() { return registros; }
-public void eliminar(Empresa dato){
+    public void eliminar(Empresa dato) {
         if (!AccesoVista.permitir("/vistas/administracion/empresas.xhtml", true)) return;
-try{servicio.eliminar(dato.getIdEmpresa());nuevo();cargar();FacesContext.getCurrentInstance().addMessage(null,new FacesMessage("Registro eliminado."));}catch(Exception ex){error(ex);}}
+        try {
+            Integer idElim = dato.getIdEmpresa();
+            String nombre = dato.getNombre();
+            servicio.eliminar(idElim);
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_EMPRESA,
+                        "Eliminación de empresa", "Empresa", idElim,
+                        "Se eliminó la empresa «" + nombre + "».");
+            }
+            nuevo(); cargar();
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Registro eliminado."));
+        } catch (Exception ex) { error(ex); }
+    }
 }

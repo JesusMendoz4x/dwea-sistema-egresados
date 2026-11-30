@@ -1,4 +1,5 @@
 package CDI;
+import logneg.MAuditoria;
 import logneg.MEgresado;
 import logneg.MValidacionEgresado;
 import modelo.*;
@@ -16,6 +17,7 @@ public class AEgresado implements Serializable {
     private static final long serialVersionUID = 1L;
     @EJB private MEgresado servicio;
     @EJB private MValidacionEgresado validacion;
+    @EJB private MAuditoria auditoria;
     private Egresado actual = new Egresado();
     private List<Egresado> registros = Collections.emptyList();
     private List<Egresado> pendientesRegistro = Collections.emptyList();
@@ -24,6 +26,7 @@ public class AEgresado implements Serializable {
     private String estado;
     private List<Usuario> opcionesUsuario = Collections.emptyList();
     private Integer idRechazo;
+    private String nombreRechazo;
     private Egresado perfilDetalle;
     private boolean rechazoPerfil;
     private String comentarioRevision;
@@ -70,7 +73,18 @@ public class AEgresado implements Serializable {
             if (actual.getIdEgresado() == null) {
                 throw new IllegalArgumentException("Selecciona un egresado de la tabla para editarlo. Los nuevos egresados se registran en Administración → Usuarios y roles.");
             }
+            Integer idEditado = actual.getIdEgresado();
+            String nombreEg = actual.getIdUsuario() == null ? "Egresado #" + idEditado : actual.getIdUsuario().getNombre();
+            String carreraEg = actual.getCarrera();
+            Integer anioEg = actual.getAñoEgreso();
+            String estadoEg = estado;
             servicio.actualizar(actual, estado);
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_VALIDACION,
+                        "Actualización de egresado", "Egresado", idEditado,
+                        "Se actualizó a " + nombreEg + " (carrera: " + carreraEg + ", egreso: " + anioEg
+                                + (estadoEg != null && !estadoEg.isEmpty() ? ", estado: " + estadoEg : "") + ").");
+            }
             nuevo();
             cargar();
             aviso("Registro guardado.");
@@ -80,6 +94,14 @@ public class AEgresado implements Serializable {
         if (!AccesoVista.permitir("/vistas/egresados/gestionEgresados.xhtml", true)) return;
         try {
             validacion.aprobarRegistro(dato.getIdEgresado());
+            if (auditoria != null) {
+                String nombre = dato.getIdUsuario() == null ? "Egresado #" + dato.getIdEgresado() : dato.getIdUsuario().getNombre();
+                String correo = dato.getIdUsuario() == null ? "" : " (" + dato.getIdUsuario().getCorreo() + ")";
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_VALIDACION,
+                        "Aprobación de registro", "Egresado", dato.getIdEgresado(),
+                        "Se aprobó el registro de acceso de " + nombre + correo
+                                + (dato.getCarrera() == null ? "" : " · " + dato.getCarrera()) + ".");
+            }
             cargar();
             aviso("Registro aprobado. El egresado ya puede iniciar sesión.");
         } catch (Exception ex) { error(ex); }
@@ -87,6 +109,8 @@ public class AEgresado implements Serializable {
     public void prepararRechazoRegistro(Egresado dato) {
         if (!AccesoVista.permitir("/vistas/egresados/gestionEgresados.xhtml", true)) return;
         idRechazo = dato.getIdEgresado();
+        nombreRechazo = dato.getIdUsuario() == null ? "Egresado #" + dato.getIdEgresado()
+                : dato.getIdUsuario().getNombre() + " (" + dato.getIdUsuario().getCorreo() + ")";
         rechazoPerfil = false;
         comentarioRevision = null;
     }
@@ -94,6 +118,13 @@ public class AEgresado implements Serializable {
         if (!AccesoVista.permitir("/vistas/egresados/gestionEgresados.xhtml", true)) return;
         try {
             validacion.aprobarPerfil(dato.getIdEgresado());
+            if (auditoria != null) {
+                String nombre = dato.getIdUsuario() == null ? "Egresado #" + dato.getIdEgresado() : dato.getIdUsuario().getNombre();
+                String correo = dato.getIdUsuario() == null ? "" : " (" + dato.getIdUsuario().getCorreo() + ")";
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_VALIDACION,
+                        "Aprobación de perfil profesional", "Egresado", dato.getIdEgresado(),
+                        "Se aprobó el perfil profesional de " + nombre + correo + ".");
+            }
             cargar();
             aviso("Perfil profesional aprobado.");
         } catch (Exception ex) { error(ex); }
@@ -113,6 +144,8 @@ public class AEgresado implements Serializable {
     public void prepararRechazoPerfil(Egresado dato) {
         if (!AccesoVista.permitir("/vistas/egresados/gestionEgresados.xhtml", true)) return;
         idRechazo = dato.getIdEgresado();
+        nombreRechazo = dato.getIdUsuario() == null ? "Egresado #" + dato.getIdEgresado()
+                : dato.getIdUsuario().getNombre() + " (" + dato.getIdUsuario().getCorreo() + ")";
         rechazoPerfil = true;
         comentarioRevision = null;
     }
@@ -122,12 +155,23 @@ public class AEgresado implements Serializable {
             if (idRechazo == null) {
                 throw new IllegalArgumentException("Selecciona la solicitud que deseas rechazar.");
             }
+            Integer idAfectado = idRechazo;
+            String objetivo = nombreRechazo == null ? "Egresado #" + idAfectado : nombreRechazo;
+            String motivo = comentarioRevision == null ? "" : comentarioRevision.trim();
             if (rechazoPerfil) {
                 validacion.rechazarPerfil(idRechazo, comentarioRevision);
             } else {
                 validacion.rechazarRegistro(idRechazo, comentarioRevision);
             }
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_VALIDACION,
+                        rechazoPerfil ? "Rechazo de perfil profesional" : "Rechazo de registro",
+                        "Egresado", idAfectado,
+                        "Se rechazó " + (rechazoPerfil ? "el perfil profesional" : "el registro")
+                                + " de " + objetivo + ". Motivo: " + motivo);
+            }
             idRechazo = null;
+            nombreRechazo = null;
             comentarioRevision = null;
             cargar();
             aviso(rechazoPerfil ? "Perfil profesional rechazado." : "Registro rechazado.");
@@ -152,7 +196,16 @@ public class AEgresado implements Serializable {
     public void eliminar(Egresado dato) {
         if (!AccesoVista.permitir("/vistas/egresados/gestionEgresados.xhtml", true)) return;
 
-        try { servicio.eliminar(dato.getIdEgresado()); nuevo(); cargar();
+        try {
+            Integer idElim = dato.getIdEgresado();
+            String nombre = dato.getIdUsuario() == null ? "Egresado #" + idElim : dato.getIdUsuario().getNombre();
+            servicio.eliminar(idElim);
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_USUARIO,
+                        "Eliminación de egresado", "Egresado", idElim,
+                        "Se eliminó el registro del egresado " + nombre + ".");
+            }
+            nuevo(); cargar();
             aviso("Registro eliminado.");
         } catch (Exception ex) { error(ex); }
     }

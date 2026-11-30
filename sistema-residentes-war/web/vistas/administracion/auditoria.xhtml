@@ -1,0 +1,204 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:p="http://primefaces.org/ui"
+    template="/templates/principal.xhtml">
+    <ui:define name="title">Historial de auditoría</ui:define>
+    <ui:define name="ayudaVista">Consulta el registro trazable de acciones críticas (validaciones, publicaciones y cambios de rol). Filtra por usuario, categoría o rango de fechas y abre el detalle de cada operación.</ui:define>
+    <ui:define name="content">
+        <h:form id="auditoriaForm">
+            <p:messages id="mensajes" showDetail="false" closable="true"/>
+
+            <section class="auditoria-intro">
+                <div>
+                    <h2>Registro de acciones críticas</h2>
+                    <p>Trazabilidad de validaciones de egresados, publicaciones (vacantes, avisos, noticias, eventos) y cambios de rol o usuarios.</p>
+                </div>
+                <p:commandButton value="Actualizar"
+                                 icon="ui-icon-refresh"
+                                 action="#{aAuditoria.cargar}"
+                                 process="@this"
+                                 update="@form"/>
+            </section>
+
+            <div class="avisos-filtros auditoria-filtros">
+                <div class="avisos-filtro-campo">
+                    <h:outputLabel for="filtroUsuario" value="Usuario"/>
+                    <p:selectOneMenu id="filtroUsuario" value="#{aAuditoria.filtroUsuarioId}">
+                        <f:selectItem itemLabel="Todos los usuarios" itemValue=""/>
+                        <f:selectItems value="#{aAuditoria.usuarios}" var="u"
+                                       itemLabel="#{u.nombre} (#{u.rol})" itemValue="#{u.idUsuario}"/>
+                        <p:ajax event="change" process="@this" update=":auditoriaForm:tablaAuditoria :auditoriaForm:resumenConteo"/>
+                    </p:selectOneMenu>
+                </div>
+
+                <div class="avisos-filtro-campo">
+                    <h:outputLabel for="filtroCategoria" value="Categoría"/>
+                    <p:selectOneMenu id="filtroCategoria" value="#{aAuditoria.filtroCategoria}">
+                        <f:selectItem itemLabel="Todas las categorías" itemValue=""/>
+                        <f:selectItems value="#{aAuditoria.categorias}"/>
+                        <p:ajax event="change" process="@this" update=":auditoriaForm:tablaAuditoria :auditoriaForm:resumenConteo"/>
+                    </p:selectOneMenu>
+                </div>
+
+                <div class="avisos-filtro-campo">
+                    <h:outputLabel for="fechaDesde" value="Desde"/>
+                    <p:calendar id="fechaDesde"
+                                value="#{aAuditoria.fechaDesde}"
+                                pattern="dd/MM/yyyy"
+                                navigator="true"
+                                mask="true"
+                                placeholder="dd/mm/aaaa"/>
+                </div>
+
+                <div class="avisos-filtro-campo">
+                    <h:outputLabel for="fechaHasta" value="Hasta"/>
+                    <p:calendar id="fechaHasta"
+                                value="#{aAuditoria.fechaHasta}"
+                                pattern="dd/MM/yyyy"
+                                navigator="true"
+                                mask="true"
+                                placeholder="dd/mm/aaaa"/>
+                </div>
+
+                <div class="avisos-filtro-campo">
+                    <h:outputLabel for="filtroTexto" value="Buscar en acción o detalle"/>
+                    <p:inputText id="filtroTexto"
+                                 value="#{aAuditoria.filtroTexto}"
+                                 placeholder="Ej. aprobación, rol, vacante...">
+                        <p:ajax event="keyup" delay="250" process="@this"
+                                update=":auditoriaForm:tablaAuditoria :auditoriaForm:resumenConteo"/>
+                    </p:inputText>
+                </div>
+
+                <div class="avisos-filtro-acciones auditoria-filtro-botones">
+                    <p:commandButton value="Filtrar"
+                                     icon="ui-icon-search"
+                                     styleClass="accion-principal"
+                                     action="#{aAuditoria.aplicarFiltros}"
+                                     process="@form"
+                                     update=":auditoriaForm:tablaAuditoria :auditoriaForm:resumenConteo :auditoriaForm:mensajes"/>
+                    <p:commandButton value="Limpiar"
+                                     action="#{aAuditoria.limpiarFiltros}"
+                                     process="@this"
+                                     update="@form"/>
+                </div>
+            </div>
+
+            <h:panelGroup id="resumenConteo" layout="block" styleClass="auditoria-conteo">
+                Mostrando <strong><h:outputText value="#{aAuditoria.registrosFiltrados.size()}"/></strong>
+                de <strong><h:outputText value="#{aAuditoria.registros.size()}"/></strong> eventos registrados.
+            </h:panelGroup>
+
+            <section class="gestion-listado">
+                <p:dataTable id="tablaAuditoria"
+                             value="#{aAuditoria.registrosFiltrados}"
+                             var="item"
+                             paginator="true"
+                             paginatorPosition="bottom"
+                             paginatorAlwaysVisible="false"
+                             rows="15"
+                             emptyMessage="No hay registros de auditoría para los filtros seleccionados."
+                             styleClass="tabla-gestion">
+                    <p:column headerText="Fecha y hora" style="width: 155px;">
+                        <h:outputText value="#{item.fecha}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="#{aAuditoria.zonaHoraria}"/>
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="Usuario" style="width: 210px;">
+                        <div class="auditoria-usuario-celda">
+                            <strong class="tabla-gestion-texto-principal"><h:outputText value="#{item.nombreUsuario}"/></strong>
+                            <small><h:outputText value="#{item.rolUsuario}"/></small>
+                        </div>
+                    </p:column>
+                    <p:column headerText="Categoría" style="width: 135px;">
+                        <span class="#{aAuditoria.estiloCategoria(item.categoria)}">
+                            <h:outputText value="#{item.categoria}"/>
+                        </span>
+                    </p:column>
+                    <p:column headerText="Acción" style="width: 200px;">
+                        <h:outputText value="#{item.accion}" styleClass="tabla-gestion-texto-principal"/>
+                    </p:column>
+                    <p:column headerText="Detalle">
+                        <h:outputText value="#{aAuditoria.resumenDetalle(item.detalle)}"/>
+                    </p:column>
+                    <p:column headerText="Ver" styleClass="tabla-gestion-acciones" style="width: 110px;">
+                        <p:commandButton value="Detalle"
+                                         icon="ui-icon-search"
+                                         styleClass="accion-editar"
+                                         action="#{aAuditoria.verDetalle(item)}"
+                                         process="@this"
+                                         update=":auditoriaForm:detalleAuditoriaContenido"
+                                         oncomplete="PF('dlgDetalleAuditoria').show()"/>
+                    </p:column>
+                </p:dataTable>
+            </section>
+
+            <p:dialog id="dialogoDetalleAuditoria"
+                      widgetVar="dlgDetalleAuditoria"
+                      header="Detalle del registro de auditoría"
+                      modal="true"
+                      resizable="false"
+                      width="620"
+                      appendTo="@(body)">
+                <p:outputPanel id="detalleAuditoriaContenido" layout="block">
+                    <h:panelGroup layout="block" styleClass="auditoria-detalle"
+                                  rendered="#{not empty aAuditoria.seleccionado}">
+                        <dl class="egresado-detalle-grid">
+                            <div>
+                                <dt>Folio</dt>
+                                <dd>#<h:outputText value="#{aAuditoria.seleccionado.idAuditoria}"/></dd>
+                            </div>
+                            <div>
+                                <dt>Fecha y hora</dt>
+                                <dd>
+                                    <h:outputText value="#{aAuditoria.seleccionado.fecha}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" timeZone="#{aAuditoria.zonaHoraria}"/>
+                                    </h:outputText>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Usuario</dt>
+                                <dd><h:outputText value="#{aAuditoria.seleccionado.nombreUsuario}"/></dd>
+                            </div>
+                            <div>
+                                <dt>Rol</dt>
+                                <dd><h:outputText value="#{aAuditoria.seleccionado.rolUsuario}"/></dd>
+                            </div>
+                            <div>
+                                <dt>Categoría</dt>
+                                <dd>
+                                    <span class="#{aAuditoria.estiloCategoria(aAuditoria.seleccionado.categoria)}">
+                                        <h:outputText value="#{aAuditoria.seleccionado.categoria}"/>
+                                    </span>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Acción</dt>
+                                <dd><h:outputText value="#{aAuditoria.seleccionado.accion}"/></dd>
+                            </div>
+                            <div>
+                                <dt>Entidad afectada</dt>
+                                <dd>
+                                    <h:outputText value="#{aAuditoria.seleccionado.entidad}"/>
+                                    <h:outputText value=" (ID ##{aAuditoria.seleccionado.idEntidad})"
+                                                  rendered="#{not empty aAuditoria.seleccionado.idEntidad}"/>
+                                </dd>
+                            </div>
+                            <div class="egresado-detalle-ancho">
+                                <dt>Descripción detallada</dt>
+                                <dd class="auditoria-detalle-texto"><h:outputText value="#{aAuditoria.seleccionado.detalle}"/></dd>
+                            </div>
+                        </dl>
+                        <div class="egresado-detalle-acciones">
+                            <p:commandButton value="Cerrar" type="button"
+                                             onclick="PF('dlgDetalleAuditoria').hide()"/>
+                        </div>
+                    </h:panelGroup>
+                </p:outputPanel>
+            </p:dialog>
+        </h:form>
+    </ui:define>
+</ui:composition>

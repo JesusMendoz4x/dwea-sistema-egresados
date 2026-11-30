@@ -1,5 +1,6 @@
 package CDI;
 
+import logneg.MAuditoria;
 import logneg.MNotificacion;
 import modelo.*;
 import java.util.*;
@@ -16,6 +17,7 @@ import javax.inject.Named;
 public class ANotificacion implements Serializable {
     private static final long serialVersionUID = 1L;
     @EJB private MNotificacion servicio;
+    @EJB private MAuditoria auditoria;
     private Notificacion actual = crearNueva();
     private List<Notificacion> registros = Collections.emptyList();
     private Integer idUsuario;
@@ -92,7 +94,19 @@ public class ANotificacion implements Serializable {
     public void guardar() {
         if (!AccesoVista.permitir("/vistas/comunicacion/avisos.xhtml", false)) return;
         try {
+            boolean esNueva = actual.getIdNotificacion() == null;
+            String tipo = actual.getTipo() == null || actual.getTipo().trim().isEmpty() ? "Aviso" : actual.getTipo();
+            String titulo = actual.getTitulo();
+            String alcance = etiquetaAlcance(actual);
             servicio.guardar(actual, idUsuario);
+            Integer idGuardado = actual.getIdNotificacion();
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_PUBLICACION,
+                        (esNueva ? "Publicación de " : "Edición de ") + tipo.toLowerCase(Locale.ROOT),
+                        "Notificacion", idGuardado,
+                        (esNueva ? "Se publicó " : "Se editó ") + tipo + " «" + titulo
+                                + "» con alcance: " + alcance + ".");
+            }
             nuevo();
             cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Publicación guardada."));
@@ -104,7 +118,16 @@ public class ANotificacion implements Serializable {
     public void eliminar(Notificacion dato) {
         if (!AccesoVista.permitir("/vistas/comunicacion/avisos.xhtml", false)) return;
         try {
-            servicio.eliminar(dato.getIdNotificacion());
+            Integer idElim = dato.getIdNotificacion();
+            String tipo = dato.getTipo() == null || dato.getTipo().trim().isEmpty() ? "Aviso" : dato.getTipo();
+            String titulo = dato.getTitulo();
+            servicio.eliminar(idElim);
+            if (auditoria != null) {
+                auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_PUBLICACION,
+                        "Eliminación de " + tipo.toLowerCase(Locale.ROOT),
+                        "Notificacion", idElim,
+                        "Se eliminó " + tipo + " «" + titulo + "».");
+            }
             nuevo();
             cargar();
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Publicación eliminada."));

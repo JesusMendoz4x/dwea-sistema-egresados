@@ -27,6 +27,15 @@ public class VacanteFacade extends AbstractFacade<Vacante> {
         return em;
     }
 
+    public List<Vacante> consultarConPublicaciones() {
+        return em.createQuery(
+                "SELECT DISTINCT v FROM Vacante v LEFT JOIN FETCH v.idEmpresa "
+                + "LEFT JOIN FETCH v.publicacionVacanteCollection "
+                + "ORDER BY v.idVacante DESC", Vacante.class)
+                .setHint("eclipselink.refresh", "true")
+                .getResultList();
+    }
+
     public List<Vacante> consultarVigentesPublicadas() {
         return em.createQuery(
                 "SELECT DISTINCT v FROM Vacante v JOIN FETCH v.idEmpresa "
@@ -35,6 +44,7 @@ public class VacanteFacade extends AbstractFacade<Vacante> {
                 + "(SELECT p.idPublicacionVacante FROM PublicacionVacante p "
                 + "WHERE p.idVacante = v AND p.fechaPublicacion <= CURRENT_DATE) "
                 + "ORDER BY v.vigencia, v.puesto, v.idVacante", Vacante.class)
+                .setHint("eclipselink.refresh", "true")
                 .getResultList();
     }
 

@@ -21,7 +21,7 @@ public class MVacante {
     @EJB private EmpresaFacade daoEmpresa;
     @EJB private UsuarioFacade daoUsuario;
     @EJB private MNotificacion notificaciones;
-    public List<Vacante> consultar() { return dao.findAll(); }
+    public List<Vacante> consultar() { return dao.consultarConPublicaciones(); }
     public List<Vacante> consultarVigentesPublicadas() {
         return dao.consultarVigentesPublicadas();
     }
@@ -48,6 +48,12 @@ public class MVacante {
             publicacion.setIdVacante(dato);
             publicacion.setFechaPublicacion(new Date());
             publicaciones.create(publicacion);
+            Collection<PublicacionVacante> lista = dato.getPublicacionVacanteCollection();
+            if (lista == null) {
+                lista = new ArrayList<>();
+                dato.setPublicacionVacanteCollection(lista);
+            }
+            lista.add(publicacion);
             if (notificaciones != null) {
                 notificaciones.registrarAlertaVacante(dato);
             }

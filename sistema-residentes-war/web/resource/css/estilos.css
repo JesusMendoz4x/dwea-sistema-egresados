@@ -1687,3 +1687,21 @@ body {
 .chat-volver.ui-button, .chat-volver.ui-button.ui-state-default { display: none; align-items: center; justify-content: center; flex-shrink: 0; min-width: 32px; height: 32px; padding: 0; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--text) !important; box-shadow: none; text-shadow: none; }
 .chat-volver.ui-button .ui-button-text { padding: 0 8px; font-size: 15px; line-height: 1; color: inherit !important; }
 .chat-volver.ui-button:hover { background: var(--surface-alt); }
+
+/* HU 19: Historial de auditoría */
+.auditoria-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.auditoria-intro h2 { margin: 0 0 4px; font-size: 20px; color: var(--primary-hover); }
+.auditoria-intro p { margin: 0; color: var(--muted); font-size: 13px; }
+.auditoria-filtros { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+.auditoria-filtros .ui-calendar, .auditoria-filtros .ui-calendar input { width: 100% !important; box-sizing: border-box; }
+.auditoria-filtro-botones { gap: 8px; flex-wrap: wrap; }
+.auditoria-conteo { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.auditoria-usuario-celda { display: flex; flex-direction: column; gap: 2px; }
+.auditoria-usuario-celda small { color: var(--muted); font-size: 11px; }
+.auditoria-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.auditoria-badge-validacion { background: #e6f4ea; color: #1b5e20; }
+.auditoria-badge-publicacion { background: #e8f1f8; color: #193c5c; }
+.auditoria-badge-rol { background: #fef3c7; color: #92400e; }
+.auditoria-badge-empresa { background: #ede9fe; color: #5b21b6; }
+.auditoria-badge-usuario { background: #f1f5f9; color: #334155; }
+.auditoria-detalle-texto { white-space: pre-wrap; line-height: 1.5; }
