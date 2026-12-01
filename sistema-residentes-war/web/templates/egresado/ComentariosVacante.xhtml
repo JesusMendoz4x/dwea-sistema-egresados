@@ -50,8 +50,11 @@
                 <div class="portal-comentario-form">
                     <h:outputLabel for="texto" value="Tu comentario"/>
                     <p:inputTextarea id="texto" value="#{aPortalEgresado.borradores[vacante.idVacante]}"
-                                     rows="2" maxlength="500"/>
-                    <p:commandButton value="Comentar" action="#{aPortalEgresado.comentar(vacante.idVacante)}"
+                                     rows="2" maxlength="500" required="true" validatorMessage="«Tu comentario»: escribe un texto de hasta 500 caracteres que no sea solo espacios." label="Tu comentario" requiredMessage="Completa el campo «Tu comentario».">
+                        <f:validateLength maximum="500"/>
+                        <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                    </p:inputTextarea>
+                    <p:commandButton validateClient="true" value="Comentar" action="#{aPortalEgresado.comentar(vacante.idVacante)}"
                                      process="@form" update="contenidoComentarios totalComentarios" styleClass="portal-comentario-enviar"/>
                 </div>
             </h:panelGroup>

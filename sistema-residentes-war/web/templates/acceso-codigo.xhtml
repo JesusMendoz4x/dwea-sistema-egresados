@@ -21,27 +21,33 @@
                 </div>
                 <h1 class="login-title" id="codigoTitulo"><ui:insert name="titulo">Verificar código</ui:insert></h1>
                 <p class="login-subtitle">#{aTokensAcceso.recuperacion ? 'Solicita un código para establecer una nueva contraseña.' : 'Confirma tu correo para activar tu cuenta de egresado.'}</p>
-                <p:messages showDetail="false"/>
                 <h:panelGroup layout="block" rendered="#{not aTokensAcceso.disponible}" styleClass="registro-no-disponible" pt:role="alert">
                     Este servicio no está disponible en este momento. Intenta de nuevo más tarde.
                 </h:panelGroup>
                 <h:form id="solicitud" rendered="#{aTokensAcceso.disponible and not aTokensAcceso.solicitado}">
+                    <p:messages showDetail="false"/>
                     <div class="login-field">
                         <h:outputLabel for="correo" value="Correo electrónico"/>
                         <p:inputText id="correo" value="#{aTokensAcceso.correo}" required="true" maxlength="255"
-                                     requiredMessage="Escribe tu correo electrónico." pt:inputmode="email" pt:autocomplete="email"/>
+                                     requiredMessage="Escribe tu correo electrónico." pt:inputmode="email" pt:autocomplete="email" validatorMessage="Escribe un correo electrónico válido." label="Correo electrónico">
+                            <f:validateLength maximum="255"/>
+                            <f:validateRegex pattern="^\s*[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+\s*$"/>
+                            <p:clientValidator event="blur"/>
+                        </p:inputText>
                     </div>
-                    <p:commandButton value="Enviar código" action="#{aTokensAcceso.solicitar}" ajax="false" styleClass="login-button"/>
+                    <p:commandButton validateClient="true" value="Enviar código" action="#{aTokensAcceso.solicitar}" ajax="false" styleClass="login-button"/>
                 </h:form>
                 <h:panelGroup layout="block" rendered="#{aTokensAcceso.disponible and aTokensAcceso.solicitado}">
                     <p class="codigo-correo">Solicitud para <strong><h:outputText value="#{aTokensAcceso.correo}"/></strong></p>
                     <h:form id="validar">
+                        <p:messages showDetail="false"/>
                         <div class="login-field">
                             <h:outputLabel for="codigo" value="Código recibido"/>
                             <p:inputText id="codigo" value="#{aTokensAcceso.codigo}" required="true" maxlength="8"
                                          requiredMessage="Escribe el código recibido." validatorMessage="El código debe tener 8 números."
-                                         pt:inputmode="numeric" pt:autocomplete="one-time-code" styleClass="codigo-input" placeholder="00000000">
+                                         pt:inputmode="numeric" pt:autocomplete="one-time-code" styleClass="codigo-input" placeholder="00000000" label="Código recibido">
                                 <f:validateRegex pattern="[0-9]{8}"/>
+                                <f:validateLength maximum="8"/>
                             </p:inputText>
                             <small>Vence en 10 minutos y se puede usar una sola vez.</small>
                         </div>
@@ -50,7 +56,9 @@
                                 <h:outputLabel for="clave" value="Nueva contraseña"/>
                                 <div class="login-password">
                                     <p:password id="clave" value="#{aTokensAcceso.clave}" required="true" maxlength="128" redisplay="false"
-                                                requiredMessage="Escribe tu nueva contraseña." pt:autocomplete="new-password"/>
+                                                requiredMessage="Escribe tu nueva contraseña." pt:autocomplete="new-password" validatorMessage="La contraseña debe tener entre 10 y 128 caracteres." label="Nueva contraseña">
+                                        <f:validateLength minimum="10" maximum="128"/>
+                                    </p:password>
                                     <button class="login-password-toggle" type="button" aria-controls="validar:clave" aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
                                 </div>
                                 <small>Entre 10 y 128 caracteres.</small>
@@ -59,12 +67,14 @@
                                 <h:outputLabel for="confirmacion" value="Confirmar nueva contraseña"/>
                                 <div class="login-password">
                                     <p:password id="confirmacion" value="#{aTokensAcceso.confirmacion}" required="true" maxlength="128" redisplay="false"
-                                                requiredMessage="Confirma la nueva contraseña." pt:autocomplete="new-password"/>
+                                                requiredMessage="Confirma la nueva contraseña." pt:autocomplete="new-password" validatorMessage="La contraseña debe tener entre 10 y 128 caracteres." label="Confirmar nueva contraseña">
+                                        <f:validateLength minimum="10" maximum="128"/>
+                                    </p:password>
                                     <button class="login-password-toggle" type="button" aria-controls="validar:confirmacion" aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
                                 </div>
                             </div>
                         </h:panelGroup>
-                        <p:commandButton value="#{aTokensAcceso.recuperacion ? 'Cambiar contraseña' : 'Confirmar mi correo'}"
+                        <p:commandButton validateClient="true" value="#{aTokensAcceso.recuperacion ? 'Cambiar contraseña' : 'Confirmar mi correo'}"
                                          action="#{aTokensAcceso.validar}" ajax="false" styleClass="login-button"/>
                     </h:form>
                     <div class="codigo-opciones">

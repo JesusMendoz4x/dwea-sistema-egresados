@@ -70,7 +70,11 @@
                                 value="#{aUsuario.actual.nombre}"
                                 required="true"
                                 label="Nombre"
-                                maxlength="255"/>
+                                maxlength="255" validatorMessage="«Nombre»: usa letras, acentos, espacios, apóstrofes o guiones. No escribas números." requiredMessage="Completa el campo «Nombre».">
+                                <f:validateLength maximum="255"/>
+                                <f:validateRegex pattern="^\s*[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ\u0300-\u036F .’'\-]*\s*$"/>
+                                <p:clientValidator event="blur"/>
+                            </p:inputText>
                         </div>
                         <div>
                             <h:outputLabel for="campo1" value="Correo"/>
@@ -79,7 +83,11 @@
                                 value="#{aUsuario.actual.correo}"
                                 required="true"
                                 label="Correo"
-                                maxlength="255"/>
+                                maxlength="255" validatorMessage="Escribe un correo electrónico válido." requiredMessage="Completa el campo «Correo».">
+                                <f:validateLength maximum="255"/>
+                                <f:validateRegex pattern="^\s*[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+\s*$"/>
+                                <p:clientValidator event="blur"/>
+                            </p:inputText>
                         </div>
                     </div>
                 </fieldset>
@@ -92,7 +100,7 @@
                                 id="campo2"
                                 value="#{aUsuario.actual.rol}"
                                 required="true"
-                                label="Rol">
+                                label="Rol" requiredMessage="Selecciona una opción para «Rol».">
                                 <f:selectItem
                                     itemLabel="Selecciona..."
                                     itemValue="#{null}"
@@ -119,7 +127,9 @@
                             <h:outputLabel
                                 for="clave"
                                 value="Contraseña nueva (opcional, mínimo 10 caracteres)"/>
-                            <p:password id="clave" value="#{aUsuario.clave}" autocomplete="new-password"/>
+                            <p:password id="clave" value="#{aUsuario.clave}" autocomplete="new-password" maxlength="128" validatorMessage="La contraseña debe tener entre 10 y 128 caracteres." label="Contraseña nueva (opcional, mínimo 10 caracteres)">
+                                <f:validateLength minimum="10" maximum="128"/>
+                            </p:password>
                         </div>
                     </div>
                 </fieldset>
@@ -134,7 +144,7 @@
                                         id="campoCarrera"
                                         value="#{aUsuario.actual.carrera}"
                                         required="true"
-                                        label="Carrera">
+                                        label="Carrera" requiredMessage="Selecciona una opción para «Carrera».">
                                         <f:selectItem
                                             itemLabel="Selecciona..."
                                             itemValue="#{null}"
@@ -150,8 +160,10 @@
                                             <p:inputText
                                                 value="#{aUsuario.nuevaCarrera}"
                                                 placeholder="Nombre de la nueva carrera"
-                                                maxlength="255"/>
-                                            <p:commandButton
+                                                maxlength="255" label="Nombre de la carrera" validatorMessage="«Nombre de la carrera»: escribe hasta 255 caracteres.">
+                                                <f:validateLength maximum="255"/>
+                                            </p:inputText>
+                                            <p:commandButton validateClient="true"
                                                 value="Agregar"
                                                 action="#{aUsuario.agregarCarrera}"
                                                 process="panelNuevaCarrera"
@@ -167,7 +179,9 @@
                                         value="#{aUsuario.actual.añoEgreso}"
                                         required="true"
                                         label="Año de egreso"
-                                        maxlength="4"/>
+                                        maxlength="4" converterMessage="Escribe un año válido de cuatro dígitos." validatorMessage="«Año de egreso»: escribe un año entre 1900 y #{aRegistroEgresado.anioActual}." requiredMessage="Completa el campo «Año de egreso».">
+                                        <f:validateLongRange minimum="1900" maximum="#{aRegistroEgresado.anioActual}"/>
+                                    </p:inputText>
                                 </div>
                             </div>
                         </fieldset>
@@ -183,7 +197,9 @@
                                         value="#{aUsuario.actual.numeroTarjeta}"
                                         required="true"
                                         label="Número de tarjeta"
-                                        maxlength="20"/>
+                                        maxlength="10" converterMessage="Escribe un número de tarjeta válido." validatorMessage="El número de tarjeta debe ser un entero positivo." requiredMessage="Completa el campo «Número de tarjeta».">
+                                        <f:validateLongRange minimum="1" maximum="2147483647"/>
+                                    </p:inputText>
                                 </div>
                             </div>
                         </fieldset>
@@ -191,7 +207,7 @@
                 </h:panelGroup>
             </div>
             <div class="gestion-actions">
-                <p:commandButton
+                <p:commandButton validateClient="true"
                     styleClass="accion-principal"
                     value="Guardar"
                     action="#{aUsuario.guardar}"

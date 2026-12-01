@@ -83,7 +83,10 @@
                                 value="#{aEvento.actual.titulo}"
                                 required="true"
                                 label="Título"
-                                maxlength="255"/>
+                                maxlength="255" validatorMessage="«Título»: escribe un texto de hasta 255 caracteres que no sea solo espacios." requiredMessage="Completa el campo «Título».">
+                                <f:validateLength maximum="255"/>
+                                <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                            </p:inputText>
                         </div>
                         <div>
                             <h:outputLabel for="campo1" value="Tipo de evento"/>
@@ -91,7 +94,7 @@
                                 id="campo1"
                                 value="#{aEvento.actual.tipo}"
                                 required="true"
-                                label="Tipo de evento">
+                                label="Tipo de evento" requiredMessage="Selecciona una opción para «Tipo de evento».">
                                 <f:selectItem
                                     itemLabel="Selecciona..."
                                     itemValue="#{null}"
@@ -107,7 +110,9 @@
                                 required="false"
                                 label="Descripción"
                                 rows="3"
-                                maxlength="1000"/>
+                                maxlength="1000" validatorMessage="«Descripción»: escribe hasta 1000 caracteres.">
+                                <f:validateLength maximum="1000"/>
+                            </p:inputTextarea>
                         </div>
                     </div>
                 </fieldset>
@@ -122,7 +127,11 @@
                                 required="true"
                                 label="Fecha y hora"
                                 pattern="dd/MM/yyyy HH:mm"
-                                navigator="true"/>
+                                navigator="true" converterMessage="«Fecha y hora»: usa el formato dd/MM/yyyy HH:mm, por ejemplo 15/12/2026 14:30."
+                                mindate="#{aFechaPublicacion.minima}"
+                                timeZone="#{aFechaPublicacion.zona}"
+                                validator="#{aFechaPublicacion.validar}" requiredMessage="Selecciona la fecha para «Fecha y hora»."/>
+                            <p:message for="campo2"/>
                         </div>
                         <div>
                             <h:outputLabel for="campo3" value="Sede"/>
@@ -131,13 +140,16 @@
                                 value="#{aEvento.actual.sede}"
                                 required="true"
                                 label="Sede"
-                                maxlength="255"/>
+                                maxlength="255" validatorMessage="«Sede»: escribe un texto de hasta 255 caracteres que no sea solo espacios." requiredMessage="Completa el campo «Sede».">
+                                <f:validateLength maximum="255"/>
+                                <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                            </p:inputText>
                         </div>
                     </div>
                 </fieldset>
             </div>
             <div class="gestion-actions">
-                <p:commandButton
+                <p:commandButton validateClient="true"
                     styleClass="accion-principal"
                     value="Guardar"
                     action="#{aEvento.guardar}"

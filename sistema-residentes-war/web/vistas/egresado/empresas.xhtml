@@ -12,8 +12,9 @@
                 <h:outputLabel for="buscar" value="Buscar empresa"/>
                 <div>
                     <h:inputText id="buscar" value="#{aPortalEmpresas.busqueda}"
-                                 pt:placeholder="Nombre de la empresa" pt:type="search">
+                                 pt:placeholder="Nombre de la empresa" pt:type="search" maxlength="150">
                         <f:ajax event="keyup" execute="@this" render="resultados" delay="250"/>
+                        <f:validateLength maximum="150"/>
                     </h:inputText>
                     <h:commandButton value="Buscar">
                         <f:ajax execute="@form" render="resultados"/>

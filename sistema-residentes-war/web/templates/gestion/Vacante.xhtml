@@ -101,7 +101,10 @@
                                 label="Descripción"
                                 requiredMessage="Escribe la descripción del puesto."
                                 rows="6"
-                                maxlength="1000"/>
+                                maxlength="1000" validatorMessage="«Descripción»: escribe un texto de hasta 1000 caracteres que no sea solo espacios.">
+                                <f:validateLength maximum="1000"/>
+                                <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                            </p:inputTextarea>
                             <p:message for="campo1"/>
                         </div>
                         <div class="campo-ancho">
@@ -143,7 +146,7 @@
                             <p:outputLabel for="modalidad" value="Modalidad"/>
                             <p:selectOneButton id="modalidad" value="#{aVacante.actual.modalidad}"
                                                required="true" requiredMessage="Selecciona una modalidad."
-                                               styleClass="vacante-modalidad">
+                                               styleClass="vacante-modalidad" label="Modalidad">
                                 <f:selectItems value="#{aVacante.modalidades}"/>
                             </p:selectOneButton>
                             <p:message for="modalidad"/>
@@ -151,7 +154,7 @@
                         <div>
                             <p:outputLabel for="jornada" value="Jornada"/>
                             <p:selectOneMenu id="jornada" value="#{aVacante.actual.jornada}"
-                                             required="true" requiredMessage="Selecciona una jornada." style="width:100%">
+                                             required="true" requiredMessage="Selecciona una jornada." style="width:100%" label="Jornada">
                                 <f:selectItem itemLabel="Selecciona..." itemValue="#{null}" noSelectionOption="true"/>
                                 <f:selectItems value="#{aVacante.jornadas}"/>
                             </p:selectOneMenu>
@@ -200,14 +203,14 @@
                                 mindate="#{aVacante.vigenciaMinima}"
                                 timeZone="#{aVacante.zonaVigencia}"
                                 validator="#{aVacante.validarVigencia}"
-                                converterMessage="Ingresa una fecha de vigencia válida (dd/mm/aaaa)."/>
+                                converterMessage="«Vigencia»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026."/>
                             <p:message for="campo4"/>
                         </div>
                     </div>
                 </fieldset>
             </div>
             <div class="gestion-actions">
-                <p:commandButton
+                <p:commandButton validateClient="true"
                     styleClass="accion-principal"
                     value="#{aVacante.publicacion ? 'Publicar vacante' : 'Guardar cambios'}"
                     action="#{aVacante.guardar}"

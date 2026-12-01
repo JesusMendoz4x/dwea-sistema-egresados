@@ -14,6 +14,7 @@
                 <p>Completa tu información para que empresas y directivos conozcan tu experiencia y habilidades.</p>
             </header>
             <h:form id="perfilForm" styleClass="perfil-formulario">
+                <p:messages id="validacionPerfil" showDetail="false"/>
                 <p:growl id="perfilMensajes" showDetail="true" life="5000"/>
                 <div class="perfil-cuenta">
                     <div><span class="perfil-cuenta-icono"><i class="ui-icon ui-icon-person"/></span><span class="perfil-cuenta-dato"><strong>Nombre</strong><span><h:outputText value="#{aAcceso.usuario.nombre}"/></span></span></div>
@@ -51,22 +52,32 @@
                             <div>
                                 <p:outputLabel for="nombre" value="Nombre *"/>
                                 <p:inputText id="nombre" value="#{aPerfilEgresado.nombre}"
-                                             maxlength="255" label="Nombre"/>
+                                             maxlength="255" label="Nombre" required="true" validatorMessage="«Nombre»: usa letras, acentos, espacios, apóstrofes o guiones. No escribas números." requiredMessage="Completa el campo «Nombre».">
+                                    <f:validateLength maximum="255"/>
+                                    <f:validateRegex pattern="^\s*[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ\u0300-\u036F .’'\-]*\s*$"/>
+                                    <p:clientValidator event="blur"/>
+                                </p:inputText>
                             </div>
                             <div>
                                 <p:outputLabel for="telefono" value="Teléfono *"/>
                                 <p:inputText id="telefono" value="#{aPerfilEgresado.perfil.telefono}"
-                                             maxlength="30" pt:autocomplete="tel"/>
+                                             maxlength="30" pt:autocomplete="tel" required="true" validatorMessage="Escribe un teléfono de 7 a 30 caracteres con números, espacios, +, guiones o paréntesis." label="Teléfono" requiredMessage="Completa el campo «Teléfono».">
+                                    <f:validateLength minimum="7" maximum="30"/>
+                                    <f:validateRegex pattern="^\s*\+?[0-9() \-]*[0-9][0-9() \-]*\s*$"/>
+                                </p:inputText>
                             </div>
                             <div>
                                 <p:outputLabel for="ciudad" value="Ciudad *"/>
                                 <p:inputText id="ciudad" value="#{aPerfilEgresado.perfil.ciudad}"
-                                             maxlength="120"/>
+                                             maxlength="120" required="true" validatorMessage="«Ciudad»: usa letras, acentos, espacios, apóstrofes o guiones. No escribas números." label="Ciudad" requiredMessage="Completa el campo «Ciudad».">
+                                    <f:validateLength maximum="120"/>
+                                    <f:validateRegex pattern="^\s*[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ\u0300-\u036F .’'\-]*\s*$"/>
+                                </p:inputText>
                             </div>
                             <div>
                                 <p:outputLabel for="carrera" value="Carrera *"/>
-                                <p:selectOneMenu id="carrera" value="#{aPerfilEgresado.perfil.carrera}"
-                                                 label="Carrera">
+                                <p:selectOneMenu id="carrera" value="#{aPerfilEgresado.perfil.carrera}" required="true"
+                                                 label="Carrera" requiredMessage="Selecciona una opción para «Carrera».">
                                     <f:selectItem itemLabel="Selecciona..." itemValue="#{null}" noSelectionOption="true"/>
                                     <f:selectItems value="#{aPerfilEgresado.carreras}"/>
                                 </p:selectOneMenu>
@@ -74,14 +85,17 @@
                             <div>
                                 <p:outputLabel for="anioEgreso" value="Año de egreso *"/>
                                 <p:inputText id="anioEgreso" value="#{aPerfilEgresado.perfil.añoEgreso}"
-                                             maxlength="4" label="Año de egreso">
-                                    <f:convertNumber integerOnly="true"/>
+                                             maxlength="4" label="Año de egreso" converterMessage="Escribe un año válido de cuatro dígitos." required="true" validatorMessage="«Año de egreso»: escribe un año entre 1900 y #{aRegistroEgresado.anioActual}." requiredMessage="Completa el campo «Año de egreso».">
+                                    <f:converter converterId="javax.faces.Integer"/>
+                                    <f:validateLongRange minimum="1900" maximum="#{aRegistroEgresado.anioActual}"/>
                                 </p:inputText>
                             </div>
                             <div class="perfil-editor-ancho">
                                 <p:outputLabel for="resumen" value="Resumen profesional"/>
                                 <p:inputTextarea id="resumen" value="#{aPerfilEgresado.perfil.resumen}"
-                                                 rows="4" maxlength="1000" autoResize="false"/>
+                                                 rows="4" maxlength="1000" autoResize="false" label="Resumen profesional" validatorMessage="«Resumen profesional»: escribe hasta 1000 caracteres.">
+                                    <f:validateLength maximum="1000"/>
+                                </p:inputTextarea>
                             </div>
                         </div>
                     </p:panel>
@@ -95,27 +109,33 @@
                                     <div>
                                         <p:outputLabel for="institucion" value="Institución *"/>
                                         <p:inputText id="institucion" value="#{formacion.institucion}" maxlength="255"
-                                                     label="Institución"/>
+                                                     label="Institución" validatorMessage="«Institución»: escribe hasta 255 caracteres.">
+                                            <f:validateLength maximum="255"/>
+                                        </p:inputText>
                                     </div>
                                     <div>
                                         <p:outputLabel for="titulo" value="Título *"/>
                                         <p:inputText id="titulo" value="#{formacion.titulo}" maxlength="255"
-                                                     label="Título"/>
+                                                     label="Título" validatorMessage="«Título»: escribe hasta 255 caracteres.">
+                                            <f:validateLength maximum="255"/>
+                                        </p:inputText>
                                     </div>
                                     <div>
                                         <p:outputLabel for="area" value="Área de estudio"/>
-                                        <p:inputText id="area" value="#{formacion.area}" maxlength="255"/>
+                                        <p:inputText id="area" value="#{formacion.area}" maxlength="255" label="Área de estudio" validatorMessage="«Área de estudio»: escribe hasta 255 caracteres.">
+                                            <f:validateLength maximum="255"/>
+                                        </p:inputText>
                                     </div>
                                     <div>
                                         <p:outputLabel for="inicioFormacion" value="Fecha de inicio *"/>
                                         <p:calendar id="inicioFormacion" value="#{formacion.fechaInicio}"
                                                     pattern="dd/MM/yyyy" navigator="true" yearRange="c-80:c+0"
-                                                    label="Inicio de formación"/>
+                                                    label="Inicio de formación" converterMessage="«Inicio de formación»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026."/>
                                     </div>
                                     <div>
                                         <p:outputLabel for="finFormacion" value="Fecha de fin"/>
                                         <p:calendar id="finFormacion" value="#{formacion.fechaFin}"
-                                                    pattern="dd/MM/yyyy" navigator="true" yearRange="c-80:c+0"/>
+                                                    pattern="dd/MM/yyyy" navigator="true" yearRange="c-80:c+0" converterMessage="«Fecha de fin»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026."/>
                                     </div>
                                 </div>
                                 <p:commandButton value="Quitar formación" icon="ui-icon-trash"
@@ -139,24 +159,28 @@
                                     <div>
                                         <p:outputLabel for="empresa" value="Empresa *"/>
                                         <p:inputText id="empresa" value="#{experiencia.empresa}" maxlength="255"
-                                                     label="Empresa"/>
+                                                     label="Empresa" validatorMessage="«Empresa»: escribe hasta 255 caracteres.">
+                                            <f:validateLength maximum="255"/>
+                                        </p:inputText>
                                     </div>
                                     <div>
                                         <p:outputLabel for="puesto" value="Puesto *"/>
                                         <p:inputText id="puesto" value="#{experiencia.puesto}" maxlength="255"
-                                                     label="Puesto"/>
+                                                     label="Puesto" validatorMessage="«Puesto»: escribe hasta 255 caracteres.">
+                                            <f:validateLength maximum="255"/>
+                                        </p:inputText>
                                     </div>
                                     <div>
                                         <p:outputLabel for="inicioExperiencia" value="Fecha de inicio *"/>
                                         <p:calendar id="inicioExperiencia" value="#{experiencia.fechaInicio}"
                                                     pattern="dd/MM/yyyy" navigator="true" yearRange="c-80:c+0"
-                                                    label="Inicio de experiencia"/>
+                                                    label="Inicio de experiencia" converterMessage="«Inicio de experiencia»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026."/>
                                     </div>
                                     <div>
                                         <p:outputLabel for="finExperiencia" value="Fecha de fin"/>
                                         <p:calendar id="finExperiencia" value="#{experiencia.fechaFin}"
                                                     pattern="dd/MM/yyyy" navigator="true" yearRange="c-80:c+0"
-                                                    disabled="#{experiencia.actual}"/>
+                                                    disabled="#{experiencia.actual}" converterMessage="«Fecha de fin»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026."/>
                                     </div>
                                     <div class="perfil-editor-ancho">
                                         <p:selectBooleanCheckbox id="experienciaActual" value="#{experiencia.actual}">
@@ -167,7 +191,9 @@
                                     <div class="perfil-editor-ancho">
                                         <p:outputLabel for="descripcion" value="Descripción"/>
                                         <p:inputTextarea id="descripcion" value="#{experiencia.descripcion}"
-                                                         rows="3" maxlength="1000" autoResize="false"/>
+                                                         rows="3" maxlength="1000" autoResize="false" label="Descripción" validatorMessage="«Descripción»: escribe hasta 1000 caracteres.">
+                                            <f:validateLength maximum="1000"/>
+                                        </p:inputTextarea>
                                     </div>
                                 </div>
                                 <p:commandButton value="Quitar experiencia" icon="ui-icon-trash"
@@ -189,7 +215,9 @@
                                 <div>
                                     <p:outputLabel for="nombreHabilidad" value="Habilidad *"/>
                                     <p:inputText id="nombreHabilidad" value="#{habilidad.nombre}" maxlength="120"
-                                                 label="Habilidad"/>
+                                                 label="Habilidad" validatorMessage="«Habilidad»: escribe hasta 120 caracteres.">
+                                        <f:validateLength maximum="120"/>
+                                    </p:inputText>
                                 </div>
                                 <div>
                                     <p:outputLabel for="nivelHabilidad" value="Nivel *"/>
@@ -219,13 +247,18 @@
                                 <div>
                                     <p:outputLabel for="nombreEnlace" value="Nombre *"/>
                                     <p:inputText id="nombreEnlace" value="#{enlace.nombre}" maxlength="120"
-                                                 label="Nombre del enlace"/>
+                                                 label="Nombre del enlace" validatorMessage="«Nombre del enlace»: escribe hasta 120 caracteres.">
+                                        <f:validateLength maximum="120"/>
+                                    </p:inputText>
                                 </div>
                                 <div>
                                     <p:outputLabel for="urlEnlace" value="URL *"/>
                                     <p:inputText id="urlEnlace" value="#{enlace.url}" maxlength="500"
                                                  label="URL del portafolio"
-                                                 pt:placeholder="https://ejemplo.com/mi-portafolio"/>
+                                                 pt:placeholder="https://ejemplo.com/mi-portafolio" validatorMessage="Escribe un enlace válido que empiece con https:// o http://.">
+                                        <f:validateLength maximum="500"/>
+                                        <f:validateRegex pattern="^\s*https?://[^\s/@]+(?:/[^\s]*)?(?:[?#][^\s]*)?\s*$"/>
+                                    </p:inputText>
                                 </div>
                                 <p:commandButton value="Quitar enlace" icon="ui-icon-trash"
                                                  action="#{aPerfilEgresado.quitarEnlace(fila.index)}"
@@ -240,7 +273,7 @@
                     </p:panel>
 
                     <div class="perfil-guardar-wrap">
-                    <p:commandButton value="Guardar perfil y enviar a revisión"
+                    <p:commandButton validateClient="true" value="Guardar perfil y enviar a revisión"
                                      action="#{aPerfilEgresado.guardar}"
                                      process="@form" update="@form"
                                      styleClass="portal-pref-guardar perfil-guardar"
@@ -287,7 +320,7 @@
                     </div>
                 </div>
                 <div class="portal-pref-acciones">
-                    <p:commandButton value="Guardar preferencias"
+                    <p:commandButton validateClient="true" value="Guardar preferencias"
                                      action="#{aPreferenciasNotificacion.guardar}"
                                      process="@form"
                                      update="@form :campanaNotifForm:campanaContenido :campanaNotifForm:badgeAvisosWrap"

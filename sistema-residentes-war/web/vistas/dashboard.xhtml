@@ -40,16 +40,16 @@
                             <p:calendar id="desde" value="#{aDashboard.desde}" pattern="dd/MM/yyyy"
                                         navigator="true" required="true" requiredMessage="Selecciona la fecha inicial."
                                         timeZone="#{aDashboard.zonaHoraria}" maxdate="#{aDashboard.hoy}"
-                                        converterMessage="Escribe una fecha inicial válida (dd/mm/aaaa)."/>
+                                        converterMessage="«Desde»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026." label="Desde"/>
                         </div>
                         <div>
                             <p:outputLabel for="hasta" value="Hasta"/>
                             <p:calendar id="hasta" value="#{aDashboard.hasta}" pattern="dd/MM/yyyy"
                                         navigator="true" required="true" requiredMessage="Selecciona la fecha final."
                                         timeZone="#{aDashboard.zonaHoraria}" maxdate="#{aDashboard.hoy}"
-                                        converterMessage="Escribe una fecha final válida (dd/mm/aaaa)."/>
+                                        converterMessage="«Hasta»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026." label="Hasta"/>
                         </div>
-                        <p:commandButton value="Consultar periodo" icon="ui-icon-search"
+                        <p:commandButton validateClient="true" value="Consultar periodo" icon="ui-icon-search"
                                          action="#{aDashboard.consultar}" process="@this desde hasta" update="consultaContenido"
                                          styleClass="accion-principal"/>
                     </div>

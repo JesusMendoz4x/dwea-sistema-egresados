@@ -26,18 +26,20 @@
                     <div class="reporte-filtro">
                         <h:outputLabel for="anioDesde" value="Año de egreso desde"/>
                         <p:inputText id="anioDesde" value="#{aReporteEmpleabilidad.anioDesde}" type="number"
-                                     label="Año de egreso desde" placeholder="Sin límite">
-                            <f:convertNumber integerOnly="true"/>
+                                     label="Año de egreso desde" placeholder="Sin límite" converterMessage="Escribe un año válido de cuatro dígitos." maxlength="4" validatorMessage="«Año de egreso desde»: escribe un año entre 1900 y #{aRegistroEgresado.anioActual + 1}.">
+                            <f:converter converterId="javax.faces.Integer"/>
+                            <f:validateLongRange minimum="1900" maximum="#{aRegistroEgresado.anioActual + 1}"/>
                         </p:inputText>
                     </div>
                     <div class="reporte-filtro">
                         <h:outputLabel for="anioHasta" value="Año de egreso hasta"/>
                         <p:inputText id="anioHasta" value="#{aReporteEmpleabilidad.anioHasta}" type="number"
-                                     label="Año de egreso hasta" placeholder="Sin límite">
-                            <f:convertNumber integerOnly="true"/>
+                                     label="Año de egreso hasta" placeholder="Sin límite" converterMessage="Escribe un año válido de cuatro dígitos." maxlength="4" validatorMessage="«Año de egreso hasta»: escribe un año entre 1900 y #{aRegistroEgresado.anioActual + 1}.">
+                            <f:converter converterId="javax.faces.Integer"/>
+                            <f:validateLongRange minimum="1900" maximum="#{aRegistroEgresado.anioActual + 1}"/>
                         </p:inputText>
                     </div>
-                    <p:commandButton value="Generar reporte" icon="ui-icon-refresh"
+                    <p:commandButton validateClient="true" value="Generar reporte" icon="ui-icon-refresh"
                                      action="#{aReporteEmpleabilidad.generar}" process="@form" update="@form"
                                      styleClass="reporte-generar"/>
                 </div>

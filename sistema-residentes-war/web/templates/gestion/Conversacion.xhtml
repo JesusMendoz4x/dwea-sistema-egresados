@@ -67,7 +67,10 @@
                                 value="#{aConversacion.actual.asunto}"
                                 required="true"
                                 label="Asunto"
-                                maxlength="255"/>
+                                maxlength="255" validatorMessage="«Asunto»: escribe un texto de hasta 255 caracteres que no sea solo espacios." requiredMessage="Completa el campo «Asunto».">
+                                <f:validateLength maximum="255"/>
+                                <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                            </p:inputText>
                         </div>
                     </div>
                 </fieldset>
@@ -80,7 +83,7 @@
                                 id="campo1"
                                 value="#{aConversacion.idUsuario1}"
                                 required="true"
-                                label="Participante 1">
+                                label="Participante 1" requiredMessage="Selecciona una opción para «Participante 1».">
                                 <f:selectItem
                                     itemLabel="Selecciona..."
                                     itemValue="#{null}"
@@ -98,7 +101,7 @@
                                 id="campo2"
                                 value="#{aConversacion.idUsuario2}"
                                 required="true"
-                                label="Participante 2">
+                                label="Participante 2" requiredMessage="Selecciona una opción para «Participante 2».">
                                 <f:selectItem
                                     itemLabel="Selecciona..."
                                     itemValue="#{null}"
@@ -114,7 +117,7 @@
                 </fieldset>
             </div>
             <div class="gestion-actions">
-                <p:commandButton
+                <p:commandButton validateClient="true"
                     styleClass="accion-principal"
                     value="Guardar"
                     action="#{aConversacion.guardar}"

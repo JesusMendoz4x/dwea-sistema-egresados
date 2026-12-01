@@ -18,9 +18,10 @@
                              placeholder="Buscar noticias"
                              pt:type="search"
                              pt:aria-label="Buscar avisos, noticias o eventos por palabras clave"
-                             onkeydown="if (event.key === 'Enter') { event.preventDefault(); return false; }">
+                             onkeydown="if (event.key === 'Enter') { event.preventDefault(); return false; }" maxlength="150" validatorMessage="«Buscar avisos, noticias o eventos por palabras clave»: escribe hasta 150 caracteres.">
                     <p:ajax event="keyup" delay="300" process="@this"
-                            update=":noticiasForm:barraFiltros :noticiasForm:listaContenido"/>
+                    update=":noticiasForm:barraFiltros :noticiasForm:listaContenido"/>
+                    <f:validateLength maximum="150"/>
                 </p:inputText>
             </div>
         </h:form>
@@ -160,8 +161,11 @@
                                                          rows="2"
                                                          maxlength="500"
                                                          autoResize="false"
-                                                         placeholder="Escribe un comentario (máximo 500 caracteres)..."/>
-                                        <p:commandButton value="Comentar"
+                                                         placeholder="Escribe un comentario (máximo 500 caracteres)..." required="true" validatorMessage="«comentario»: escribe un texto de hasta 500 caracteres que no sea solo espacios." label="comentario" requiredMessage="Completa el campo «comentario».">
+                                            <f:validateLength maximum="500"/>
+                                            <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                                        </p:inputTextarea>
+                                        <p:commandButton validateClient="true" value="Comentar"
                                                          action="#{aNoticiasPortal.comentar(pub.idNotificacion)}"
                                                          process="@this textoComentario"
                                                          update=":noticiasForm:listaContenido :noticiasForm:mensajes"
@@ -273,8 +277,11 @@
                                                          rows="2"
                                                          maxlength="500"
                                                          autoResize="false"
-                                                         placeholder="Escribe un comentario sobre este evento (máximo 500 caracteres)..."/>
-                                        <p:commandButton value="Comentar"
+                                                         placeholder="Escribe un comentario sobre este evento (máximo 500 caracteres)..." required="true" validatorMessage="«comentario»: escribe un texto de hasta 500 caracteres que no sea solo espacios." label="comentario" requiredMessage="Completa el campo «comentario».">
+                                            <f:validateLength maximum="500"/>
+                                            <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                                        </p:inputTextarea>
+                                        <p:commandButton validateClient="true" value="Comentar"
                                                          action="#{aNoticiasPortal.comentarEvento(evento.idEvento)}"
                                                          process="@this textoComentarioEvento"
                                                          update=":noticiasForm:listaContenido :noticiasForm:mensajes"

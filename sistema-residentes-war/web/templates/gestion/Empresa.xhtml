@@ -71,31 +71,40 @@
                             value="#{aEmpresa.actual.nombre}"
                             required="true"
                             label="Nombre"
-                            maxlength="255"/>
+                            maxlength="255" validatorMessage="«Nombre»: escribe un texto de hasta 255 caracteres que no sea solo espacios." requiredMessage="Completa el campo «Nombre».">
+                            <f:validateLength maximum="255"/>
+                            <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                        </p:inputText>
                     </div>
                     <div>
                         <h:outputLabel for="sectorEmpresa" value="Sector"/>
                         <p:selectOneMenu id="sectorEmpresa"
                             value="#{aEmpresa.actual.sector}"
                             required="true"
-                            label="Sector">
+                            label="Sector" requiredMessage="Selecciona una opción para «Sector».">
                             <f:selectItem itemLabel="Selecciona un sector" itemValue="#{null}" noSelectionOption="true"/>
                             <f:selectItems value="#{aCatalogos.sectoresEmpresa}"/>
                         </p:selectOneMenu>
                     </div>
                     <div>
                         <h:outputLabel for="ubicacion" value="Ubicación (municipio y estado)"/>
-                        <p:inputText id="ubicacion" value="#{aEmpresa.actual.ubicacion}" maxlength="160"/>
+                        <p:inputText id="ubicacion" value="#{aEmpresa.actual.ubicacion}" maxlength="160" label="Ubicación (municipio y estado)" validatorMessage="«Ubicación (municipio y estado)»: escribe hasta 160 caracteres.">
+                            <f:validateLength maximum="160"/>
+                        </p:inputText>
                     </div>
                     <div>
                         <h:outputLabel for="contacto" value="Correo de contacto"/>
                         <p:inputText id="contacto" type="email" value="#{aEmpresa.actual.contacto}" maxlength="254"
-                                     placeholder="Ej. correo@empresa.mx"/>
+                                     placeholder="Ej. correo@empresa.mx" validatorMessage="Escribe un correo electrónico válido." label="Correo de contacto">
+                            <f:validateLength maximum="254"/>
+                            <f:validateRegex pattern="^\s*[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+\s*$"/>
+                            <p:clientValidator event="blur"/>
+                        </p:inputText>
                     </div>
                 </div>
             </div>
             <div class="gestion-actions">
-                <p:commandButton
+                <p:commandButton validateClient="true"
                     styleClass="accion-principal"
                     value="Guardar"
                     action="#{aEmpresa.guardar}"

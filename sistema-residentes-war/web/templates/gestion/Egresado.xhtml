@@ -316,7 +316,7 @@
                                 id="campo0"
                                 value="#{aEgresado.actual.carrera}"
                                 required="true"
-                                label="Carrera">
+                                label="Carrera" requiredMessage="Selecciona una opción para «Carrera».">
                                 <f:selectItem
                                     itemLabel="Selecciona..."
                                     itemValue="#{null}"
@@ -331,13 +331,15 @@
                                 value="#{aEgresado.actual.añoEgreso}"
                                 required="true"
                                 label="Año de egreso"
-                                maxlength="255"/>
+                                maxlength="4" converterMessage="Escribe un año válido de cuatro dígitos." validatorMessage="«Año de egreso»: escribe un año entre 1900 y #{aRegistroEgresado.anioActual}." requiredMessage="Completa el campo «Año de egreso».">
+                                <f:validateLongRange minimum="1900" maximum="#{aRegistroEgresado.anioActual}"/>
+                            </p:inputText>
                         </div>
                     </div>
                 </fieldset>
             </div>
             <div class="gestion-actions">
-                <p:commandButton
+                <p:commandButton validateClient="true"
                     styleClass="accion-principal"
                     value="Guardar"
                     action="#{aEgresado.guardar}"
@@ -372,8 +374,11 @@
                     required="true"
                     requiredMessage="Escribe el motivo del rechazo."
                     pt:placeholder="Describe qué debe corregir el egresado."
-                    label="Motivo del rechazo"/>
-                <p:commandButton
+                    label="Motivo del rechazo" validatorMessage="«Motivo del rechazo»: escribe un texto de hasta 1000 caracteres que no sea solo espacios.">
+                    <f:validateLength maximum="1000"/>
+                    <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                </p:inputTextarea>
+                <p:commandButton validateClient="true"
                     value="Confirmar rechazo"
                     styleClass="accion-eliminar"
                     action="#{aEgresado.confirmarRechazo}"

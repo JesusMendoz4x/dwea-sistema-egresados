@@ -28,6 +28,7 @@ public class MEvento {
         if (dato.getTitulo() == null || dato.getTitulo().trim().isEmpty() || dato.getFecha() == null || dato.getSede() == null || dato.getSede().trim().isEmpty()) {
             throw new IllegalArgumentException("Completa título, fecha y sede.");
         }
+        FechaPublicacion.validar(dato.getFecha());
         catalogos.validar("tiposEvento", dato.getTipo());
         if (dato.getIdEvento() == null) {
             dao.create(dato);

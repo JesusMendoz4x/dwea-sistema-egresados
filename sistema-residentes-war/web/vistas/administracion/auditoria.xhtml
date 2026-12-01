@@ -50,7 +50,7 @@
                                 pattern="dd/MM/yyyy"
                                 navigator="true"
                                 mask="true"
-                                placeholder="dd/mm/aaaa"/>
+                                placeholder="dd/mm/aaaa" converterMessage="«Desde»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026."/>
                 </div>
 
                 <div class="avisos-filtro-campo">
@@ -60,21 +60,22 @@
                                 pattern="dd/MM/yyyy"
                                 navigator="true"
                                 mask="true"
-                                placeholder="dd/mm/aaaa"/>
+                                placeholder="dd/mm/aaaa" converterMessage="«Hasta»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026."/>
                 </div>
 
                 <div class="avisos-filtro-campo">
                     <h:outputLabel for="filtroTexto" value="Buscar en acción o detalle"/>
                     <p:inputText id="filtroTexto"
                                  value="#{aAuditoria.filtroTexto}"
-                                 placeholder="Ej. aprobación, rol, vacante...">
+                                 placeholder="Ej. aprobación, rol, vacante..." maxlength="150" label="Buscar en acción o detalle" validatorMessage="«Buscar en acción o detalle»: escribe hasta 150 caracteres.">
                         <p:ajax event="keyup" delay="250" process="@this"
-                                update=":auditoriaForm:tablaAuditoria :auditoriaForm:resumenConteo"/>
+                        update=":auditoriaForm:tablaAuditoria :auditoriaForm:resumenConteo"/>
+                        <f:validateLength maximum="150"/>
                     </p:inputText>
                 </div>
 
                 <div class="avisos-filtro-acciones auditoria-filtro-botones">
-                    <p:commandButton value="Filtrar"
+                    <p:commandButton validateClient="true" value="Filtrar"
                                      icon="ui-icon-search"
                                      styleClass="accion-principal"
                                      action="#{aAuditoria.aplicarFiltros}"

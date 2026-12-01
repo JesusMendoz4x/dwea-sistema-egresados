@@ -24,8 +24,9 @@
                     <h:panelGroup layout="block" rendered="#{aChat.esDirectivo}" styleClass="chat-contactos-filtros" id="filtrosContactos">
                         <p:inputText id="filtroContactoNombre"
                                      value="#{aChat.filtroContactoNombre}"
-                                     placeholder="Buscar por nombre o correo">
+                                     placeholder="Buscar por nombre o correo" maxlength="150" label="búsqueda por nombre o correo" validatorMessage="«búsqueda por nombre o correo»: escribe hasta 150 caracteres.">
                             <p:ajax event="keyup" delay="250" process="@this" update=":gestionChat:listaContactos"/>
+                            <f:validateLength maximum="150"/>
                         </p:inputText>
                         <p:selectOneMenu id="filtroContactoCarrera" value="#{aChat.filtroContactoCarrera}">
                             <f:selectItem itemLabel="Todas las carreras" itemValue=""/>
@@ -70,8 +71,9 @@
 
             <h:panelGroup id="panelBusquedaChat" layout="block">
                 <h:panelGroup layout="block" rendered="#{not aChat.vistaContactos}" styleClass="chat-busqueda">
-                    <p:inputText id="busqueda" value="#{aChat.busqueda}" placeholder="Buscar conversación">
+                    <p:inputText id="busqueda" value="#{aChat.busqueda}" placeholder="Buscar conversación" maxlength="255" label="búsqueda de conversaciones" validatorMessage="«búsqueda de conversaciones»: escribe hasta 255 caracteres.">
                         <p:ajax event="keyup" delay="300" process="@this" update=":gestionChat:listaConversaciones"/>
+                        <f:validateLength maximum="255"/>
                     </p:inputText>
                 </h:panelGroup>
             </h:panelGroup>
@@ -139,8 +141,11 @@
                 <h:panelGroup layout="block" rendered="#{aChat.puedeEnviar}">
                     <h:outputLabel for="contenido" value="Tu mensaje" styleClass="chat-etiqueta"/>
                     <div class="chat-redaccion">
-                        <p:inputTextarea id="contenido" value="#{aChat.contenido}" rows="2" autoResize="false" maxlength="1000" required="true" requiredMessage="Escribe un mensaje antes de enviar." label="Mensaje" placeholder="Escribe un mensaje…" onkeydown="return Chat.teclado(event)"/>
-                        <p:commandButton id="enviar" value="Enviar" icon="ui-icon-arrowthick-1-e" styleClass="chat-enviar" action="#{aChat.enviar}" process="@this contenido" update=":gestionChat:listaConversaciones :gestionChat:cabecera :gestionChat:mensajes :gestionChat:compositor :gestionChat:errores" oncomplete="if (!args.validationFailed) Chat.irAlFinal()"/>
+                        <p:inputTextarea id="contenido" value="#{aChat.contenido}" rows="2" autoResize="false" maxlength="1000" required="true" requiredMessage="Escribe un mensaje antes de enviar." label="Mensaje" placeholder="Escribe un mensaje…" onkeydown="return Chat.teclado(event)" validatorMessage="«Mensaje»: escribe un texto de hasta 1000 caracteres que no sea solo espacios.">
+                            <f:validateLength maximum="1000"/>
+                            <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                        </p:inputTextarea>
+                        <p:commandButton validateClient="true" id="enviar" value="Enviar" icon="ui-icon-arrowthick-1-e" styleClass="chat-enviar" action="#{aChat.enviar}" process="@this contenido" update=":gestionChat:listaConversaciones :gestionChat:cabecera :gestionChat:mensajes :gestionChat:compositor :gestionChat:errores" oncomplete="if (!args.validationFailed) Chat.irAlFinal()"/>
                     </div>
                     <p class="chat-ayuda">Ctrl + Enter para enviar · Hasta 1000 caracteres</p>
                 </h:panelGroup>

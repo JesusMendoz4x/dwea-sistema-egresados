@@ -29,20 +29,28 @@
                         <div class="login-field registro-ancho">
                             <h:outputLabel for="nombre" value="Nombre completo"/>
                             <p:inputText id="nombre" value="#{aRegistroEgresado.nombre}" required="true"
-                                         requiredMessage="Escribe tu nombre completo." maxlength="255" pt:autocomplete="name"/>
+                                         requiredMessage="Escribe tu nombre completo." maxlength="255" pt:autocomplete="name" validatorMessage="«Nombre completo»: usa letras, acentos, espacios, apóstrofes o guiones. No escribas números." label="Nombre completo">
+                                <f:validateLength maximum="255"/>
+                                <f:validateRegex pattern="^\s*[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ\u0300-\u036F .’'\-]*\s*$"/>
+                                <p:clientValidator event="blur"/>
+                            </p:inputText>
                             <p:message for="nombre"/>
                         </div>
                         <div class="login-field registro-ancho">
                             <h:outputLabel for="correo" value="Correo electrónico"/>
                             <p:inputText id="correo" value="#{aRegistroEgresado.correo}" required="true"
                                          requiredMessage="Escribe tu correo electrónico." maxlength="255"
-                                         pt:inputmode="email" pt:autocomplete="email" placeholder="nombre@correo.com"/>
+                                         pt:inputmode="email" pt:autocomplete="email" placeholder="nombre@correo.com" validatorMessage="Escribe un correo electrónico válido." label="Correo electrónico">
+                                <f:validateLength maximum="255"/>
+                                <f:validateRegex pattern="^\s*[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+\s*$"/>
+                                <p:clientValidator event="blur"/>
+                            </p:inputText>
                             <p:message for="correo"/>
                         </div>
                         <div class="login-field">
                             <h:outputLabel for="carrera" value="Carrera"/>
                             <p:selectOneMenu id="carrera" value="#{aRegistroEgresado.carrera}" required="true"
-                                             requiredMessage="Selecciona tu carrera." styleClass="registro-carrera">
+                                             requiredMessage="Selecciona tu carrera." styleClass="registro-carrera" label="Carrera">
                                 <f:selectItem itemLabel="Selecciona tu carrera" itemValue="#{null}" noSelectionOption="true"/>
                                 <f:selectItems value="#{aRegistroEgresado.carreras}"/>
                             </p:selectOneMenu>
@@ -52,7 +60,7 @@
                             <h:outputLabel for="anio" value="Año de egreso"/>
                             <p:inputText id="anio" value="#{aRegistroEgresado.anio}" required="true"
                                          requiredMessage="Escribe tu año de egreso." maxlength="4" pt:inputmode="numeric"
-                                         converterMessage="Escribe un año de egreso válido." placeholder="Ej. 2025">
+                                         converterMessage="Escribe un año válido de cuatro dígitos." placeholder="Ej. 2025" validatorMessage="«Año de egreso»: escribe un año entre 1900 y #{aRegistroEgresado.anioActual}." label="Año de egreso">
                                 <f:validateLongRange minimum="1900" maximum="#{aRegistroEgresado.anioActual}"/>
                             </p:inputText>
                             <p:message for="anio"/>
@@ -62,7 +70,9 @@
                             <div class="login-password">
                                 <p:password id="clave" value="#{aRegistroEgresado.clave}" required="true"
                                             requiredMessage="Escribe tu contraseña." maxlength="128" redisplay="false"
-                                            pt:autocomplete="new-password"/>
+                                            pt:autocomplete="new-password" validatorMessage="La contraseña debe tener entre 10 y 128 caracteres." label="Contraseña">
+                                    <f:validateLength minimum="10" maximum="128"/>
+                                </p:password>
                                 <button class="login-password-toggle" type="button" aria-controls="registro:clave"
                                         aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
                             </div>
@@ -74,14 +84,16 @@
                             <div class="login-password">
                                 <p:password id="confirmacion" value="#{aRegistroEgresado.confirmacion}" required="true"
                                             requiredMessage="Confirma tu contraseña." maxlength="128" redisplay="false"
-                                            pt:autocomplete="new-password"/>
+                                            pt:autocomplete="new-password" validatorMessage="La contraseña debe tener entre 10 y 128 caracteres." label="Confirmar contraseña">
+                                    <f:validateLength minimum="10" maximum="128"/>
+                                </p:password>
                                 <button class="login-password-toggle" type="button" aria-controls="registro:confirmacion"
                                         aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
                             </div>
                             <p:message for="confirmacion"/>
                         </div>
                     </div>
-                    <p:commandButton value="Crear mi cuenta" action="#{aRegistroEgresado.registrar}"
+                    <p:commandButton validateClient="true" value="Crear mi cuenta" action="#{aRegistroEgresado.registrar}"
                                      ajax="false" styleClass="login-button"/>
                 </h:form>
                 <p class="login-registro-enlace">¿Ya tienes cuenta? <h:link value="Iniciar sesión" outcome="/login"/></p>

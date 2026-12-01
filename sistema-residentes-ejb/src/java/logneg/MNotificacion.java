@@ -308,6 +308,7 @@ public class MNotificacion {
                 ? catalogos.consultar("carreras")
                 : Collections.emptyList();
         validarPublicacion(dato, idUsuario, carreras);
+        FechaPublicacion.validar(dato.getFechaEmision());
 
         if (ALCANCE_INDIVIDUAL.equals(dato.getAlcance())) {
             Usuario refidUsuario = daoUsuario.find(idUsuario);

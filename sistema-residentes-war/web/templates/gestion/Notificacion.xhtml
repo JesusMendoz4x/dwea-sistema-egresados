@@ -46,8 +46,9 @@
                 <p:inputText
                     id="filtroTexto"
                     value="#{aNotificacion.filtroTexto}"
-                    placeholder="Título, contenido o destinatario">
+                    placeholder="Título, contenido o destinatario" maxlength="150" label="Buscar" validatorMessage="«Buscar»: escribe hasta 150 caracteres.">
                     <p:ajax event="keyup" delay="250" process="filtrosAvisos" update="registros"/>
+                    <f:validateLength maximum="150"/>
                 </p:inputText>
             </div>
             <div class="avisos-filtro-acciones">
@@ -133,7 +134,7 @@
                                 id="campoTipo"
                                 value="#{aNotificacion.actual.tipo}"
                                 required="true"
-                                label="Tipo">
+                                label="Tipo" requiredMessage="Selecciona una opción para «Tipo».">
                                 <f:selectItems value="#{aNotificacion.tipos}"/>
                             </p:selectOneMenu>
                         </div>
@@ -143,7 +144,7 @@
                                 id="campoAlcance"
                                 value="#{aNotificacion.actual.alcance}"
                                 required="true"
-                                label="Alcance">
+                                label="Alcance" requiredMessage="Selecciona una opción para «Alcance».">
                                 <f:selectItem itemLabel="Todos los egresados" itemValue="Todos"/>
                                 <f:selectItem itemLabel="Por carrera" itemValue="Carrera"/>
                                 <f:selectItem itemLabel="Individual" itemValue="Individual"/>
@@ -157,7 +158,7 @@
                                     id="campo2"
                                     value="#{aNotificacion.idUsuario}"
                                     required="true"
-                                    label="Destinatario">
+                                    label="Destinatario" requiredMessage="Selecciona una opción para «Destinatario».">
                                     <f:selectItem
                                         itemLabel="Selecciona..."
                                         itemValue="#{null}"
@@ -175,7 +176,7 @@
                                     id="campoCarrera"
                                     value="#{aNotificacion.actual.carrera}"
                                     required="true"
-                                    label="Carrera destinataria">
+                                    label="Carrera destinataria" requiredMessage="Selecciona una opción para «Carrera destinataria».">
                                     <f:selectItem
                                         itemLabel="Selecciona una carrera..."
                                         itemValue="#{null}"
@@ -196,7 +197,11 @@
                                 value="#{aNotificacion.actual.fechaEmision}"
                                 pattern="dd/MM/yyyy"
                                 navigator="true"
-                                label="Fecha de publicación"/>
+                                label="Fecha de publicación" converterMessage="«Fecha de publicación»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026."
+                                mindate="#{aFechaPublicacion.minima}"
+                                timeZone="#{aFechaPublicacion.zona}"
+                                validator="#{aFechaPublicacion.validar}"/>
+                            <p:message for="campoFecha"/>
                         </div>
                     </div>
                 </fieldset>
@@ -210,7 +215,10 @@
                                 value="#{aNotificacion.actual.titulo}"
                                 required="true"
                                 label="Título"
-                                maxlength="255"/>
+                                maxlength="255" validatorMessage="«Título»: escribe un texto de hasta 255 caracteres que no sea solo espacios." requiredMessage="Completa el campo «Título».">
+                                <f:validateLength maximum="255"/>
+                                <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                            </p:inputText>
                         </div>
                         <div>
                             <h:outputLabel for="campo1" value="Contenido"/>
@@ -221,13 +229,16 @@
                                 label="Contenido"
                                 rows="4"
                                 maxlength="1000"
-                                autoResize="false"/>
+                                autoResize="false" validatorMessage="«Contenido»: escribe un texto de hasta 1000 caracteres que no sea solo espacios." requiredMessage="Completa el campo «Contenido».">
+                                <f:validateLength maximum="1000"/>
+                                <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                            </p:inputTextarea>
                         </div>
                     </div>
                 </fieldset>
             </div>
             <div class="gestion-actions">
-                <p:commandButton
+                <p:commandButton validateClient="true"
                     styleClass="accion-principal"
                     value="Publicar / Guardar"
                     action="#{aNotificacion.guardar}"
