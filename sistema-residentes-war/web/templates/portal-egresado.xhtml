@@ -12,6 +12,9 @@
     <ui:insert name="estilosVista"/>
     <link rel="stylesheet" href="#{request.contextPath}/resource/css/portal-egresado.css?v=comentarios-3"/>
         <link rel="stylesheet" href="#{request.contextPath}/resource/css/tarjeta-vacante.css"/>
+    <ui:fragment rendered="#{header['user-agent'].contains('PortalEgresadosFlutter')}">
+        <link rel="stylesheet" href="#{request.contextPath}/resource/css/portal-movil.css"/>
+    </ui:fragment>
 </h:head>
 <h:body>
     <ui:param name="portalEnMensajeria" value="#{view.viewId eq '/vistas/egresado/mensajeria.xhtml'}"/>

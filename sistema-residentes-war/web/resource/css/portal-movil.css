@@ -1,0 +1,11 @@
+/* Flutter ya muestra estas secciones en la barra inferior. */
+.portal-egresados-header .barra-navegacion,
+.portal-egresados-header .portal-logos-institucionales {
+    display: none;
+}
+
+.portal-egresados-header .barra-contenido,
+.portal-egresados-header .barra-utilidades {
+    min-width: 0;
+    width: 100%;
+}

@@ -21,3 +21,7 @@ Copia `sistema-residentes-ejb/src/conf/correo.properties.example` como
 `correo.properties`, completa tu copia local y ejecuta Clean and Build → Run.
 Git ignora el archivo local para proteger las credenciales.
 Consulta [la configuración de Gmail](docs/correo-gmail.md).
+
+## Portal móvil para Android
+
+El proyecto Flutter está en [movil/](movil/README.md) y utiliza el portal de egresados desplegado en Payara.
