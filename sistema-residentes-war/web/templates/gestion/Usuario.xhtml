@@ -53,7 +53,8 @@
                         action="#{aUsuario.eliminar(fila)}"
                         process="@this"
                         update="@form"
-                        onclick="if (!confirm('¿Eliminar este usuario?')) return false;"
+                        onclick="if (!confirm('¿Eliminar este usuario?'))
+                                    return false;"
                         icon="ui-icon-trash"/>
                 </p:column>
             </p:dataTable>
@@ -164,11 +165,11 @@
                                                 <f:validateLength maximum="255"/>
                                             </p:inputText>
                                             <p:commandButton validateClient="true"
-                                                value="Agregar"
-                                                action="#{aUsuario.agregarCarrera}"
-                                                process="panelNuevaCarrera"
-                                                update="campoCarrera panelNuevaCarrera mensajes"
-                                                icon="ui-icon-plus"/>
+                                                             value="Agregar"
+                                                             action="#{aUsuario.agregarCarrera}"
+                                                             process="panelNuevaCarrera"
+                                                             update="campoCarrera panelNuevaCarrera mensajes"
+                                                             icon="ui-icon-plus"/>
                                         </h:panelGroup>
                                     </h:panelGroup>
                                 </div>
@@ -208,11 +209,11 @@
             </div>
             <div class="gestion-actions">
                 <p:commandButton validateClient="true"
-                    styleClass="accion-principal"
-                    value="Guardar"
-                    action="#{aUsuario.guardar}"
-                    process="@form"
-                    update="@form"/>
+                                 styleClass="accion-principal"
+                                 value="Guardar"
+                                 action="#{aUsuario.guardar}"
+                                 process="@form"
+                                 update="@form"/>
                 <p:commandButton
                     value="Nuevo / cancelar edición"
                     action="#{aUsuario.nuevo}"

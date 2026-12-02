@@ -18,9 +18,12 @@
                              placeholder="Buscar noticias"
                              pt:type="search"
                              pt:aria-label="Buscar avisos, noticias o eventos por palabras clave"
-                             onkeydown="if (event.key === 'Enter') { event.preventDefault(); return false; }" maxlength="150" validatorMessage="«Buscar avisos, noticias o eventos por palabras clave»: escribe hasta 150 caracteres.">
+                             onkeydown="if (event.key === 'Enter') {
+                                         event.preventDefault();
+                                         return false;
+                                     }" maxlength="150" validatorMessage="«Buscar avisos, noticias o eventos por palabras clave»: escribe hasta 150 caracteres.">
                     <p:ajax event="keyup" delay="300" process="@this"
-                    update=":noticiasForm:barraFiltros :noticiasForm:listaContenido"/>
+                            update=":noticiasForm:barraFiltros :noticiasForm:listaContenido"/>
                     <f:validateLength maximum="150"/>
                 </p:inputText>
             </div>
@@ -64,8 +67,8 @@
                     <h:panelGroup layout="block" styleClass="noticias-vacio"
                                   rendered="#{not aNoticiasPortal.errorPublicaciones and empty aNoticiasPortal.publicacionesFiltradas}">
                         <h:outputText value="#{aNoticiasPortal.hayFiltroActivo
-                            ? 'No se encontraron noticias o logros que coincidan con tu búsqueda.'
-                            : 'Por el momento no hay noticias o logros institucionales.'}"/>
+                                               ? 'No se encontraron noticias o logros que coincidan con tu búsqueda.'
+                                               : 'Por el momento no hay noticias o logros institucionales.'}"/>
                     </h:panelGroup>
 
                     <ui:repeat value="#{aNoticiasPortal.publicacionesFiltradas}" var="pub">
@@ -185,8 +188,8 @@
                     <h:panelGroup layout="block" styleClass="noticias-vacio"
                                   rendered="#{not aNoticiasPortal.errorEventos and empty aNoticiasPortal.eventosFiltrados}">
                         <h:outputText value="#{not empty aNoticiasPortal.busqueda
-                            ? 'No hay eventos próximos que coincidan con tu búsqueda.'
-                            : 'Por el momento no hay eventos próximos.'}"/>
+                                               ? 'No hay eventos próximos que coincidan con tu búsqueda.'
+                                               : 'Por el momento no hay eventos próximos.'}"/>
                     </h:panelGroup>
                     <ui:repeat value="#{aNoticiasPortal.eventosFiltrados}" var="evento">
                         <article class="vacante">

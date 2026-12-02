@@ -11,16 +11,21 @@ import modelo.Egresado;
 import modelo.Usuario;
 
 /**
- * Validación de registros y perfiles de egresados por parte del directivo (HU5).
+ * Validación de registros y perfiles de egresados por parte del directivo
+ * (HU5).
  */
 @Stateless
 @LocalBean
 public class MValidacionEgresado {
 
-    @EJB private EgresadoFacade egresados;
-    @EJB private UsuarioFacade usuarios;
-    @EJB private MNotificacion notificaciones;
-    @EJB private EnvioValidacion correo;
+    @EJB
+    private EgresadoFacade egresados;
+    @EJB
+    private UsuarioFacade usuarios;
+    @EJB
+    private MNotificacion notificaciones;
+    @EJB
+    private EnvioValidacion correo;
 
     public List<Egresado> pendientesRegistro() {
         return egresados.consultarPendientesRegistro();

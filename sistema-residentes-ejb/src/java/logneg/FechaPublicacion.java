@@ -4,8 +4,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Date;
 
-/** Día local que se aplica a las fechas de publicación. */
+/**
+ * Día local que se aplica a las fechas de publicación.
+ */
 public final class FechaPublicacion {
+
     public static final String MENSAJE = "Selecciona una fecha de hoy o posterior.";
 
     private FechaPublicacion() {

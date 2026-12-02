@@ -50,7 +50,8 @@
                         action="#{aConversacion.eliminar(fila)}"
                         process="@this"
                         update="@form"
-                        onclick="if (!confirm('¿Eliminar este registro?')) return false;"
+                        onclick="if (!confirm('¿Eliminar este registro?'))
+                                    return false;"
                         icon="ui-icon-trash"/>
                 </p:column>
             </p:dataTable>
@@ -118,11 +119,11 @@
             </div>
             <div class="gestion-actions">
                 <p:commandButton validateClient="true"
-                    styleClass="accion-principal"
-                    value="Guardar"
-                    action="#{aConversacion.guardar}"
-                    process="@form"
-                    update="@form"/>
+                                 styleClass="accion-principal"
+                                 value="Guardar"
+                                 action="#{aConversacion.guardar}"
+                                 process="@form"
+                                 update="@form"/>
                 <p:commandButton
                     value="Nuevo / cancelar edición"
                     action="#{aConversacion.nuevo}"

@@ -13,11 +13,22 @@
     line-height: 1.25;
 }
 
-.vacante h4 { margin: 16px 0 4px; }
-.vacante p { margin: 0 0 8px; }
-.vacante p:last-child { margin-bottom: 0; }
-.empresa { color: #506476; font-weight: 650; }
-.detalle { white-space: pre-wrap; }
+.vacante h4 {
+    margin: 16px 0 4px;
+}
+.vacante p {
+    margin: 0 0 8px;
+}
+.vacante p:last-child {
+    margin-bottom: 0;
+}
+.empresa {
+    color: #506476;
+    font-weight: 650;
+}
+.detalle {
+    white-space: pre-wrap;
+}
 
 .feed-vacante {
     color: #111;
@@ -148,7 +159,9 @@
 }
 
 @media (max-width: 560px) {
-    .feed-vacante-cuerpo { grid-template-columns: minmax(0, 1fr); }
+    .feed-vacante-cuerpo {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .feed-vacante-descripcion {
@@ -190,5 +203,9 @@
     font-size: .9rem;
 }
 
-.feed-vacante-condiciones dt { font-weight: 650; }
-.feed-vacante-condiciones dd { margin: 0; }
+.feed-vacante-condiciones dt {
+    font-weight: 650;
+}
+.feed-vacante-condiciones dd {
+    margin: 0;
+}

@@ -25,7 +25,8 @@
                 var titulo = jQuery(this);
                 var abierto = titulo.hasClass('ui-state-active');
                 titulo.attr('aria-expanded', abierto);
-                if (abierto) visibles.push(claveSeccion(titulo.next()));
+                if (abierto)
+                    visibles.push(claveSeccion(titulo.next()));
             });
             window.sessionStorage.setItem(claveEstado, visibles.join(','));
         };
@@ -70,12 +71,15 @@
         var contenido = document.querySelector('.page-content');
         var elegidas = new Map();
         function clave(fila) {
-            return Array.from(fila.classList).find(function (c) { return /^registro-\d+$/.test(c); });
+            return Array.from(fila.classList).find(function (c) {
+                return /^registro-\d+$/.test(c);
+            });
         }
         function preparar() {
             contenido.querySelectorAll('.ui-datatable-data > tr').forEach(function (fila) {
                 var id = clave(fila);
-                if (!id) return;
+                if (!id)
+                    return;
                 fila.tabIndex = 0;
                 var activa = elegidas.get(fila.closest('.ui-datatable').id) === id;
                 fila.classList.toggle('fila-elegida', activa);
@@ -84,9 +88,11 @@
         }
         function elegir(evento) {
             var fila = evento.target.closest('.ui-datatable-data > tr');
-            if (!fila || !clave(fila)) return;
+            if (!fila || !clave(fila))
+                return;
             if (evento.type === 'keydown') {
-                if (evento.target !== fila || !['Enter', ' '].includes(evento.key)) return;
+                if (evento.target !== fila || !['Enter', ' '].includes(evento.key))
+                    return;
                 evento.preventDefault();
             }
             elegidas.set(fila.closest('.ui-datatable').id, clave(fila));
@@ -96,8 +102,10 @@
         contenido.addEventListener('keydown', elegir);
         preparar();
         if (contenido.querySelector('.ui-datatable')) {
-            new MutationObserver(preparar).observe(contenido, {childList:true, subtree:true});
+            new MutationObserver(preparar).observe(contenido, {childList: true, subtree: true});
         }
     }
-    jQuery(function () { window.setTimeout(iniciar, 0); });
+    jQuery(function () {
+        window.setTimeout(iniciar, 0);
+    });
 }());

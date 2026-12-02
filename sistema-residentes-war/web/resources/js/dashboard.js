@@ -6,7 +6,8 @@
         pendiente = setTimeout(() => {
             ['dashboardPublicaciones', 'dashboardAlcance', 'dashboardRegistros', 'dashboardModalidades'].forEach(nombre => {
                 const widget = window.PrimeFaces && PrimeFaces.widgets[nombre];
-                if (widget && widget.plot && widget.jq.is(':visible')) widget.plot.replot();
+                if (widget && widget.plot && widget.jq.is(':visible'))
+                    widget.plot.replot();
             });
         }, 180);
     });

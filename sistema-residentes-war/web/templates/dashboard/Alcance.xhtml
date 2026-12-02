@@ -2,23 +2,23 @@
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:p="http://primefaces.org/ui">
-<h:panelGroup layout="block" rendered="#{not empty aDashboard.periodo}">
-    <div class="dashboard-indicador dashboard-indicador-alcance"><span>Personas alcanzadas</span><strong>#{aDashboard.alcanceDisponible ? aDashboard.alcance.egresadosAlcanzados : '—'}</strong><small>Cada egresado se cuenta una sola vez, aunque vea varias vacantes.</small></div>
-                    <section class="dashboard-grafica" aria-labelledby="tituloAlcance">
-                        <h3 id="tituloAlcance">Personas que vieron vacantes</h3>
-                        <h:panelGroup rendered="#{aDashboard.alcanceDisponible}" layout="block">
-                            <p:chart type="line" widgetVar="dashboardAlcance" model="#{aDashboard.alcanceGrafica}" style="height:300px"/>
-                            <p class="dashboard-nota">Personas distintas por #{aDashboard.periodo.mensual ? 'mes' : 'día'}. Un egresado puede aparecer en varios puntos de la gráfica.</p>
-                            <h:panelGroup rendered="#{aDashboard.alcance.visualizaciones eq 0}">
-                                <p class="dashboard-nota">Todavía no hay visualizaciones registradas para estas fechas.</p>
-                            </h:panelGroup>
-                        </h:panelGroup>
-                        <h:panelGroup rendered="#{not aDashboard.alcanceDisponible}" layout="block" styleClass="dashboard-sin-medicion">
-                            <span class="ui-icon ui-icon-info" aria-hidden="true"></span>
-                            <h4>Alcance no disponible</h4>
-                            <p>Verifica que se haya aplicado la migración 002 y que la base de datos esté disponible.</p>
-                        </h:panelGroup>
-                    </section><p class="dashboard-nota">La medición comienza al activar esta función; no hay visualizaciones históricas anteriores. La vista previa administrativa no cuenta.</p>
-</h:panelGroup>
-<h:panelGroup rendered="#{empty aDashboard.periodo}"><p role="alert">No se pudo cargar el periodo. Vuelve a consultarlo.</p></h:panelGroup>
+    <h:panelGroup layout="block" rendered="#{not empty aDashboard.periodo}">
+        <div class="dashboard-indicador dashboard-indicador-alcance"><span>Personas alcanzadas</span><strong>#{aDashboard.alcanceDisponible ? aDashboard.alcance.egresadosAlcanzados : '—'}</strong><small>Cada egresado se cuenta una sola vez, aunque vea varias vacantes.</small></div>
+        <section class="dashboard-grafica" aria-labelledby="tituloAlcance">
+            <h3 id="tituloAlcance">Personas que vieron vacantes</h3>
+            <h:panelGroup rendered="#{aDashboard.alcanceDisponible}" layout="block">
+                <p:chart type="line" widgetVar="dashboardAlcance" model="#{aDashboard.alcanceGrafica}" style="height:300px"/>
+                <p class="dashboard-nota">Personas distintas por #{aDashboard.periodo.mensual ? 'mes' : 'día'}. Un egresado puede aparecer en varios puntos de la gráfica.</p>
+                <h:panelGroup rendered="#{aDashboard.alcance.visualizaciones eq 0}">
+                    <p class="dashboard-nota">Todavía no hay visualizaciones registradas para estas fechas.</p>
+                </h:panelGroup>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{not aDashboard.alcanceDisponible}" layout="block" styleClass="dashboard-sin-medicion">
+                <span class="ui-icon ui-icon-info" aria-hidden="true"></span>
+                <h4>Alcance no disponible</h4>
+                <p>Verifica que se haya aplicado la migración 002 y que la base de datos esté disponible.</p>
+            </h:panelGroup>
+        </section><p class="dashboard-nota">La medición comienza al activar esta función; no hay visualizaciones históricas anteriores. La vista previa administrativa no cuenta.</p>
+    </h:panelGroup>
+    <h:panelGroup rendered="#{empty aDashboard.periodo}"><p role="alert">No se pudo cargar el periodo. Vuelve a consultarlo.</p></h:panelGroup>
 </ui:composition>

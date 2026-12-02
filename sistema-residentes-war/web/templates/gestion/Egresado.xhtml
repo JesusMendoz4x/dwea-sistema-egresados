@@ -277,7 +277,8 @@
                         process="@this"
                         update="@form"
                         resetValues="true"
-                        onclick="if (!confirm('¿Eliminar este registro de la base de datos?')) return false;"
+                        onclick="if (!confirm('¿Eliminar este registro de la base de datos?'))
+                                    return false;"
                         icon="ui-icon-trash"/>
                 </p:column>
             </p:dataTable>
@@ -340,11 +341,11 @@
             </div>
             <div class="gestion-actions">
                 <p:commandButton validateClient="true"
-                    styleClass="accion-principal"
-                    value="Guardar"
-                    action="#{aEgresado.guardar}"
-                    process="@form"
-                    update="@form"/>
+                                 styleClass="accion-principal"
+                                 value="Guardar"
+                                 action="#{aEgresado.guardar}"
+                                 process="@form"
+                                 update="@form"/>
                 <p:commandButton
                     value="Nuevo / cancelar edición"
                     action="#{aEgresado.nuevo}"
@@ -363,8 +364,8 @@
             <div style="display:flex; flex-direction:column; gap:12px; min-width:320px;">
                 <p>
                     <h:outputText value="#{aEgresado.rechazoPerfil
-                        ? 'Explica al egresado por qué rechazas su perfil profesional.'
-                        : 'Explica al egresado por qué rechazas su registro.'}"/>
+                                           ? 'Explica al egresado por qué rechazas su perfil profesional.'
+                                           : 'Explica al egresado por qué rechazas su registro.'}"/>
                 </p>
                 <p:inputTextarea
                     id="comentarioRevision"
@@ -379,12 +380,12 @@
                     <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
                 </p:inputTextarea>
                 <p:commandButton validateClient="true"
-                    value="Confirmar rechazo"
-                    styleClass="accion-eliminar"
-                    action="#{aEgresado.confirmarRechazo}"
-                    process="@this comentarioRevision"
-                    update="@form"
-                    oncomplete="if (!args.validationFailed) PF('dlgRechazo').hide()"/>
+                                 value="Confirmar rechazo"
+                                 styleClass="accion-eliminar"
+                                 action="#{aEgresado.confirmarRechazo}"
+                                 process="@this comentarioRevision"
+                                 update="@form"
+                                 oncomplete="if (!args.validationFailed) PF('dlgRechazo').hide()"/>
             </div>
         </p:dialog>
     </h:form>

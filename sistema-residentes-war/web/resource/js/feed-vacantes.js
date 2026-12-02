@@ -1,12 +1,14 @@
 (() => {
     const listado = document.getElementById('feedVacantes');
-    if (!listado) return;
+    if (!listado)
+        return;
     const dialogo = document.getElementById('feedImagenDialogo');
     if (dialogo && typeof dialogo.showModal === 'function') {
         const contenedor = dialogo.querySelector('.feed-imagen-completa');
         listado.addEventListener('click', evento => {
             const enlace = evento.target.closest('.feed-vacante-marco');
-            if (!enlace || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+            if (!enlace || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey)
+                return;
             evento.preventDefault();
 
             const imagen = new Image();
@@ -19,7 +21,8 @@
     }
 
     const tarjetas = [...listado.querySelectorAll('[data-vacante]')];
-    if (tarjetas.length === 0) return;
+    if (tarjetas.length === 0)
+        return;
 
     // La interfaz solo detecta visibilidad; Java valida y guarda la medición.
     if ('IntersectionObserver' in window && typeof window.registrarAlcanceVacantes === 'function') {
@@ -31,9 +34,11 @@
                 const tarjeta = entrada.target;
                 clearTimeout(temporizadores.get(tarjeta));
                 temporizadores.delete(tarjeta);
-                if (!entrada.isIntersecting || entrada.intersectionRatio < .25 || document.hidden) continue;
+                if (!entrada.isIntersecting || entrada.intersectionRatio < .25 || document.hidden)
+                    continue;
                 temporizadores.set(tarjeta, setTimeout(() => {
-                    if (document.hidden) return;
+                    if (document.hidden)
+                        return;
                     pendientes.add(tarjeta.dataset.vacante);
                     observador.unobserve(tarjeta);
                     clearTimeout(envio);
@@ -51,10 +56,11 @@
         document.addEventListener('visibilitychange', () => {
             temporizadores.forEach(clearTimeout);
             temporizadores.clear();
-            if (!document.hidden) tarjetas.forEach(tarjeta => {
-                observador.unobserve(tarjeta);
-                observador.observe(tarjeta);
-            });
+            if (!document.hidden)
+                tarjetas.forEach(tarjeta => {
+                    observador.unobserve(tarjeta);
+                    observador.observe(tarjeta);
+                });
         });
     }
 
@@ -95,7 +101,8 @@
         for (const entrada of entradas) {
             const nombre = entrada[campo];
             const clave = entrada[campoClave];
-            if (clave && !nombres.has(clave)) nombres.set(clave, nombre);
+            if (clave && !nombres.has(clave))
+                nombres.set(clave, nombre);
         }
         for (const [clave, nombre] of [...nombres].sort((a, b) => a[1].localeCompare(b[1], 'es'))) {
             selector.add(new Option(nombre, clave));
@@ -117,11 +124,11 @@
         const terminos = normalizar(buscar.value).split(/\s+/).filter(Boolean);
         for (const entrada of entradas) {
             entrada.tarjeta.hidden = !terminos.every(termino => entrada.texto.includes(termino))
-                || (lugar.value !== '' && normalizar(entrada.ubicacion) !== lugar.value)
-                || (empresa.value !== '' && entrada.idEmpresa !== empresa.value)
-                || (favoritos.checked && entrada.favorito.getAttribute('aria-pressed') !== 'true')
-                || (meGusta.checked && entrada.interes.getAttribute('aria-pressed') !== 'true')
-                || (cierranPronto.checked && entrada.tarjeta.dataset.cierraPronto !== 'true');
+                    || (lugar.value !== '' && normalizar(entrada.ubicacion) !== lugar.value)
+                    || (empresa.value !== '' && entrada.idEmpresa !== empresa.value)
+                    || (favoritos.checked && entrada.favorito.getAttribute('aria-pressed') !== 'true')
+                    || (meGusta.checked && entrada.interes.getAttribute('aria-pressed') !== 'true')
+                    || (cierranPronto.checked && entrada.tarjeta.dataset.cierraPronto !== 'true');
         }
         vacio.hidden = tarjetas.some(tarjeta => !tarjeta.hidden);
     }
@@ -144,8 +151,10 @@
             panelFiltros.style.setProperty('--feed-altura-navbar', cabecera.getBoundingClientRect().height + 'px');
         };
         ajustarPanel();
-        if (typeof ResizeObserver === 'function') new ResizeObserver(ajustarPanel).observe(cabecera);
-        else window.addEventListener('resize', ajustarPanel);
+        if (typeof ResizeObserver === 'function')
+            new ResizeObserver(ajustarPanel).observe(cabecera);
+        else
+            window.addEventListener('resize', ajustarPanel);
     }
     buscar.closest('.feed-busqueda').hidden = false;
     function aplicarFiltros() {
@@ -165,7 +174,8 @@
 
     let meGustaPendiente = null;
     window.finalizarMeGustaVacante = (respuesta) => {
-        if (!meGustaPendiente) return;
+        if (!meGustaPendiente)
+            return;
         const {boton, activo} = meGustaPendiente;
         meGustaPendiente = null;
         boton.disabled = false;
@@ -182,7 +192,8 @@
         const boton = tarjeta.querySelector('[data-accion="interes"]');
         marcar(boton, boton.getAttribute('aria-pressed') === 'true');
         boton.addEventListener('click', () => {
-            if (meGustaPendiente) return;
+            if (meGustaPendiente)
+                return;
             const activo = boton.getAttribute('aria-pressed') !== 'true';
             meGustaPendiente = {boton, activo};
             boton.disabled = true;
@@ -201,8 +212,10 @@
                 boton.addEventListener('click', () => {
                     const activo = boton.getAttribute('aria-pressed') !== 'true';
                     try {
-                        if (activo) localStorage.setItem(clave, 'true');
-                        else localStorage.removeItem(clave);
+                        if (activo)
+                            localStorage.setItem(clave, 'true');
+                        else
+                            localStorage.removeItem(clave);
                         marcar(boton, activo);
                         aplicarFiltros();
                         error.hidden = true;
@@ -218,7 +231,8 @@
         favoritos.disabled = true;
     }
 
-    for (const tarjeta of tarjetas) tarjeta.querySelector('.feed-vacante-acciones').hidden = false;
+    for (const tarjeta of tarjetas)
+        tarjeta.querySelector('.feed-vacante-acciones').hidden = false;
     actualizarFiltro();
 })();
 
@@ -226,8 +240,10 @@ document.getElementById('feedVacantes')?.addEventListener('click', (evento) => {
     const abrir = evento.target.closest('[data-abrir-comentarios]');
     if (abrir) {
         const dialogo = document.getElementById(abrir.getAttribute('aria-controls'));
-        if (dialogo && !dialogo.open) dialogo.showModal();
+        if (dialogo && !dialogo.open)
+            dialogo.showModal();
     }
     const cerrar = evento.target.closest('[data-cerrar-comentarios]');
-    if (cerrar) cerrar.closest('dialog').close();
+    if (cerrar)
+        cerrar.closest('dialog').close();
 });

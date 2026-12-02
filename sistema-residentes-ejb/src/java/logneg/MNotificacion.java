@@ -8,6 +8,7 @@ import javax.ejb.*;
 @Stateless
 @LocalBean
 public class MNotificacion {
+
     public static final String ALCANCE_TODOS = "Todos";
     public static final String ALCANCE_CARRERA = "Carrera";
     public static final String ALCANCE_INDIVIDUAL = "Individual";
@@ -23,12 +24,18 @@ public class MNotificacion {
     public static final List<String> ALCANCES = Collections.unmodifiableList(
             Arrays.asList(ALCANCE_TODOS, ALCANCE_CARRERA, ALCANCE_INDIVIDUAL));
 
-    @EJB private NotificacionFacade dao;
-    @EJB private NotificacionLeidaFacade daoLeida;
-    @EJB private MPreferenciaNotificacion preferencias;
-    @EJB private UsuarioFacade daoUsuario;
-    @EJB private EgresadoFacade daoEgresado;
-    @EJB private MCatalogo catalogos;
+    @EJB
+    private NotificacionFacade dao;
+    @EJB
+    private NotificacionLeidaFacade daoLeida;
+    @EJB
+    private MPreferenciaNotificacion preferencias;
+    @EJB
+    private UsuarioFacade daoUsuario;
+    @EJB
+    private EgresadoFacade daoEgresado;
+    @EJB
+    private MCatalogo catalogos;
 
     public List<Notificacion> consultar() {
         return dao.consultarTodasOrdenadas();
@@ -131,14 +138,20 @@ public class MNotificacion {
     }
 
     private static String recortar(String texto, int maximo) {
-        if (texto == null) return "";
+        if (texto == null) {
+            return "";
+        }
         String limpio = texto.trim();
-        if (limpio.length() <= maximo) return limpio;
+        if (limpio.length() <= maximo) {
+            return limpio;
+        }
         return limpio.substring(0, maximo - 1) + "…";
     }
 
     public void registrarAlertaVacante(Vacante vacante) {
-        if (vacante == null || dao == null) return;
+        if (vacante == null || dao == null) {
+            return;
+        }
         Notificacion n = new Notificacion();
         n.setTipo(TIPO_VACANTE);
         n.setAlcance(ALCANCE_TODOS);
@@ -155,7 +168,9 @@ public class MNotificacion {
     }
 
     public void registrarAlertaEvento(Evento evento) {
-        if (evento == null || dao == null) return;
+        if (evento == null || dao == null) {
+            return;
+        }
         Notificacion n = new Notificacion();
         n.setTipo(TIPO_EVENTO);
         n.setAlcance(ALCANCE_TODOS);
@@ -192,13 +207,17 @@ public class MNotificacion {
     public void marcarInteraccionesAdmin(Integer usuario, Collection<Integer> ids) {
         List<Integer> propios = new ArrayList<>();
         for (Notificacion aviso : consultarInteraccionesAdmin(usuario)) {
-            if (ids.contains(aviso.getIdNotificacion())) propios.add(aviso.getIdNotificacion());
+            if (ids.contains(aviso.getIdNotificacion())) {
+                propios.add(aviso.getIdNotificacion());
+            }
         }
         daoLeida.marcarLeidas(usuario, propios);
     }
 
     public void registrarAlertaMensaje(Conversacion conversacion, Usuario remitente, String contenido) {
-        if (conversacion == null || remitente == null || dao == null) return;
+        if (conversacion == null || remitente == null || dao == null) {
+            return;
+        }
         Usuario receptor = remitente.getIdUsuario().equals(conversacion.getIdUsuario1().getIdUsuario())
                 ? conversacion.getIdUsuario2()
                 : conversacion.getIdUsuario1();
@@ -220,7 +239,9 @@ public class MNotificacion {
     }
 
     public void registrarValidacion(Usuario destinatario, String titulo, String cuerpo, String enlace) {
-        if (destinatario == null || dao == null) return;
+        if (destinatario == null || dao == null) {
+            return;
+        }
         Notificacion n = new Notificacion();
         n.setTipo(TIPO_VALIDACION);
         n.setAlcance(ALCANCE_INDIVIDUAL);

@@ -165,7 +165,7 @@
                             <p:spinner id="salarioMensual" value="#{aVacante.actual.salarioMensual}"
                                        stepFactor="0.01" styleClass="vacante-salario"
                                        label="Salario mensual" maxlength="13" placeholder="Ej. 12500.50"
-                                         converterMessage="Escribe un salario válido con punto decimal, por ejemplo 12500.50.">
+                                       converterMessage="Escribe un salario válido con punto decimal, por ejemplo 12500.50.">
                                 <f:converter converterId="javax.faces.BigDecimal"/>
                                 <f:passThroughAttribute name="inputmode" value="decimal"/>
                             </p:spinner>
@@ -211,11 +211,11 @@
             </div>
             <div class="gestion-actions">
                 <p:commandButton validateClient="true"
-                    styleClass="accion-principal"
-                    value="#{aVacante.publicacion ? 'Publicar vacante' : 'Guardar cambios'}"
-                    action="#{aVacante.guardar}"
-                    process="@form"
-                    update="@form"/>
+                                 styleClass="accion-principal"
+                                 value="#{aVacante.publicacion ? 'Publicar vacante' : 'Guardar cambios'}"
+                                 action="#{aVacante.guardar}"
+                                 process="@form"
+                                 update="@form"/>
                 <p:commandButton
                     value="#{aVacante.publicacion ? 'Limpiar formulario' : 'Cancelar edición'}"
                     action="#{aVacante.nuevo}"

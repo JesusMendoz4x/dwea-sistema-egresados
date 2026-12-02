@@ -13,19 +13,28 @@ import javax.mail.internet.MimeMessage;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 
-/** Transporte de correo. Credenciales desde correo.properties o recurso JavaMail de Payara. */
+/**
+ * Transporte de correo. Credenciales desde correo.properties o recurso JavaMail
+ * de Payara.
+ */
 @Stateless
 @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
 public class MCorreo {
+
     public static final String RECURSO = "mail/Egresados";
 
     private Session sesion() throws NamingException, MessagingException {
         Session local = ConfiguracionCorreo.configurada();
-        if (local != null) return local;
+        if (local != null) {
+            return local;
+        }
         // La búsqueda diferida permite desplegar la aplicación antes de configurar SMTP.
         InitialContext contexto = new InitialContext();
-        try { return (Session) contexto.lookup(RECURSO); }
-        finally { contexto.close(); }
+        try {
+            return (Session) contexto.lookup(RECURSO);
+        } finally {
+            contexto.close();
+        }
     }
 
     public void enviar(String destinatario, String asunto, String texto)
@@ -37,11 +46,13 @@ public class MCorreo {
 
     static MimeMessage preparar(Session correo, String destinatario, String asunto, String texto)
             throws MessagingException {
-        if (asunto == null || asunto.indexOf('\r') >= 0 || asunto.indexOf('\n') >= 0)
+        if (asunto == null || asunto.indexOf('\r') >= 0 || asunto.indexOf('\n') >= 0) {
             throw new MessagingException("El asunto del correo no es válido.");
+        }
         String remitente = correo.getProperty("mail.from");
-        if (remitente == null || remitente.trim().isEmpty())
+        if (remitente == null || remitente.trim().isEmpty()) {
             throw new MessagingException("Configura el remitente en correo.properties o en mail/Egresados de Payara.");
+        }
         InternetAddress origen = new InternetAddress(remitente, true);
         origen.validate();
         InternetAddress destino = new InternetAddress(destinatario, true);

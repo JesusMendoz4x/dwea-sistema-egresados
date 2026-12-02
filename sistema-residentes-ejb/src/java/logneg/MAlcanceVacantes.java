@@ -11,13 +11,18 @@ import modelo.Usuario;
 @Stateless
 @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
 public class MAlcanceVacantes {
+
     @PersistenceContext(unitName = "sistema-residentes-ejbPU")
     private EntityManager em;
 
     public void registrar(Integer idUsuario, List<Integer> vacantes) {
         Usuario usuario = idUsuario == null ? null : em.find(Usuario.class, idUsuario);
-        if (usuario == null || !"Egresado".equals(usuario.getRol()) || vacantes.size() > 50) return;
-        if (!tablaDisponible()) return;
+        if (usuario == null || !"Egresado".equals(usuario.getRol()) || vacantes.size() > 50) {
+            return;
+        }
+        if (!tablaDisponible()) {
+            return;
+        }
         Date hoy = MDashboard.fecha(LocalDate.now(MVacante.ZONA_VIGENCIA));
         for (Integer id : new HashSet<>(vacantes)) {
             // INSERT IGNORE hace idempotentes las recargas y las peticiones simultáneas.
@@ -42,7 +47,9 @@ public class MAlcanceVacantes {
     public PeriodoDashboard consultar(Date desde, Date hasta) {
         LocalDate inicio = MDashboard.dia(desde), fin = MDashboard.dia(hasta);
         PeriodoDashboard resultado = new PeriodoDashboard(inicio, fin);
-        if (!tablaDisponible()) return null;
+        if (!tablaDisponible()) {
+            return null;
+        }
         Object[] totales = em.createQuery("SELECT COUNT(DISTINCT v.idUsuario), COUNT(v) "
                 + "FROM VisualizacionVacante v WHERE v.fecha >= :desde AND v.fecha <= :hasta", Object[].class)
                 .setParameter("desde", MDashboard.fecha(inicio), TemporalType.DATE)

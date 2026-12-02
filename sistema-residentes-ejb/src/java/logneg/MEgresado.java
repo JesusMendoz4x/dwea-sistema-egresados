@@ -10,7 +10,9 @@ import javax.ejb.*;
 @LocalBean
 public class MEgresado {
 
-    /** Estados del perfil profesional dentro del flujo de validación (HU5). */
+    /**
+     * Estados del perfil profesional dentro del flujo de validación (HU5).
+     */
     public static final String VALIDACION_SIN_ENVIAR = "Sin enviar";
     public static final String VALIDACION_PENDIENTE = "Pendiente";
     public static final String VALIDACION_APROBADO = "Aprobado";
@@ -31,7 +33,9 @@ public class MEgresado {
         return idUsuario == null ? null : dao.consultarPorUsuario(idUsuario);
     }
 
-    /** Perfil con colecciones inicializadas para la vista de edición (HU4). */
+    /**
+     * Perfil con colecciones inicializadas para la vista de edición (HU4).
+     */
     public Egresado consultarPerfilCompleto(Integer idUsuario) {
         return idUsuario == null ? null : dao.consultarPerfilCompleto(idUsuario);
     }
@@ -103,15 +107,16 @@ public class MEgresado {
     }
 
     /**
-     * Guarda el perfil profesional del egresado y lo deja pendiente de validación (HU4/HU5).
-     * Cada edición vuelve a enviar el perfil a revisión del directivo.
+     * Guarda el perfil profesional del egresado y lo deja pendiente de
+     * validación (HU4/HU5). Cada edición vuelve a enviar el perfil a revisión
+     * del directivo.
      */
     public void guardarPerfil(Integer idEgresado, String nombre, String telefono, String ciudad, String resumen,
-                              String carrera, Integer anio,
-                              List<FormacionAcademica> formaciones,
-                              List<ExperienciaLaboral> experiencias,
-                              List<Habilidad> habilidades,
-                              List<EnlacePortafolio> enlaces) {
+            String carrera, Integer anio,
+            List<FormacionAcademica> formaciones,
+            List<ExperienciaLaboral> experiencias,
+            List<Habilidad> habilidades,
+            List<EnlacePortafolio> enlaces) {
         Egresado existente = idEgresado == null ? null : dao.find(idEgresado);
         if (existente == null) {
             throw new IllegalArgumentException("El registro ya no existe.");
@@ -140,7 +145,9 @@ public class MEgresado {
         List<FormacionAcademica> formacionesNuevas = new ArrayList<>();
         if (formaciones != null) {
             for (FormacionAcademica f : formaciones) {
-                if (f == null) continue;
+                if (f == null) {
+                    continue;
+                }
                 FormacionAcademica nueva = new FormacionAcademica();
                 nueva.setInstitucion(limpiar(f.getInstitucion(), 255, "Institución", true));
                 nueva.setTitulo(limpiar(f.getTitulo(), 255, "Título", true));
@@ -156,7 +163,9 @@ public class MEgresado {
         List<ExperienciaLaboral> experienciasNuevas = new ArrayList<>();
         if (experiencias != null) {
             for (ExperienciaLaboral x : experiencias) {
-                if (x == null) continue;
+                if (x == null) {
+                    continue;
+                }
                 ExperienciaLaboral nueva = new ExperienciaLaboral();
                 nueva.setEmpresa(limpiar(x.getEmpresa(), 255, "Empresa", true));
                 nueva.setPuesto(limpiar(x.getPuesto(), 255, "Puesto", true));
@@ -175,7 +184,9 @@ public class MEgresado {
         List<Habilidad> habilidadesNuevas = new ArrayList<>();
         if (habilidades != null) {
             for (Habilidad h : habilidades) {
-                if (h == null) continue;
+                if (h == null) {
+                    continue;
+                }
                 Habilidad nueva = new Habilidad();
                 nueva.setNombre(limpiar(h.getNombre(), 120, "Habilidad", true));
                 String nivel = limpiar(h.getNivel(), 30, "Nivel de habilidad", true);
@@ -191,7 +202,9 @@ public class MEgresado {
         List<EnlacePortafolio> enlacesNuevos = new ArrayList<>();
         if (enlaces != null) {
             for (EnlacePortafolio e : enlaces) {
-                if (e == null) continue;
+                if (e == null) {
+                    continue;
+                }
                 EnlacePortafolio nuevo = new EnlacePortafolio();
                 nuevo.setNombre(limpiar(e.getNombre(), 120, "Nombre del enlace", true));
                 String url = limpiar(e.getUrl(), 500, "URL del portafolio", true);
@@ -273,7 +286,9 @@ public class MEgresado {
     }
 
     public static boolean urlValida(String url) {
-        if (url == null || url.trim().isEmpty()) return false;
+        if (url == null || url.trim().isEmpty()) {
+            return false;
+        }
         try {
             URI uri = new URI(url.trim());
             String esquema = uri.getScheme();

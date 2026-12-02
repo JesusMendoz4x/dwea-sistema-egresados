@@ -32,8 +32,8 @@ public class EgresadoFacade extends AbstractFacade<Egresado> {
     }
 
     /**
-     * Devuelve el perfil con sus colecciones inicializadas para que la vista web
-     * pueda leerlas una vez cerrada la transacción.
+     * Devuelve el perfil con sus colecciones inicializadas para que la vista
+     * web pueda leerlas una vez cerrada la transacción.
      */
     public Egresado consultarPerfilCompleto(Integer idUsuario) {
         Egresado perfil = consultarPorUsuario(idUsuario);
@@ -76,5 +76,5 @@ public class EgresadoFacade extends AbstractFacade<Egresado> {
     public EgresadoFacade() {
         super(Egresado.class);
     }
-    
+
 }

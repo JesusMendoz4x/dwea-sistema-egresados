@@ -7,11 +7,14 @@ import javax.ejb.Stateless;
 import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
 
-/** Envía en segundo plano los correos del resultado de validación (HU5). */
+/**
+ * Envía en segundo plano los correos del resultado de validación (HU5).
+ */
 @Stateless
 public class EnvioValidacion {
 
-    @EJB private MCorreo correo;
+    @EJB
+    private MCorreo correo;
 
     @Asynchronous
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)

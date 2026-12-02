@@ -5,137 +5,137 @@
       xmlns:p="http://primefaces.org/ui"
       xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
       xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
-<ui:insert name="metadata"/>
-<h:head>
-    <title><ui:insert name="title">Inicio</ui:insert> | Portal de egresados</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <ui:insert name="estilosVista"/>
-    <link rel="stylesheet" href="#{request.contextPath}/resource/css/portal-egresado.css?v=comentarios-3"/>
+    <ui:insert name="metadata"/>
+    <h:head>
+        <title><ui:insert name="title">Inicio</ui:insert> | Portal de egresados</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <ui:insert name="estilosVista"/>
+        <link rel="stylesheet" href="#{request.contextPath}/resource/css/portal-egresado.css?v=comentarios-3"/>
         <link rel="stylesheet" href="#{request.contextPath}/resource/css/tarjeta-vacante.css"/>
-    <ui:fragment rendered="#{header['user-agent'].contains('PortalEgresadosFlutter')}">
-        <link rel="stylesheet" href="#{request.contextPath}/resource/css/portal-movil.css"/>
-    </ui:fragment>
-</h:head>
-<h:body>
-    <ui:param name="portalEnMensajeria" value="#{view.viewId eq '/vistas/egresado/mensajeria.xhtml'}"/>
-    <h:panelGroup id="cabeceraPortal" layout="block" styleClass="portal-egresados-header" pt:role="banner">
-        <div class="barra-contenido">
-            <div class="portal-logos-institucionales">
-                <img src="#{request.contextPath}/resource/img/ITO.png" width="56" height="54"
-                     alt="Instituto Tecnológico de Oaxaca"/>
-                <img src="#{request.contextPath}/resource/img/TecNM.png" width="132" height="65"
-                     alt="Tecnológico Nacional de México"/>
-            </div>
-            <nav class="barra-navegacion" aria-label="Navegación del portal">
-                <h:link value="Feed" outcome="/vistas/egresado/vacantes" styleClass="barra-enlace barra-enlace-vacantes"
-                        pt:aria-current="#{view.viewId eq '/vistas/egresado/vacantes.xhtml' ? 'page' : 'false'}"/>
-                <h:link value="Noticias" outcome="/vistas/egresado/noticias" styleClass="barra-enlace barra-enlace-noticias"
-                        pt:aria-current="#{view.viewId eq '/vistas/egresado/noticias.xhtml' ? 'page' : 'false'}"/>
-                <h:link value="Directorio de empresas" outcome="/vistas/egresado/empresas" styleClass="barra-enlace barra-enlace-empresas"
-                        pt:aria-current="#{view.viewId eq '/vistas/egresado/empresas.xhtml' ? 'page' : 'false'}"/>
-                <h:link value="Mi perfil" outcome="/vistas/egresado/perfil" styleClass="barra-enlace barra-enlace-perfil"
-                        pt:aria-current="#{view.viewId eq '/vistas/egresado/perfil.xhtml' ? 'page' : 'false'}"/>
-            </nav>
-            <div class="barra-utilidades">
-                <ui:insert name="busquedaNavbar"/>
-                <div class="barra-cuenta">
-                    <h:form id="campanaNotifForm" styleClass="portal-campana-form">
-                        <details id="portalNotificaciones" class="portal-notificaciones"
-                                 data-tiene-no-leidos="#{aPortalComunicacion.tieneAvisosNoLeidos}">
-                            <summary class="barra-enlace-notificaciones"
-                                     aria-label="#{aPortalComunicacion.ariaLabelNotificaciones}"
-                                     title="#{aPortalComunicacion.ariaLabelNotificaciones}">
-                                <span class="portal-campana" aria-hidden="true"></span>
-                                <h:panelGroup id="badgeAvisosWrap">
-                                    <h:panelGroup id="badgeAvisos" styleClass="portal-campana-badge"
-                                                  rendered="#{aPortalComunicacion.tieneAvisosNoLeidos}" pt:aria-hidden="true">
-                                        <h:outputText value="#{aPortalComunicacion.textoBadgeAvisos}"/>
+        <ui:fragment rendered="#{header['user-agent'].contains('PortalEgresadosFlutter')}">
+            <link rel="stylesheet" href="#{request.contextPath}/resource/css/portal-movil.css"/>
+        </ui:fragment>
+    </h:head>
+    <h:body>
+        <ui:param name="portalEnMensajeria" value="#{view.viewId eq '/vistas/egresado/mensajeria.xhtml'}"/>
+        <h:panelGroup id="cabeceraPortal" layout="block" styleClass="portal-egresados-header" pt:role="banner">
+            <div class="barra-contenido">
+                <div class="portal-logos-institucionales">
+                    <img src="#{request.contextPath}/resource/img/ITO.png" width="56" height="54"
+                         alt="Instituto Tecnológico de Oaxaca"/>
+                    <img src="#{request.contextPath}/resource/img/TecNM.png" width="132" height="65"
+                         alt="Tecnológico Nacional de México"/>
+                </div>
+                <nav class="barra-navegacion" aria-label="Navegación del portal">
+                    <h:link value="Feed" outcome="/vistas/egresado/vacantes" styleClass="barra-enlace barra-enlace-vacantes"
+                            pt:aria-current="#{view.viewId eq '/vistas/egresado/vacantes.xhtml' ? 'page' : 'false'}"/>
+                    <h:link value="Noticias" outcome="/vistas/egresado/noticias" styleClass="barra-enlace barra-enlace-noticias"
+                            pt:aria-current="#{view.viewId eq '/vistas/egresado/noticias.xhtml' ? 'page' : 'false'}"/>
+                    <h:link value="Directorio de empresas" outcome="/vistas/egresado/empresas" styleClass="barra-enlace barra-enlace-empresas"
+                            pt:aria-current="#{view.viewId eq '/vistas/egresado/empresas.xhtml' ? 'page' : 'false'}"/>
+                    <h:link value="Mi perfil" outcome="/vistas/egresado/perfil" styleClass="barra-enlace barra-enlace-perfil"
+                            pt:aria-current="#{view.viewId eq '/vistas/egresado/perfil.xhtml' ? 'page' : 'false'}"/>
+                </nav>
+                <div class="barra-utilidades">
+                    <ui:insert name="busquedaNavbar"/>
+                    <div class="barra-cuenta">
+                        <h:form id="campanaNotifForm" styleClass="portal-campana-form">
+                            <details id="portalNotificaciones" class="portal-notificaciones"
+                                     data-tiene-no-leidos="#{aPortalComunicacion.tieneAvisosNoLeidos}">
+                                <summary class="barra-enlace-notificaciones"
+                                         aria-label="#{aPortalComunicacion.ariaLabelNotificaciones}"
+                                         title="#{aPortalComunicacion.ariaLabelNotificaciones}">
+                                    <span class="portal-campana" aria-hidden="true"></span>
+                                    <h:panelGroup id="badgeAvisosWrap">
+                                        <h:panelGroup id="badgeAvisos" styleClass="portal-campana-badge"
+                                                      rendered="#{aPortalComunicacion.tieneAvisosNoLeidos}" pt:aria-hidden="true">
+                                            <h:outputText value="#{aPortalComunicacion.textoBadgeAvisos}"/>
+                                        </h:panelGroup>
                                     </h:panelGroup>
-                                </h:panelGroup>
-                            </summary>
-                            <section class="portal-notificaciones-panel" aria-labelledby="portalAvisosTitulo">
-                                <h:panelGroup id="campanaContenido" layout="block">
-                                    <div class="portal-notificaciones-cabecera">
-                                        <h2 id="portalAvisosTitulo">Avisos</h2>
-                                        <p:commandLink value="Limpiar"
-                                                       action="#{aPortalComunicacion.marcarAvisosLeidos}"
-                                                       process="@this"
-                                                       update="campanaContenido badgeAvisosWrap"
-                                                       rendered="#{not empty aPortalComunicacion.avisosRecientes}"
-                                                       styleClass="portal-campana-limpiar"/>
-                                    </div>
-                                    <ui:repeat value="#{aPortalComunicacion.avisosRecientes}" var="aviso">
-                                        <article class="portal-aviso portal-aviso-no-leido">
-                                            <div class="portal-aviso-meta">
-                                                <span class="portal-etiqueta portal-etiqueta-nuevo">Nuevo</span>
-                                                <span class="portal-etiqueta portal-etiqueta-tipo">
-                                                    <h:outputText value="#{aPortalComunicacion.etiquetaTipo(aviso)}"/>
-                                                </span>
-                                                <span class="portal-etiqueta portal-etiqueta-alcance">
-                                                    <h:outputText value="#{aPortalComunicacion.etiquetaAlcance(aviso)}"/>
-                                                </span>
-                                            </div>
-                                            <h3><h:outputText value="#{aviso.titulo}"/></h3>
-                                            <p><h:outputText value="#{aviso.cuerpo}"/></p>
-                                            <div class="portal-aviso-pie">
-                                                <h:outputText value="#{aviso.fechaEmision}" styleClass="portal-aviso-fecha">
-                                                    <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalComunicacion.zonaHoraria}"/>
-                                                </h:outputText>
-                                                <p:commandLink value="#{aPortalComunicacion.textoEnlace(aviso)} →"
-                                                               action="#{aPortalComunicacion.abrirNotificacion(aviso)}"
-                                                               ajax="false"
-                                                               styleClass="portal-aviso-enlace"/>
-                                            </div>
-                                        </article>
-                                    </ui:repeat>
-                                    <h:panelGroup layout="block" styleClass="portal-campana-vacio"
-                                                  rendered="#{empty aPortalComunicacion.avisosRecientes and not aPortalComunicacion.errorAvisos}">
-                                        Estás al día. No tienes avisos nuevos.
+                                </summary>
+                                <section class="portal-notificaciones-panel" aria-labelledby="portalAvisosTitulo">
+                                    <h:panelGroup id="campanaContenido" layout="block">
+                                        <div class="portal-notificaciones-cabecera">
+                                            <h2 id="portalAvisosTitulo">Avisos</h2>
+                                            <p:commandLink value="Limpiar"
+                                                           action="#{aPortalComunicacion.marcarAvisosLeidos}"
+                                                           process="@this"
+                                                           update="campanaContenido badgeAvisosWrap"
+                                                           rendered="#{not empty aPortalComunicacion.avisosRecientes}"
+                                                           styleClass="portal-campana-limpiar"/>
+                                        </div>
+                                        <ui:repeat value="#{aPortalComunicacion.avisosRecientes}" var="aviso">
+                                            <article class="portal-aviso portal-aviso-no-leido">
+                                                <div class="portal-aviso-meta">
+                                                    <span class="portal-etiqueta portal-etiqueta-nuevo">Nuevo</span>
+                                                    <span class="portal-etiqueta portal-etiqueta-tipo">
+                                                        <h:outputText value="#{aPortalComunicacion.etiquetaTipo(aviso)}"/>
+                                                    </span>
+                                                    <span class="portal-etiqueta portal-etiqueta-alcance">
+                                                        <h:outputText value="#{aPortalComunicacion.etiquetaAlcance(aviso)}"/>
+                                                    </span>
+                                                </div>
+                                                <h3><h:outputText value="#{aviso.titulo}"/></h3>
+                                                <p><h:outputText value="#{aviso.cuerpo}"/></p>
+                                                <div class="portal-aviso-pie">
+                                                    <h:outputText value="#{aviso.fechaEmision}" styleClass="portal-aviso-fecha">
+                                                        <f:convertDateTime pattern="dd/MM/yyyy" timeZone="#{aPortalComunicacion.zonaHoraria}"/>
+                                                    </h:outputText>
+                                                    <p:commandLink value="#{aPortalComunicacion.textoEnlace(aviso)} →"
+                                                                   action="#{aPortalComunicacion.abrirNotificacion(aviso)}"
+                                                                   ajax="false"
+                                                                   styleClass="portal-aviso-enlace"/>
+                                                </div>
+                                            </article>
+                                        </ui:repeat>
+                                        <h:panelGroup layout="block" styleClass="portal-campana-vacio"
+                                                      rendered="#{empty aPortalComunicacion.avisosRecientes and not aPortalComunicacion.errorAvisos}">
+                                            Estás al día. No tienes avisos nuevos.
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorAvisos}">
+                                            No pudimos cargar tus avisos. Recarga la página para intentarlo de nuevo.
+                                        </h:panelGroup>
+                                        <h:link value="Ver todos los avisos" outcome="/vistas/egresado/notificaciones"
+                                                styleClass="portal-notificaciones-todas"/>
                                     </h:panelGroup>
-                                    <h:panelGroup layout="block" pt:role="alert" rendered="#{aPortalComunicacion.errorAvisos}">
-                                        No pudimos cargar tus avisos. Recarga la página para intentarlo de nuevo.
-                                    </h:panelGroup>
-                                    <h:link value="Ver todos los avisos" outcome="/vistas/egresado/notificaciones"
-                                            styleClass="portal-notificaciones-todas"/>
-                                </h:panelGroup>
-                            </section>
+                                </section>
+                            </details>
+                        </h:form>
+                        <details class="cuenta">
+                            <summary>Mi cuenta</summary>
+                            <div class="cuenta-menu">
+                                <strong><h:outputText value="#{aAcceso.usuario.nombre}"/></strong>
+                                <h:form>
+                                    <h:commandButton value="Cerrar sesión" action="#{aAcceso.salir}" immediate="true"/>
+                                </h:form>
+                            </div>
                         </details>
-                    </h:form>
-                    <details class="cuenta">
-                        <summary>Mi cuenta</summary>
-                        <div class="cuenta-menu">
-                            <strong><h:outputText value="#{aAcceso.usuario.nombre}"/></strong>
-                            <h:form>
-                                <h:commandButton value="Cerrar sesión" action="#{aAcceso.salir}" immediate="true"/>
-                            </h:form>
-                        </div>
-                    </details>
+                    </div>
                 </div>
             </div>
-        </div>
-    </h:panelGroup>
+        </h:panelGroup>
 
-    <h:panelGroup id="contenidoPortal" layout="block" styleClass="contenedor #{portalEnMensajeria ? 'contenedor-mensajes' : ''} #{view.viewId eq '/vistas/egresado/vacantes.xhtml' ? 'contenedor-feed' : ''} #{view.viewId eq '/vistas/egresado/perfil.xhtml' ? 'contenedor-perfil' : ''}" pt:role="main">
-        <ui:insert name="content"/>
-    </h:panelGroup>
-    <h:link outcome="/vistas/egresado/mensajeria" title="Mensajes" pt:aria-label="Abrir mensajes"
-            id="abrirMensajes" styleClass="portal-mensajes-enlace" rendered="#{not portalEnMensajeria}"
-            pt:aria-controls="portalPanelMensajes" pt:aria-expanded="false" pt:aria-haspopup="dialog"/>
-    <ui:fragment rendered="#{not portalEnMensajeria}">
-        <aside id="portalPanelMensajes" class="portal-panel-mensajes" role="dialog"
-               aria-labelledby="portalMensajesTitulo" aria-hidden="true" inert="inert">
-            <div class="portal-panel-mensajes-cabecera">
-                <h2 id="portalMensajesTitulo">Mensajes</h2>
-                <button id="cerrarMensajes" type="button" aria-label="Cerrar mensajes" title="Cerrar mensajes">×</button>
-            </div>
-            <p id="portalMensajesCargando" class="portal-panel-mensajes-cargando" role="status" hidden="hidden">
-                Cargando conversaciones…
-            </p>
-            <iframe id="portalMensajesMarco" title="Tus conversaciones y mensajes"
-                    data-src="#{request.contextPath}/vistas/egresado/chat-panel.xhtml"></iframe>
-        </aside>
-        <script src="#{request.contextPath}/resource/js/portal-mensajes.js" defer="defer"></script>
-    </ui:fragment>
-    <script src="#{request.contextPath}/resource/js/portal-notificaciones.js" defer="defer"></script>
-</h:body>
+        <h:panelGroup id="contenidoPortal" layout="block" styleClass="contenedor #{portalEnMensajeria ? 'contenedor-mensajes' : ''} #{view.viewId eq '/vistas/egresado/vacantes.xhtml' ? 'contenedor-feed' : ''} #{view.viewId eq '/vistas/egresado/perfil.xhtml' ? 'contenedor-perfil' : ''}" pt:role="main">
+            <ui:insert name="content"/>
+        </h:panelGroup>
+        <h:link outcome="/vistas/egresado/mensajeria" title="Mensajes" pt:aria-label="Abrir mensajes"
+                id="abrirMensajes" styleClass="portal-mensajes-enlace" rendered="#{not portalEnMensajeria}"
+                pt:aria-controls="portalPanelMensajes" pt:aria-expanded="false" pt:aria-haspopup="dialog"/>
+        <ui:fragment rendered="#{not portalEnMensajeria}">
+            <aside id="portalPanelMensajes" class="portal-panel-mensajes" role="dialog"
+                   aria-labelledby="portalMensajesTitulo" aria-hidden="true" inert="inert">
+                <div class="portal-panel-mensajes-cabecera">
+                    <h2 id="portalMensajesTitulo">Mensajes</h2>
+                    <button id="cerrarMensajes" type="button" aria-label="Cerrar mensajes" title="Cerrar mensajes">×</button>
+                </div>
+                <p id="portalMensajesCargando" class="portal-panel-mensajes-cargando" role="status" hidden="hidden">
+                    Cargando conversaciones…
+                </p>
+                <iframe id="portalMensajesMarco" title="Tus conversaciones y mensajes"
+                        data-src="#{request.contextPath}/vistas/egresado/chat-panel.xhtml"></iframe>
+            </aside>
+            <script src="#{request.contextPath}/resource/js/portal-mensajes.js" defer="defer"></script>
+        </ui:fragment>
+        <script src="#{request.contextPath}/resource/js/portal-notificaciones.js" defer="defer"></script>
+    </h:body>
 </html>

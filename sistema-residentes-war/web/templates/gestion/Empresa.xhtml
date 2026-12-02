@@ -8,7 +8,7 @@
         <p:messages id="mensajes" showDetail="true"/>
         <div class="gestion-listado-acciones">
             <p:commandButton value="Agregar empresa" icon="ui-icon-plus" styleClass="accion-principal"
-                action="#{aEmpresa.nuevo}" process="@this" update="@form" resetValues="true"/>
+                             action="#{aEmpresa.nuevo}" process="@this" update="@form" resetValues="true"/>
             <p:commandButton
                 value="Actualizar registros y opciones"
                 action="#{aEmpresa.cargar}"
@@ -55,7 +55,8 @@
                         action="#{aEmpresa.eliminar(fila)}"
                         process="@this"
                         update="@form"
-                        onclick="if (!confirm('¿Eliminar este registro?')) return false;"
+                        onclick="if (!confirm('¿Eliminar este registro?'))
+                                    return false;"
                         icon="ui-icon-trash"/>
                 </p:column>
             </p:dataTable>
@@ -79,9 +80,9 @@
                     <div>
                         <h:outputLabel for="sectorEmpresa" value="Sector"/>
                         <p:selectOneMenu id="sectorEmpresa"
-                            value="#{aEmpresa.actual.sector}"
-                            required="true"
-                            label="Sector" requiredMessage="Selecciona una opción para «Sector».">
+                                         value="#{aEmpresa.actual.sector}"
+                                         required="true"
+                                         label="Sector" requiredMessage="Selecciona una opción para «Sector».">
                             <f:selectItem itemLabel="Selecciona un sector" itemValue="#{null}" noSelectionOption="true"/>
                             <f:selectItems value="#{aCatalogos.sectoresEmpresa}"/>
                         </p:selectOneMenu>
@@ -105,11 +106,11 @@
             </div>
             <div class="gestion-actions">
                 <p:commandButton validateClient="true"
-                    styleClass="accion-principal"
-                    value="Guardar"
-                    action="#{aEmpresa.guardar}"
-                    process="@form"
-                    update="@form"/>
+                                 styleClass="accion-principal"
+                                 value="Guardar"
+                                 action="#{aEmpresa.guardar}"
+                                 process="@form"
+                                 update="@form"/>
                 <p:commandButton
                     value="Cancelar"
                     action="#{aEmpresa.cancelar}"

@@ -10,6 +10,7 @@ import javax.persistence.TemporalType;
 
 @Stateless
 public class MDashboard {
+
     @PersistenceContext(unitName = "sistema-residentes-ejbPU")
     private EntityManager em;
 
@@ -22,7 +23,9 @@ public class MDashboard {
                 + "HAVING MIN(p.fechaPublicacion) >= :desde AND MIN(p.fechaPublicacion) <= :hasta", Object[].class)
                 .setParameter("desde", fecha(inicio), TemporalType.DATE)
                 .setParameter("hasta", fecha(fin), TemporalType.DATE).getResultList();
-        for (Object[] fila : filas) resultado.agregarPublicacion(dia((Date) fila[1]));
+        for (Object[] fila : filas) {
+            resultado.agregarPublicacion(dia((Date) fila[1]));
+        }
         return resultado;
     }
 
@@ -30,6 +33,7 @@ public class MDashboard {
         return fecha == null ? null : java.time.Instant.ofEpochMilli(fecha.getTime())
                 .atZone(MVacante.ZONA_VIGENCIA).toLocalDate();
     }
+
     public static Date fecha(LocalDate dia) {
         return Date.from(dia.atStartOfDay(MVacante.ZONA_VIGENCIA).toInstant());
     }

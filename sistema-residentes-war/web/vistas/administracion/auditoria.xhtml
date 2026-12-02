@@ -69,7 +69,7 @@
                                  value="#{aAuditoria.filtroTexto}"
                                  placeholder="Ej. aprobación, rol, vacante..." maxlength="150" label="Buscar en acción o detalle" validatorMessage="«Buscar en acción o detalle»: escribe hasta 150 caracteres.">
                         <p:ajax event="keyup" delay="250" process="@this"
-                        update=":auditoriaForm:tablaAuditoria :auditoriaForm:resumenConteo"/>
+                                update=":auditoriaForm:tablaAuditoria :auditoriaForm:resumenConteo"/>
                         <f:validateLength maximum="150"/>
                     </p:inputText>
                 </div>

@@ -7,7 +7,10 @@ import javax.enterprise.event.TransactionPhase;
 
 @ApplicationScoped
 public class CorreoCodigoObservador {
-    @EJB private EnvioCodigo envio;
+
+    @EJB
+    private EnvioCodigo envio;
+
     public void alGuardar(@Observes(during = TransactionPhase.AFTER_SUCCESS) CorreoCodigo evento) {
         envio.enviar(evento);
     }

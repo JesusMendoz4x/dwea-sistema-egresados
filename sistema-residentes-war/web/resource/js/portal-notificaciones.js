@@ -1,6 +1,7 @@
 (() => {
     const detalle = document.getElementById('portalNotificaciones');
-    if (!detalle) return;
+    if (!detalle)
+        return;
 
     document.addEventListener('click', evento => {
         if (detalle.open && !detalle.contains(evento.target)) {

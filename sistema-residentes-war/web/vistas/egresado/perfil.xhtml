@@ -273,12 +273,12 @@
                     </p:panel>
 
                     <div class="perfil-guardar-wrap">
-                    <p:commandButton validateClient="true" value="Guardar perfil y enviar a revisión"
-                                     action="#{aPerfilEgresado.guardar}"
-                                     process="@form" update="@form"
-                                     styleClass="portal-pref-guardar perfil-guardar"
-                                     oncomplete="if (!args.validationFailed) document.getElementById('datosCuenta').scrollIntoView({behavior: 'smooth', block: 'start'});"/>
-                    <span>Al guardar, tus cambios quedarán pendientes de validación.</span>
+                        <p:commandButton validateClient="true" value="Guardar perfil y enviar a revisión"
+                                         action="#{aPerfilEgresado.guardar}"
+                                         process="@form" update="@form"
+                                         styleClass="portal-pref-guardar perfil-guardar"
+                                         oncomplete="if (!args.validationFailed) document.getElementById('datosCuenta').scrollIntoView({behavior: 'smooth', block: 'start'});"/>
+                        <span>Al guardar, tus cambios quedarán pendientes de validación.</span>
                     </div>
                 </h:panelGroup>
             </h:form>

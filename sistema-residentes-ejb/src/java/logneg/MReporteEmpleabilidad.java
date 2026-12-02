@@ -30,6 +30,7 @@ import modelo.Vacante;
 @Stateless
 @LocalBean
 public class MReporteEmpleabilidad {
+
     private static final String FILTROS = " FROM Egresado e JOIN e.idUsuario u"
             + " WHERE e.estadoValidacion = :estadoValidacion AND u.estado = :estadoUsuario"
             + " AND u.rol = :rolEgresado";
@@ -37,9 +38,12 @@ public class MReporteEmpleabilidad {
 
     @PersistenceContext(unitName = "sistema-residentes-ejbPU")
     private EntityManager em;
-    @EJB private EmpresaFacade empresasDao;
-    @EJB private MVacante vacantes;
-    @EJB private MCatalogo catalogos;
+    @EJB
+    private EmpresaFacade empresasDao;
+    @EJB
+    private MVacante vacantes;
+    @EJB
+    private MCatalogo catalogos;
 
     public ReporteEmpleabilidad generar(String carrera, Integer anioDesde, Integer anioHasta) {
         validarFiltros(carrera, anioDesde, anioHasta);
@@ -75,7 +79,9 @@ public class MReporteEmpleabilidad {
             boolean actual = Boolean.TRUE.equals(fila[3]);
             egresadosConExperiencia.add(idEgresado);
             reporte.setTotalExperiencias(reporte.getTotalExperiencias() + 1);
-            if (actual) empleadosActuales.add(idEgresado);
+            if (actual) {
+                empleadosActuales.add(idEgresado);
+            }
 
             if (nombreEmpresa != null) {
                 acumular(empresas, nombreEmpresa, idEgresado);
@@ -84,7 +90,9 @@ public class MReporteEmpleabilidad {
             } else {
                 acumular(sectores, SIN_CLASIFICAR, idEgresado);
             }
-            if (nombrePuesto != null) acumular(puestos, nombrePuesto, idEgresado);
+            if (nombrePuesto != null) {
+                acumular(puestos, nombrePuesto, idEgresado);
+            }
         }
 
         reporte.setEgresadosConExperiencia(egresadosConExperiencia.size());
@@ -109,9 +117,15 @@ public class MReporteEmpleabilidad {
 
     private static String construirFiltros(String carrera, Integer anioDesde, Integer anioHasta) {
         StringBuilder filtros = new StringBuilder();
-        if (carrera != null) filtros.append(" AND e.carrera = :carrera");
-        if (anioDesde != null) filtros.append(" AND e.añoEgreso >= :anioDesde");
-        if (anioHasta != null) filtros.append(" AND e.añoEgreso <= :anioHasta");
+        if (carrera != null) {
+            filtros.append(" AND e.carrera = :carrera");
+        }
+        if (anioDesde != null) {
+            filtros.append(" AND e.añoEgreso >= :anioDesde");
+        }
+        if (anioHasta != null) {
+            filtros.append(" AND e.añoEgreso <= :anioHasta");
+        }
         return filtros.toString();
     }
 
@@ -119,9 +133,15 @@ public class MReporteEmpleabilidad {
         consulta.setParameter("estadoValidacion", "Aprobado");
         consulta.setParameter("estadoUsuario", "Activo");
         consulta.setParameter("rolEgresado", "Egresado");
-        if (carrera != null) consulta.setParameter("carrera", carrera);
-        if (anioDesde != null) consulta.setParameter("anioDesde", anioDesde);
-        if (anioHasta != null) consulta.setParameter("anioHasta", anioHasta);
+        if (carrera != null) {
+            consulta.setParameter("carrera", carrera);
+        }
+        if (anioDesde != null) {
+            consulta.setParameter("anioDesde", anioDesde);
+        }
+        if (anioHasta != null) {
+            consulta.setParameter("anioHasta", anioHasta);
+        }
     }
 
     private void validarFiltros(String carrera, Integer anioDesde, Integer anioHasta) {
@@ -150,7 +170,9 @@ public class MReporteEmpleabilidad {
         Set<String> ambiguas = new HashSet<>();
         for (Empresa empresa : empresasDao.findAll()) {
             String clave = normalizar(empresa.getNombre());
-            if (clave.isEmpty()) continue;
+            if (clave.isEmpty()) {
+                continue;
+            }
             String sector = texto(empresa.getSector());
             if (sectores.containsKey(clave) && !Objects.equals(sectores.get(clave), sector)) {
                 ambiguas.add(clave);
@@ -158,7 +180,9 @@ public class MReporteEmpleabilidad {
                 sectores.put(clave, sector);
             }
         }
-        for (String clave : ambiguas) sectores.put(clave, null);
+        for (String clave : ambiguas) {
+            sectores.put(clave, null);
+        }
         return sectores;
     }
 
@@ -187,10 +211,14 @@ public class MReporteEmpleabilidad {
 
     private static void acumular(Map<String, Acumulado> acumulados, String etiqueta, Integer idEgresado) {
         String clave = normalizar(etiqueta);
-        if (clave.isEmpty()) return;
+        if (clave.isEmpty()) {
+            return;
+        }
         Acumulado acumulado = acumulados.computeIfAbsent(clave, llave -> new Acumulado(texto(etiqueta)));
         acumulado.registros++;
-        if (idEgresado != null) acumulado.egresados.add(idEgresado);
+        if (idEgresado != null) {
+            acumulado.egresados.add(idEgresado);
+        }
     }
 
     private static List<FilaReporteEmpleabilidad> filasOrdenadas(Map<String, Acumulado> acumulados, int maximo) {
@@ -208,7 +236,9 @@ public class MReporteEmpleabilidad {
     }
 
     private static String texto(Object valor) {
-        if (valor == null) return null;
+        if (valor == null) {
+            return null;
+        }
         String texto = valor.toString().trim().replaceAll("\\s+", " ");
         return texto.isEmpty() ? null : texto;
     }
@@ -219,6 +249,7 @@ public class MReporteEmpleabilidad {
     }
 
     private static final class Acumulado {
+
         private final String etiqueta;
         private long registros;
         private final Set<Integer> egresados = new HashSet<>();

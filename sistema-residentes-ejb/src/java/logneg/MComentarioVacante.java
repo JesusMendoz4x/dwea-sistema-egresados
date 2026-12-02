@@ -12,12 +12,16 @@ import modelo.Vacante;
 
 @Stateless
 public class MComentarioVacante {
-    @EJB private MNotificacion notificaciones;
+
+    @EJB
+    private MNotificacion notificaciones;
     @PersistenceContext(unitName = "sistema-residentes-ejbPU")
     private EntityManager em;
 
     public List<ComentarioVacante> consultar(List<Integer> vacantes) {
-        if (vacantes.isEmpty()) return Collections.emptyList();
+        if (vacantes.isEmpty()) {
+            return Collections.emptyList();
+        }
         return em.createQuery("SELECT c FROM ComentarioVacante c JOIN FETCH c.autor "
                 + "JOIN FETCH c.vacante WHERE c.vacante.idVacante IN :vacantes "
                 + "ORDER BY c.fecha, c.idComentario", ComentarioVacante.class)
@@ -36,7 +40,9 @@ public class MComentarioVacante {
     }
 
     public List<Integer> consultarMeGusta(Integer idUsuario) {
-        if (idUsuario == null) return Collections.emptyList();
+        if (idUsuario == null) {
+            return Collections.emptyList();
+        }
         List<?> filas = em.createNativeQuery("SELECT idVacante FROM MeGustaVacante WHERE idUsuario = ?1")
                 .setParameter(1, idUsuario).getResultList();
         return filas.stream().map(id -> ((Number) id).intValue())
@@ -71,7 +77,9 @@ public class MComentarioVacante {
                 + "AND v.vigencia >= CURRENT_DATE AND EXISTS (SELECT p.idPublicacionVacante FROM PublicacionVacante p "
                 + "WHERE p.idVacante = v AND p.fechaPublicacion <= CURRENT_DATE)", Vacante.class)
                 .setParameter("id", idVacante).getResultList();
-        if (vigentes.isEmpty()) throw new IllegalArgumentException("La vacante ya no está disponible.");
+        if (vigentes.isEmpty()) {
+            throw new IllegalArgumentException("La vacante ya no está disponible.");
+        }
         return vigentes.get(0);
     }
 }

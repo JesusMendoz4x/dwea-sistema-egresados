@@ -2,7 +2,9 @@ package logneg;
 
 import java.io.Serializable;
 
-/** Contacto disponible en el chat con sus datos académicos para filtrado. */
+/**
+ * Contacto disponible en el chat con sus datos académicos para filtrado.
+ */
 public class ContactoChat implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -14,7 +16,7 @@ public class ContactoChat implements Serializable {
     private final Integer anioEgreso;
 
     public ContactoChat(Integer idUsuario, String nombre, String correo,
-                        String rol, String carrera, Integer anioEgreso) {
+            String rol, String carrera, Integer anioEgreso) {
         this.idUsuario = idUsuario;
         this.nombre = nombre;
         this.correo = correo;
@@ -23,12 +25,29 @@ public class ContactoChat implements Serializable {
         this.anioEgreso = anioEgreso;
     }
 
-    public Integer getIdUsuario() { return idUsuario; }
-    public String getNombre() { return nombre; }
-    public String getCorreo() { return correo; }
-    public String getRol() { return rol; }
-    public String getCarrera() { return carrera; }
-    public Integer getAnioEgreso() { return anioEgreso; }
+    public Integer getIdUsuario() {
+        return idUsuario;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public String getCorreo() {
+        return correo;
+    }
+
+    public String getRol() {
+        return rol;
+    }
+
+    public String getCarrera() {
+        return carrera;
+    }
+
+    public Integer getAnioEgreso() {
+        return anioEgreso;
+    }
 
     public String getSubtitulo() {
         boolean tieneCarrera = carrera != null && !carrera.trim().isEmpty();

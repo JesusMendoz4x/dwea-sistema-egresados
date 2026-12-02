@@ -93,8 +93,13 @@ body {
     white-space: nowrap;
 }
 
-.user-information strong { font-size: 13px; }
-.user-information span { color: var(--muted); font-size: 11px; }
+.user-information strong {
+    font-size: 13px;
+}
+.user-information span {
+    color: var(--muted);
+    font-size: 11px;
+}
 
 /* ===== CONTENIDO ===== */
 
@@ -153,7 +158,13 @@ body {
 /* ===== RESPONSIVE ===== */
 
 @media (max-width: 768px) {
-    .sidebar { transform: translateX(-100%); }
-    .main-content { margin-left: 0; }
-    .page-content { padding: 20px; }
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .main-content {
+        margin-left: 0;
+    }
+    .page-content {
+        padding: 20px;
+    }
 }

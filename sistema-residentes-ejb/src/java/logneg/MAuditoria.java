@@ -21,7 +21,9 @@ import javax.ejb.Stateless;
 import modelo.Auditoria;
 import modelo.Usuario;
 
-/** Servicio de registro y consulta del historial de auditoría (HU 19). */
+/**
+ * Servicio de registro y consulta del historial de auditoría (HU 19).
+ */
 @Stateless
 @LocalBean
 public class MAuditoria {
@@ -49,7 +51,7 @@ public class MAuditoria {
     private UsuarioFacade daoUsuario;
 
     public void registrar(Usuario actor, String categoria, String accion,
-                          String entidad, Integer idEntidad, String detalle) {
+            String entidad, Integer idEntidad, String detalle) {
         if (dao == null) {
             return;
         }
@@ -73,8 +75,8 @@ public class MAuditoria {
     }
 
     public static Auditoria construirRegistro(Usuario usuario, String nombreUsuario, String rolUsuario,
-                                              String categoria, String accion, String entidad,
-                                              Integer idEntidad, String detalle, Date fecha) {
+            String categoria, String accion, String entidad,
+            Integer idEntidad, String detalle, Date fecha) {
         Auditoria a = new Auditoria();
         a.setIdUsuario(usuario);
         a.setNombreUsuario(recortar(textoNoVacio(nombreUsuario, "Sistema"), 255));
@@ -103,8 +105,8 @@ public class MAuditoria {
     }
 
     public static List<Auditoria> filtrar(List<Auditoria> origen, Integer idUsuario,
-                                          String categoria, Date fechaDesde, Date fechaHasta,
-                                          String texto) {
+            String categoria, Date fechaDesde, Date fechaHasta,
+            String texto) {
         if (origen == null || origen.isEmpty()) {
             return Collections.emptyList();
         }

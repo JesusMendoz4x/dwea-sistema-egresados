@@ -1,7 +1,8 @@
 (() => {
     const abrir = document.getElementById('abrirMensajes');
     const panel = document.getElementById('portalPanelMensajes');
-    if (!abrir || !panel) return;
+    if (!abrir || !panel)
+        return;
 
     const cerrar = document.getElementById('cerrarMensajes');
     const marco = document.getElementById('portalMensajesMarco');
@@ -11,8 +12,10 @@
         const ventana = marco.contentWindow;
         const poll = ventana && typeof ventana.PF === 'function' && ventana.PF('pollChat');
         if (poll) {
-            if (visible && !poll.isActive()) poll.start();
-            if (!visible && poll.isActive()) poll.stop();
+            if (visible && !poll.isActive())
+                poll.start();
+            if (!visible && poll.isActive())
+                poll.stop();
         }
     }
 
@@ -30,8 +33,10 @@
             marco.src = marco.dataset.src;
         }
         actualizarChat(visible);
-        if (visible) cerrar.focus({preventScroll: true});
-        else abrir.focus({preventScroll: true});
+        if (visible)
+            cerrar.focus({preventScroll: true});
+        else
+            abrir.focus({preventScroll: true});
     }
 
     function abrirConContacto(idContacto, contexto) {
@@ -41,7 +46,8 @@
         }
         const params = new URLSearchParams();
         params.set('contacto', String(idContacto));
-        if (contexto) params.set('contexto', contexto);
+        if (contexto)
+            params.set('contexto', contexto);
         params.set('_t', String(Date.now()));
         mostrar(true, marco.dataset.src + '?' + params.toString());
     }
@@ -50,7 +56,8 @@
 
     document.addEventListener('click', evento => {
         const disparador = evento.target.closest('[data-chat-contacto]');
-        if (!disparador) return;
+        if (!disparador)
+            return;
         evento.preventDefault();
         abrirConContacto(disparador.dataset.chatContacto, disparador.dataset.chatContexto || '');
     });
@@ -63,7 +70,8 @@
     }
 
     abrir.addEventListener('click', evento => {
-        if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+        if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey)
+            return;
         evento.preventDefault();
         mostrar(abrir.getAttribute('aria-expanded') !== 'true');
     });
@@ -71,9 +79,11 @@
     document.addEventListener('keydown', escapar);
     marco.addEventListener('load', () => {
         // El documento inicial vacío también puede emitir load.
-        if (!marco.hasAttribute('src')) return;
+        if (!marco.hasAttribute('src'))
+            return;
         cargando.hidden = true;
         actualizarChat(abrir.getAttribute('aria-expanded') === 'true');
-        if (marco.contentDocument) marco.contentDocument.addEventListener('keydown', escapar);
+        if (marco.contentDocument)
+            marco.contentDocument.addEventListener('keydown', escapar);
     });
 })();

@@ -14,11 +14,16 @@ public class CuentaAccesoFacade extends AbstractFacade<CuentaAcceso> {
         java.util.List<CuentaAcceso> lista = em.createQuery(
                 "SELECT c FROM CuentaAcceso c JOIN FETCH c.usuario u WHERE LOWER(TRIM(u.correo)) = :correo", CuentaAcceso.class)
                 .setParameter("correo", correo).setMaxResults(1).getResultList();
-        if (lista.isEmpty()) return null;
+        if (lista.isEmpty()) {
+            return null;
+        }
         CuentaAcceso cuenta = lista.get(0);
-        if (bloquear) em.refresh(cuenta, LockModeType.PESSIMISTIC_WRITE);
+        if (bloquear) {
+            em.refresh(cuenta, LockModeType.PESSIMISTIC_WRITE);
+        }
         return cuenta;
     }
+
     public boolean sesionVigente(Integer idUsuario, long version, String rol) {
         // COUNT consulta la base: la revocación no depende de una entidad en la caché JPA.
         return em.createQuery("SELECT COUNT(c) FROM CuentaAcceso c WHERE c.usuario.idUsuario = :id "

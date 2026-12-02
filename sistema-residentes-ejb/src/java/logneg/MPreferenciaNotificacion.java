@@ -12,13 +12,18 @@ import modelo.Notificacion;
 import modelo.PreferenciaNotificacion;
 import modelo.Usuario;
 
-/** Servicio de configuración y evaluación de preferencias de notificación (HU 14). */
+/**
+ * Servicio de configuración y evaluación de preferencias de notificación (HU
+ * 14).
+ */
 @Stateless
 @LocalBean
 public class MPreferenciaNotificacion {
 
-    @EJB private PreferenciaNotificacionFacade dao;
-    @EJB private UsuarioFacade daoUsuario;
+    @EJB
+    private PreferenciaNotificacionFacade dao;
+    @EJB
+    private UsuarioFacade daoUsuario;
 
     public PreferenciaNotificacion consultarParaUsuario(Integer idUsuario) {
         PreferenciaNotificacion existente = dao == null ? null : dao.buscarPorUsuario(idUsuario);
@@ -36,7 +41,7 @@ public class MPreferenciaNotificacion {
     }
 
     public PreferenciaNotificacion guardar(Integer idUsuario, boolean avisos, boolean vacantes,
-                                           boolean eventos, boolean mensajes) {
+            boolean eventos, boolean mensajes) {
         if (idUsuario == null) {
             throw new IllegalArgumentException("Inicia sesión para guardar tus preferencias.");
         }

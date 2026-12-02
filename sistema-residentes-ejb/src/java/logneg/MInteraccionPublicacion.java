@@ -8,7 +8,10 @@ import javax.ejb.LocalBean;
 import javax.ejb.Stateless;
 import modelo.*;
 
-/** Lógica de reacciones, comentarios (HU 10) y búsqueda por relevancia (HU 11) en publicaciones. */
+/**
+ * Lógica de reacciones, comentarios (HU 10) y búsqueda por relevancia (HU 11)
+ * en publicaciones.
+ */
 @Stateless
 @LocalBean
 public class MInteraccionPublicacion {
@@ -17,14 +20,22 @@ public class MInteraccionPublicacion {
             Arrays.asList("Me gusta", "Me interesa", "Celebrar"));
     public static final int MAX_COMENTARIO = 500;
 
-    @EJB private ReaccionPublicacionFacade daoReaccion;
-    @EJB private ComentarioPublicacionFacade daoComentario;
-    @EJB private ReaccionEventoFacade daoReaccionEvento;
-    @EJB private ComentarioEventoFacade daoComentarioEvento;
-    @EJB private NotificacionFacade daoNotificacion;
-    @EJB private EventoFacade daoEvento;
-    @EJB private UsuarioFacade daoUsuario;
-    @EJB private EgresadoFacade daoEgresado;
+    @EJB
+    private ReaccionPublicacionFacade daoReaccion;
+    @EJB
+    private ComentarioPublicacionFacade daoComentario;
+    @EJB
+    private ReaccionEventoFacade daoReaccionEvento;
+    @EJB
+    private ComentarioEventoFacade daoComentarioEvento;
+    @EJB
+    private NotificacionFacade daoNotificacion;
+    @EJB
+    private EventoFacade daoEvento;
+    @EJB
+    private UsuarioFacade daoUsuario;
+    @EJB
+    private EgresadoFacade daoEgresado;
 
     public static String validarTipoReaccion(String tipo) {
         String limpio = tipo == null ? "" : tipo.trim();
@@ -43,14 +54,16 @@ public class MInteraccionPublicacion {
     }
 
     public static String normalizar(String texto) {
-        if (texto == null) return "";
+        if (texto == null) {
+            return "";
+        }
         String sinAcentos = Normalizer.normalize(texto, Normalizer.Form.NFD)
                 .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
         return sinAcentos.trim().toLowerCase(Locale.ROOT);
     }
 
     private static int puntuarCoincidencia(String tituloNorm, String cuerpoNorm, String extraNorm,
-                                           String frase, String[] terminos) {
+            String frase, String[] terminos) {
         String todo = tituloNorm + " " + cuerpoNorm + " " + extraNorm;
         for (String termino : terminos) {
             if (!todo.contains(termino)) {
@@ -81,9 +94,12 @@ public class MInteraccionPublicacion {
         return puntaje;
     }
 
-    /** Filtra publicaciones por tipo y ordena coincidencias por relevancia (HU 11). */
+    /**
+     * Filtra publicaciones por tipo y ordena coincidencias por relevancia (HU
+     * 11).
+     */
     public static List<Notificacion> buscarPorRelevancia(List<Notificacion> origen,
-                                                         String consulta, String tipoFiltro) {
+            String consulta, String tipoFiltro) {
         if (origen == null || origen.isEmpty()) {
             return Collections.emptyList();
         }
@@ -127,11 +143,15 @@ public class MInteraccionPublicacion {
                     int cmp = Integer.compare(
                             puntajes.getOrDefault(kb, 0),
                             puntajes.getOrDefault(ka, 0));
-                    if (cmp != 0) return cmp;
+                    if (cmp != 0) {
+                        return cmp;
+                    }
                     long fa = a.getFechaEmision() == null ? 0L : a.getFechaEmision().getTime();
                     long fb = b.getFechaEmision() == null ? 0L : b.getFechaEmision().getTime();
                     cmp = Long.compare(fb, fa);
-                    if (cmp != 0) return cmp;
+                    if (cmp != 0) {
+                        return cmp;
+                    }
                     return Integer.compare(
                             ordenOriginal.getOrDefault(ka, 0),
                             ordenOriginal.getOrDefault(kb, 0));
@@ -141,7 +161,10 @@ public class MInteraccionPublicacion {
         return filtradas;
     }
 
-    /** Filtra eventos próximos por palabras clave ordenados por relevancia (HU 11). */
+    /**
+     * Filtra eventos próximos por palabras clave ordenados por relevancia (HU
+     * 11).
+     */
     public static List<Evento> buscarEventosPorRelevancia(List<Evento> origen, String consulta) {
         if (origen == null || origen.isEmpty()) {
             return Collections.emptyList();
@@ -175,7 +198,9 @@ public class MInteraccionPublicacion {
                 int cmp = Integer.compare(
                         puntajes.getOrDefault(kb, 0),
                         puntajes.getOrDefault(ka, 0));
-                if (cmp != 0) return cmp;
+                if (cmp != 0) {
+                    return cmp;
+                }
                 long fa = a.getFecha() == null ? Long.MAX_VALUE : a.getFecha().getTime();
                 long fb = b.getFecha() == null ? Long.MAX_VALUE : b.getFecha().getTime();
                 return Long.compare(fa, fb);

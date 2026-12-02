@@ -27,7 +27,7 @@ public class MensajeFacade extends AbstractFacade<Mensaje> {
     public MensajeFacade() {
         super(Mensaje.class);
     }
-    
+
     public java.util.List<Mensaje> consultarPorConversacion(Integer conversacion) {
         return em.createQuery("SELECT m FROM Mensaje m JOIN FETCH m.idUsuario "
                 + "WHERE m.idConversacion.idConversacion = :conversacion "

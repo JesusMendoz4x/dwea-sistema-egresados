@@ -110,7 +110,8 @@
                         process="@this"
                         update="@form"
                         resetValues="true"
-                        onclick="if (!confirm('¿Eliminar esta publicación de la base de datos?')) return false;"
+                        onclick="if (!confirm('¿Eliminar esta publicación de la base de datos?'))
+                                    return false;"
                         icon="ui-icon-trash"/>
                 </p:column>
                 <p:rowExpansion>
@@ -239,11 +240,11 @@
             </div>
             <div class="gestion-actions">
                 <p:commandButton validateClient="true"
-                    styleClass="accion-principal"
-                    value="Publicar / Guardar"
-                    action="#{aNotificacion.guardar}"
-                    process="@form"
-                    update="@form"/>
+                                 styleClass="accion-principal"
+                                 value="Publicar / Guardar"
+                                 action="#{aNotificacion.guardar}"
+                                 process="@form"
+                                 update="@form"/>
                 <p:commandButton
                     value="Nuevo / cancelar edición"
                     action="#{aNotificacion.nuevo}"

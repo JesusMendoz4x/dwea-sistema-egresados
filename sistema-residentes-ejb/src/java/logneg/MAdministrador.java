@@ -37,9 +37,13 @@ public class MAdministrador {
     @EJB
     private MensajeFacade mensajeFacade;
 
-    @EJB private EmpresaFacade empresas;
-    @EJB private NotificacionFacade notificaciones;
-    @EJB private EventoFacade eventos;
+    @EJB
+    private EmpresaFacade empresas;
+    @EJB
+    private NotificacionFacade notificaciones;
+    @EJB
+    private EventoFacade eventos;
+
     public ResumenDashboard consultarResumen() {
         return new ResumenDashboard(vacanteFacade.count(), egresadoFacade.count(),
                 mensajeFacade.count(), administradorFacade.count(), eventos.count(),

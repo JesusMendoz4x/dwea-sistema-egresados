@@ -5,8 +5,11 @@ import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.Collections;
 
-/** Totales generales, independientes del rango de las gráficas. */
+/**
+ * Totales generales, independientes del rango de las gráficas.
+ */
 public class ResumenDashboard implements Serializable {
+
     private static final long serialVersionUID = 1L;
     private final int vacantes;
     private final int egresados;
@@ -22,18 +25,18 @@ public class ResumenDashboard implements Serializable {
     }
 
     public ResumenDashboard(int vacantes, int egresados, int mensajes, int administradores,
-                            int eventos) {
+            int eventos) {
         this(vacantes, egresados, mensajes, administradores, eventos, 0, 0);
     }
 
     public ResumenDashboard(int vacantes, int egresados, int mensajes, int administradores,
-                            int eventos, int empresas, long avisos) {
+            int eventos, int empresas, long avisos) {
         this(vacantes, egresados, mensajes, administradores, eventos, empresas, avisos,
                 Collections.emptyMap());
     }
 
     public ResumenDashboard(int vacantes, int egresados, int mensajes, int administradores,
-                            int eventos, int empresas, long avisos, Map<String, Long> modalidades) {
+            int eventos, int empresas, long avisos, Map<String, Long> modalidades) {
         this.vacantes = vacantes;
         this.egresados = egresados;
         this.mensajes = mensajes;
@@ -44,12 +47,35 @@ public class ResumenDashboard implements Serializable {
         this.modalidades = Collections.unmodifiableMap(new LinkedHashMap<>(modalidades));
     }
 
-    public Map<String, Long> getModalidades() { return modalidades; }
-    public int getVacantes() { return vacantes; }
-    public int getEgresados() { return egresados; }
-    public int getMensajes() { return mensajes; }
-    public int getAdministradores() { return administradores; }
-    public int getEventos() { return eventos; }
-    public int getEmpresas() { return empresas; }
-    public long getAvisos() { return avisos; }
+    public Map<String, Long> getModalidades() {
+        return modalidades;
+    }
+
+    public int getVacantes() {
+        return vacantes;
+    }
+
+    public int getEgresados() {
+        return egresados;
+    }
+
+    public int getMensajes() {
+        return mensajes;
+    }
+
+    public int getAdministradores() {
+        return administradores;
+    }
+
+    public int getEventos() {
+        return eventos;
+    }
+
+    public int getEmpresas() {
+        return empresas;
+    }
+
+    public long getAvisos() {
+        return avisos;
+    }
 }

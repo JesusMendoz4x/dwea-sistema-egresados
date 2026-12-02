@@ -1,7 +1,8 @@
 (() => {
     document.querySelectorAll('.login-password-toggle').forEach(button => {
         const password = document.getElementById(button.getAttribute('aria-controls'));
-        if (!password) return;
+        if (!password)
+            return;
         button.setAttribute('aria-pressed', 'false');
         button.addEventListener('click', () => {
             const reveal = password.type === 'password';

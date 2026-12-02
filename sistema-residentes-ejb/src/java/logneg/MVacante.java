@@ -1,4 +1,5 @@
 package logneg;
+
 import dao.*;
 import modelo.*;
 import java.math.BigDecimal;
@@ -7,33 +8,53 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
 import javax.ejb.*;
+
 @Stateless
 @LocalBean
 public class MVacante {
+
     public static final ZoneId ZONA_VIGENCIA = ZoneId.of("America/Mexico_City");
     public static final String MENSAJE_VIGENCIA = "La vigencia debe ser posterior a la fecha de hoy.";
     public static final List<String> MODALIDADES = Collections.unmodifiableList(
             Arrays.asList("Presencial", "Híbrida", "Remota"));
     public static final List<String> JORNADAS = Collections.unmodifiableList(
             Arrays.asList("Tiempo completo", "Medio tiempo", "Por horas"));
-    @EJB private VacanteFacade dao;
-    @EJB private PublicacionVacanteFacade publicaciones;
-    @EJB private EmpresaFacade daoEmpresa;
-    @EJB private UsuarioFacade daoUsuario;
-    @EJB private MNotificacion notificaciones;
-    public List<Vacante> consultar() { return dao.consultarConPublicaciones(); }
+    @EJB
+    private VacanteFacade dao;
+    @EJB
+    private PublicacionVacanteFacade publicaciones;
+    @EJB
+    private EmpresaFacade daoEmpresa;
+    @EJB
+    private UsuarioFacade daoUsuario;
+    @EJB
+    private MNotificacion notificaciones;
+
+    public List<Vacante> consultar() {
+        return dao.consultarConPublicaciones();
+    }
+
     public List<Vacante> consultarVigentesPublicadas() {
         return dao.consultarVigentesPublicadas();
     }
-    public List<Empresa> consultarEmpresa() { return daoEmpresa.findAll(); }
-    public List<String> sugerirPuestos() { return dao.sugerirPuestos(); }
-    public List<Usuario> consultarUsuario() { return daoUsuario.findAll(); }
-    private static final java.util.regex.Pattern SIMBOLOS_NO_PERMITIDOS =
-            java.util.regex.Pattern.compile("[^\\p{L}\\p{M}\\p{Nd}\\p{Zs}\\t\\r\\n.,;:¿?¡!()/%+–—'’\\-]");
+
+    public List<Empresa> consultarEmpresa() {
+        return daoEmpresa.findAll();
+    }
+
+    public List<String> sugerirPuestos() {
+        return dao.sugerirPuestos();
+    }
+
+    public List<Usuario> consultarUsuario() {
+        return daoUsuario.findAll();
+    }
+    private static final java.util.regex.Pattern SIMBOLOS_NO_PERMITIDOS
+            = java.util.regex.Pattern.compile("[^\\p{L}\\p{M}\\p{Nd}\\p{Zs}\\t\\r\\n.,;:¿?¡!()/%+–—'’\\-]");
 
     // Se revisan palabras completas, incluso si aparecen entre comas o dentro de una frase.
-    private static final java.util.regex.Pattern TEXTO_INCOMPRENSIBLE =
-            java.util.regex.Pattern.compile(
+    private static final java.util.regex.Pattern TEXTO_INCOMPRENSIBLE
+            = java.util.regex.Pattern.compile(
                     "(?<![\\p{L}\\p{M}\\p{N}])"
                     + "(?:(?iu:(\\p{L})\\1{5,})|\\p{Ll}{10,}\\p{Lu}{5,}|"
                     + "(?i:[bcdfghjklmnñpqrstvwxyz]{10,}))"
@@ -48,13 +69,21 @@ public class MVacante {
         validarCaracteres("Requisitos", dato.getRequisitos());
         validarCondicionesLaborales(dato);
         Empresa refidEmpresa = idEmpresa == null ? null : daoEmpresa.find(idEmpresa);
-        if (refidEmpresa == null) throw new IllegalArgumentException("Selecciona un registro existente para empresa.");
+        if (refidEmpresa == null) {
+            throw new IllegalArgumentException("Selecciona un registro existente para empresa.");
+        }
         dato.setIdEmpresa(refidEmpresa);
         Usuario refidUsuario = idUsuario == null ? null : daoUsuario.find(idUsuario);
-        if (refidUsuario == null) throw new IllegalArgumentException("Selecciona un registro existente para responsable.");
+        if (refidUsuario == null) {
+            throw new IllegalArgumentException("Selecciona un registro existente para responsable.");
+        }
         dato.setIdUsuario(refidUsuario);
-        if (dato.getVigencia() == null) throw new IllegalArgumentException("La vigencia es obligatoria.");
-        if (!esVigenciaValida(dato.getVigencia())) throw new IllegalArgumentException(MENSAJE_VIGENCIA);
+        if (dato.getVigencia() == null) {
+            throw new IllegalArgumentException("La vigencia es obligatoria.");
+        }
+        if (!esVigenciaValida(dato.getVigencia())) {
+            throw new IllegalArgumentException(MENSAJE_VIGENCIA);
+        }
         if (dato.getIdVacante() == null) {
             dao.create(dato);
             PublicacionVacante publicacion = new PublicacionVacante();
@@ -70,9 +99,14 @@ public class MVacante {
             if (notificaciones != null) {
                 notificaciones.registrarAlertaVacante(dato);
             }
+        } else {
+            if (dao.find(dato.getIdVacante()) == null) {
+                throw new IllegalArgumentException("El registro ya no existe.");
+            }
+            dao.edit(dato);
         }
-        else { if (dao.find(dato.getIdVacante()) == null) throw new IllegalArgumentException("El registro ya no existe."); dao.edit(dato); }
     }
+
     public static void validarCondicionesLaborales(Vacante dato) {
         if (!MODALIDADES.contains(dato.getModalidad())) {
             throw new IllegalArgumentException("Selecciona una modalidad válida.");
@@ -122,7 +156,9 @@ public class MVacante {
 
     public void eliminar(Integer id) {
         Vacante existente = id == null ? null : dao.find(id);
-        if (existente == null) throw new IllegalArgumentException("El registro ya no existe.");
+        if (existente == null) {
+            throw new IllegalArgumentException("El registro ya no existe.");
+        }
         dao.remove(existente);
     }
 }

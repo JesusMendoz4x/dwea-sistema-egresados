@@ -58,7 +58,8 @@
                         action="#{aEvento.eliminar(fila)}"
                         process="@this"
                         update="@form"
-                        onclick="if (!confirm('¿Eliminar este registro?')) return false;"
+                        onclick="if (!confirm('¿Eliminar este registro?'))
+                                    return false;"
                         icon="ui-icon-trash"/>
                 </p:column>
                 <p:rowExpansion>
@@ -150,11 +151,11 @@
             </div>
             <div class="gestion-actions">
                 <p:commandButton validateClient="true"
-                    styleClass="accion-principal"
-                    value="Guardar"
-                    action="#{aEvento.guardar}"
-                    update="@form"
-                    process="@form"/>
+                                 styleClass="accion-principal"
+                                 value="Guardar"
+                                 action="#{aEvento.guardar}"
+                                 update="@form"
+                                 process="@form"/>
                 <p:commandButton
                     value="Nuevo / cancelar"
                     action="#{aEvento.nuevo}"
