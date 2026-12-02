@@ -9,7 +9,6 @@ import javax.faces.context.FacesContext;
 import javax.faces.validator.FacesValidator;
 import javax.faces.validator.Validator;
 import javax.faces.validator.ValidatorException;
-import logneg.FechaPublicacion;
 import logneg.MEgresado;
 import logneg.MReporteEmpleabilidad;
 import logneg.MVacante;
@@ -25,10 +24,6 @@ public class CampoFormularioFacesValidator implements Validator {
         String etiqueta = (String) componente.getAttributes().get("label");
         if (etiqueta == null || etiqueta.isEmpty()) etiqueta = "Este campo";
         try {
-            if ("fechaPublicacion".equals(regla)) {
-                FechaPublicacion.validar((Date) valor);
-                return;
-            }
 
             if ("anioReporte".equals(regla)) {
                 MReporteEmpleabilidad.validarAnioFiltro(((Number) valor).intValue(), etiqueta);

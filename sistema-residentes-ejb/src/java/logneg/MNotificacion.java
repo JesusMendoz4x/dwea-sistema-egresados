@@ -280,8 +280,8 @@ public class MNotificacion {
         if (dato == null) {
             throw new IllegalArgumentException("Datos de publicación inválidos.");
         }
-        dato.setTitulo(ValidadorFormulario.textoObligatorio(dato.getTitulo(), "Título", 255));
-        dato.setCuerpo(ValidadorFormulario.textoObligatorio(dato.getCuerpo(), "Contenido", 1000));
+        dato.setTitulo(ValidadorAviso.validarTitulo(dato.getTitulo()));
+        dato.setCuerpo(ValidadorAviso.validarContenido(dato.getCuerpo()));
 
         String tipo = dato.getTipo() == null || dato.getTipo().trim().isEmpty()
                 ? "Aviso" : dato.getTipo().trim();
@@ -320,7 +320,7 @@ public class MNotificacion {
                 ? catalogos.consultar("carreras")
                 : Collections.emptyList();
         validarPublicacion(dato, idUsuario, carreras);
-        FechaPublicacion.validar(dato.getFechaEmision());
+        ValidadorAviso.validarFecha(dato.getFechaEmision());
 
         if (ALCANCE_INDIVIDUAL.equals(dato.getAlcance())) {
             Usuario refidUsuario = daoUsuario.find(idUsuario);

@@ -25,13 +25,10 @@ public class MEvento {
     }
 
     public void guardar(Evento dato) {
-        dato.setTitulo(ValidadorFormulario.textoObligatorio(dato.getTitulo(), "Título", 255));
-        dato.setSede(ValidadorFormulario.textoObligatorio(dato.getSede(), "Sede", 255));
-        ValidadorFormulario.validarLongitud(dato.getDescripcion(), "Descripción", 1000);
-        if (dato.getFecha() == null) {
-            throw new IllegalArgumentException("Selecciona la fecha y hora del evento.");
-        }
-        FechaPublicacion.validar(dato.getFecha());
+        dato.setTitulo(ValidadorEvento.validarTitulo(dato.getTitulo()));
+        dato.setSede(ValidadorEvento.validarSede(dato.getSede()));
+        ValidadorEvento.validarDescripcion(dato.getDescripcion());
+        ValidadorEvento.validarFecha(dato.getFecha());
         catalogos.validar("tiposEvento", dato.getTipo());
         if (dato.getIdEvento() == null) {
             dao.create(dato);
