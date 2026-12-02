@@ -2,6 +2,7 @@ package CDI;
 import logneg.MAuditoria;
 import logneg.MComentarioVacante;
 import logneg.MVacante;
+import logneg.ValidadorVacante;
 import modelo.*;
 import java.util.*;
 import java.io.Serializable;
@@ -26,17 +27,6 @@ public class AVacante implements Serializable {
             "Sin requisitos específicos", "Licenciatura concluida en un área afín",
             "Experiencia mínima de un año en el puesto", "Manejo de Excel",
             "Disponibilidad de horario", "Inglés intermedio");
-    private static final List<String> UBICACIONES_OAXACA = Arrays.asList(
-            "Oaxaca de Juárez", "Santa Cruz Xoxocotlán", "Santa Lucía del Camino",
-            "Santa María Atzompa", "Villa de Zaachila", "Tlacolula de Matamoros",
-            "Ocotlán de Morelos", "Zimatlán de Álvarez", "San Pablo Etla",
-            "Heroica Ciudad de Huajuapan de León", "Heroica Ciudad de Tlaxiaco",
-            "San Juan Bautista Tuxtepec", "Loma Bonita", "Juchitán de Zaragoza",
-            "Salina Cruz", "Santo Domingo Tehuantepec", "Ciudad Ixtepec",
-            "Puerto Escondido", "Santa María Huatulco", "San Pedro Pochutla",
-            "Santiago Pinotepa Nacional", "Huautla de Jiménez", "Miahuatlán de Porfirio Díaz",
-            "Ixtlán de Juárez", "Santiago Juxtlahuaca", "Matías Romero Avendaño");
-
     @EJB private MVacante servicio;
     @EJB private MAuditoria auditoria;
     private Vacante actual = new Vacante();
@@ -87,7 +77,6 @@ public class AVacante implements Serializable {
         actual.setPuesto(dato.getPuesto());
         actual.setRequisitos(dato.getRequisitos());
         actual.setDescripcion(dato.getDescripcion());
-        actual.setUbicacion(dato.getUbicacion());
         actual.setVigencia(dato.getVigencia());
         actual.setSalarioMensual(dato.getSalarioMensual());
         actual.setModalidad(dato.getModalidad());
@@ -105,8 +94,6 @@ public class AVacante implements Serializable {
             }
             boolean esNueva = !isRegistroSeleccionado();
             String puesto = actual.getPuesto();
-            String ubicacion = actual.getUbicacion();
-            String nombreEmpresa = nombreEmpresaPorId(idEmpresa);
             Integer responsable = idUsuario;
             if (isPublicacion()) {
                 Usuario usuario = AccesoVista.usuarioActual();
@@ -116,6 +103,8 @@ public class AVacante implements Serializable {
                 responsable = usuario.getIdUsuario();
             }
             servicio.guardar(actual, idEmpresa, responsable);
+            String ubicacion = actual.getUbicacion();
+            String nombreEmpresa = actual.getIdEmpresa().getNombre();
             Integer idGuardado = actual.getIdVacante();
             if (auditoria != null) {
                 auditoria.registrar(AccesoVista.usuarioActual(), MAuditoria.CATEGORIA_PUBLICACION,
@@ -130,15 +119,20 @@ public class AVacante implements Serializable {
         } catch (Exception ex) { error(ex); }
     }
 
-    private String nombreEmpresaPorId(Integer id) {
-        if (id == null || opcionesEmpresa == null) return "";
-        for (Empresa e : opcionesEmpresa) {
-            if (id.equals(e.getIdEmpresa()) && e.getNombre() != null) return e.getNombre();
+    public String getUbicacionEmpresa() {
+        if (idEmpresa == null) return "Selecciona una empresa.";
+        for (Empresa empresa : opcionesEmpresa) {
+            if (idEmpresa.equals(empresa.getIdEmpresa())) {
+                String ubicacion = empresa.getUbicacion();
+                return ubicacion == null || ubicacion.trim().isEmpty()
+                        ? "La empresa no tiene ubicación registrada." : ubicacion;
+            }
         }
-        return "";
+        return "Selecciona una empresa válida.";
     }
+
     public Date getVigenciaMinima() {
-        return Date.from(MVacante.primeraVigenciaPermitida().atStartOfDay(MVacante.ZONA_VIGENCIA).toInstant());
+        return Date.from(ValidadorVacante.primeraVigenciaPermitida().atStartOfDay(MVacante.ZONA_VIGENCIA).toInstant());
     }
 
     public TimeZone getZonaVigencia() {
@@ -146,9 +140,18 @@ public class AVacante implements Serializable {
     }
 
     public void validarVigencia(FacesContext contexto, UIComponent componente, Object valor) {
-        if (valor instanceof Date && !MVacante.esVigenciaValida((Date) valor)) {
-            throw new ValidatorException(new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                    MVacante.MENSAJE_VIGENCIA, null));
+        try {
+            ValidadorVacante.validarVigencia((Date) valor);
+        } catch (IllegalArgumentException ex) {
+            throw new ValidatorException(new FacesMessage(FacesMessage.SEVERITY_ERROR, ex.getMessage(), null));
+        }
+    }
+
+    public void validarSalario(FacesContext contexto, UIComponent componente, Object valor) {
+        try {
+            ValidadorVacante.validarSalario((java.math.BigDecimal) valor);
+        } catch (IllegalArgumentException ex) {
+            throw new ValidatorException(new FacesMessage(FacesMessage.SEVERITY_ERROR, ex.getMessage(), null));
         }
     }
 
@@ -242,10 +245,6 @@ public class AVacante implements Serializable {
 
     public void setRequisitosSeleccionados(List<String> requisitos) {
         actual.setRequisitos(requisitos == null || requisitos.isEmpty() ? null : String.join(", ", requisitos));
-    }
-
-    public List<String> completarUbicacion(String consulta) {
-        return filtrarSugerencias(UBICACIONES_OAXACA, consulta);
     }
 
     private List<String> filtrarSugerencias(List<String> opciones, String consulta) {

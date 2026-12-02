@@ -39,14 +39,15 @@
                                 <f:selectItem
                                     itemLabel="Selecciona..."
                                     itemValue="#{null}"
-                                    noSelectionOption="true"/>
+                                    noSelectionOption="true" itemDisabled="true"/>
                                 <f:selectItems
                                     value="#{aVacante.opcionesEmpresa}"
                                     var="op"
                                     itemLabel="#{op.nombre}"
                                     itemValue="#{op.idEmpresa}"/>
+                                <p:ajax process="@this" update="ubicacionEmpresa campo5Mensaje"/>
                             </p:selectOneMenu>
-                            <p:message for="campo5"/>
+                            <p:message id="campo5Mensaje" for="campo5"/>
                         </div>
                         <h:panelGroup layout="block" rendered="#{aVacante.edicion}">
                             <h:outputLabel for="campo6" value="Responsable"/>
@@ -89,7 +90,10 @@
                                 minQueryLength="1"
                                 queryDelay="200"
                                 styleClass="vacante-autocompletar"
-                                placeholder="Busca un puesto"/>
+                                placeholder="Busca un puesto">
+                                <f:attribute name="campoVacante" value="puesto"/>
+                                <f:validator validatorId="campoVacante"/>
+                            </p:autoComplete>
                             <p:message for="campo0"/>
                         </div>
                         <div class="campo-ancho">
@@ -101,9 +105,9 @@
                                 label="Descripción"
                                 requiredMessage="Escribe la descripción del puesto."
                                 rows="6"
-                                maxlength="1000" validatorMessage="«Descripción»: escribe un texto de hasta 1000 caracteres que no sea solo espacios.">
-                                <f:validateLength maximum="1000"/>
-                                <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                                maxlength="1000">
+                                <f:attribute name="campoVacante" value="descripcion"/>
+                                <f:validator validatorId="campoVacante"/>
                             </p:inputTextarea>
                             <p:message for="campo1"/>
                         </div>
@@ -124,7 +128,10 @@
                                     minQueryLength="1"
                                     queryDelay="200"
                                     styleClass="vacante-autocompletar"
-                                    placeholder="Agrega requisitos"/>
+                                    placeholder="Agrega requisitos">
+                                    <f:attribute name="campoVacante" value="requisitos"/>
+                                    <f:validator validatorId="campoVacante"/>
+                                </p:autoComplete>
                                 <button
                                     type="button"
                                     class="vacante-requisitos-abrir"
@@ -164,6 +171,7 @@
                             <h:outputLabel for="salarioMensual" value="Salario mensual (MXN)"/>
                             <p:spinner id="salarioMensual" value="#{aVacante.actual.salarioMensual}"
                                        stepFactor="0.01" styleClass="vacante-salario"
+                                       validator="#{aVacante.validarSalario}"
                                        label="Salario mensual" maxlength="13" placeholder="Ej. 12500.50"
                                        converterMessage="Escribe un salario válido con punto decimal, por ejemplo 12500.50.">
                                 <f:converter converterId="javax.faces.BigDecimal"/>
@@ -173,22 +181,9 @@
                             <p:message for="salarioMensual"/>
                         </div>
                         <div class="campo-ancho">
-                            <p:outputLabel for="campo3" value="Ubicación"/>
-                            <p:autoComplete
-                                id="campo3"
-                                value="#{aVacante.actual.ubicacion}"
-                                required="true"
-                                label="Ubicación"
-                                requiredMessage="Escribe la ubicación."
-                                maxlength="255"
-                                completeMethod="#{aVacante.completarUbicacion}"
-                                dropdown="true"
-                                forceSelection="false"
-                                minQueryLength="1"
-                                queryDelay="200"
-                                styleClass="vacante-autocompletar"
-                                placeholder="Busca en Oaxaca"/>
-                            <p:message for="campo3"/>
+                            <p:outputLabel for="ubicacionEmpresa" value="Ubicación de la empresa"/>
+                            <p:inputText id="ubicacionEmpresa" value="#{aVacante.ubicacionEmpresa}"
+                                         readonly="true" style="width:100%"/>
                         </div>
                         <div class="campo-ancho">
                             <p:outputLabel for="campo4" value="Vigencia"/>

@@ -3,7 +3,22 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/Users/eduardosolano/Documents/SR-Project/dwea-sistema-egresados/sistema-residentes-war/web/templates/gestion/Egresado.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/vistas/dashboard.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/src/java/CDI/ADashboard.java</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/vistas/vacantes/consultar.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/src/java/CDI/AVacante.java</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/templates/gestion/Notificacion.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/templates/gestion/TablaVacantes.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/vistas/vacantes/publicar.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/templates/gestion/Vacante.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/login.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/src/java/CDI/AAcceso.java</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/registro-egresado.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/src/java/CDI/ARegistroEgresado.java</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/recuperar-clave.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/templates/acceso-codigo.xhtml</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/src/java/CDI/ATokensAcceso.java</file>
+            <file>file:/home/jesusmn/Documentos/netbeans-projects-wl/netbeans-projects/sistema-residentes/sistema-residentes-war/web/confirmar-correo.xhtml</file>
         </group>
     </open-files>
 </project-private>
