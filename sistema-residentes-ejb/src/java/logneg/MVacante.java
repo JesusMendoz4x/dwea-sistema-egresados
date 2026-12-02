@@ -28,11 +28,24 @@ public class MVacante {
     public List<Empresa> consultarEmpresa() { return daoEmpresa.findAll(); }
     public List<String> sugerirPuestos() { return dao.sugerirPuestos(); }
     public List<Usuario> consultarUsuario() { return daoUsuario.findAll(); }
+    private static final java.util.regex.Pattern SIMBOLOS_NO_PERMITIDOS =
+            java.util.regex.Pattern.compile("[^\\p{L}\\p{M}\\p{Nd}\\p{Zs}\\t\\r\\n.,;:¿?¡!()/%+–—'’\\-]");
+
+    // Se revisan palabras completas, incluso si aparecen entre comas o dentro de una frase.
+    private static final java.util.regex.Pattern TEXTO_INCOMPRENSIBLE =
+            java.util.regex.Pattern.compile(
+                    "(?<![\\p{L}\\p{M}\\p{N}])"
+                    + "(?:(?iu:(\\p{L})\\1{5,})|\\p{Ll}{10,}\\p{Lu}{5,}|"
+                    + "(?i:[bcdfghjklmnñpqrstvwxyz]{10,}))"
+                    + "(?![\\p{L}\\p{M}\\p{N}])");
+
     public void guardar(Vacante dato, Integer idEmpresa, Integer idUsuario) {
         validarTexto("Puesto", dato.getPuesto(), 255, true);
         validarTexto("Descripción", dato.getDescripcion(), 1000, true);
         validarTexto("Ubicación", dato.getUbicacion(), 255, true);
         validarTexto("Requisitos", dato.getRequisitos(), 255, dato.getIdVacante() == null);
+        validarCaracteres("Descripción", dato.getDescripcion());
+        validarCaracteres("Requisitos", dato.getRequisitos());
         validarCondicionesLaborales(dato);
         Empresa refidEmpresa = idEmpresa == null ? null : daoEmpresa.find(idEmpresa);
         if (refidEmpresa == null) throw new IllegalArgumentException("Selecciona un registro existente para empresa.");
@@ -85,6 +98,17 @@ public class MVacante {
         }
         LocalDate dia = Instant.ofEpochMilli(fecha.getTime()).atZone(ZONA_VIGENCIA).toLocalDate();
         return !dia.isBefore(primeraVigenciaPermitida());
+    }
+
+    private static void validarCaracteres(String campo, String texto) {
+        if (texto != null && SIMBOLOS_NO_PERMITIDOS.matcher(texto).find()) {
+            throw new IllegalArgumentException(campo
+                    + ": usa letras, números y signos comunes de puntuación. Quita corchetes, etiquetas con # y otros símbolos especiales.");
+        }
+        if (texto != null && TEXTO_INCOMPRENSIBLE.matcher(texto).find()) {
+            throw new IllegalArgumentException(campo
+                    + ": escribe un texto comprensible relacionado con la vacante.");
+        }
     }
 
     private void validarTexto(String campo, String texto, int maximo, boolean obligatorio) {
