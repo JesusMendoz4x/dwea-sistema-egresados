@@ -198,12 +198,12 @@ public class MMensaje {
         dao.marcarLeidosEnConversacion(idConversacion, idUsuario);
     }
 
-    public List<Mensaje> consultarNoLeidosDeEgresados(Integer usuario) {
-        return dao.consultarNoLeidosDeEgresados(usuario);
+    public List<Mensaje> consultarNoLeidosRecibidos(Integer usuario) {
+        return dao.consultarNoLeidosRecibidos(usuario);
     }
 
-    public long contarNoLeidosDeEgresados(Integer usuario) {
-        return dao.contarNoLeidosDeEgresados(usuario);
+    public long contarNoLeidosRecibidos(Integer usuario) {
+        return dao.contarNoLeidosRecibidos(usuario);
     }
 
     public Map<Integer, Long> contarNoLeidosPorConversacion(Integer idUsuario) {

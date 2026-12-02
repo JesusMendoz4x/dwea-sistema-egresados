@@ -103,12 +103,12 @@
                     <div class="topbar-actions">
                         <h:form id="formNotif">
                             <h:panelGroup id="adminCampanaShell" layout="block" styleClass="admin-campana-shell"
-                                          rendered="#{aNotificacionesAdmin.administrador}">
+                                          rendered="#{aNotificacionesAdmin.campanaDisponible}">
                                 <h:panelGroup id="adminCampanaSlot" layout="block">
                                     <h:panelGroup id="adminCampana" layout="block" styleClass="admin-campana-contenedor">
                                         <p:commandButton id="campanaAdmin" type="button" value=" "
-                                                         icon="icono-campana-admin" title="Notificaciones administrativas"
-                                                         pt:aria-label="Notificaciones administrativas"
+                                                         icon="icono-campana-admin" title="Notificaciones"
+                                                         pt:aria-label="Notificaciones"
                                                          styleClass="admin-campana"/>
                                         <h:panelGroup id="contadorCampana">
                                             <h:panelGroup id="adminBellBadge" layout="block"
@@ -126,7 +126,7 @@
                                                     <span><h:outputText value="#{aNotificacionesAdmin.total}"/> pendientes</span>
                                                 </div>
                                                 <h:panelGroup layout="block" styleClass="admin-campana-seccion"
-                                                              rendered="#{not empty aNotificacionesAdmin.interacciones}">
+                                                              rendered="#{aNotificacionesAdmin.administrador and not empty aNotificacionesAdmin.interacciones}">
                                                     <h3>Actividad en vacantes</h3>
                                                     <ui:repeat value="#{aNotificacionesAdmin.interacciones}" var="actividad">
                                                         <div class="admin-campana-item">
@@ -140,7 +140,8 @@
                                                                    action="#{aNotificacionesAdmin.marcarInteraccionesLeidas}"
                                                                    process="@this" update="contadorCampana adminBellContent"/>
                                                 </h:panelGroup>
-                                                <section class="admin-campana-seccion">
+                                                <h:panelGroup layout="block" styleClass="admin-campana-seccion"
+                                                              rendered="#{aNotificacionesAdmin.administrador}">
                                                     <h3>Registros pendientes</h3>
                                                     <h:panelGroup layout="block" styleClass="admin-campana-vacio"
                                                                   rendered="#{empty aNotificacionesAdmin.registrosPendientes}">
@@ -157,8 +158,9 @@
                                                     </ui:repeat>
                                                     <h:link value="Revisar registros →" outcome="/vistas/egresados/gestionEgresados"
                                                             styleClass="admin-campana-enlace"/>
-                                                </section>
-                                                <section class="admin-campana-seccion">
+                                                </h:panelGroup>
+                                                <h:panelGroup layout="block" styleClass="admin-campana-seccion"
+                                                              rendered="#{aNotificacionesAdmin.administrador}">
                                                     <h3>Perfiles por validar</h3>
                                                     <h:panelGroup layout="block" styleClass="admin-campana-vacio"
                                                                   rendered="#{empty aNotificacionesAdmin.perfilesPendientes}">
@@ -175,7 +177,7 @@
                                                     </ui:repeat>
                                                     <h:link value="Revisar perfiles →" outcome="/vistas/egresados/gestionEgresados"
                                                             styleClass="admin-campana-enlace"/>
-                                                </section>
+                                                </h:panelGroup>
                                                 <section class="admin-campana-seccion">
                                                     <h3>Mensajes nuevos</h3>
                                                     <h:panelGroup layout="block" styleClass="admin-campana-vacio"

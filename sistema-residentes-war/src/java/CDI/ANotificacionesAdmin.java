@@ -41,17 +41,23 @@ public class ANotificacionesAdmin implements Serializable {
     @PostConstruct
     public void cargar() {
         Usuario usuario = usuarioActual();
-        if (usuario == null || !"Administrador".equals(usuario.getRol())) {
+        if (usuario == null || !puedeVerCampana(usuario)) {
             return;
         }
         try {
-            registrosPendientes = validacion.pendientesRegistro();
-            perfilesPendientes = validacion.pendientesPerfil();
-            mensajesNoLeidos = mensajeria.consultarNoLeidosDeEgresados(usuario.getIdUsuario());
-            cantidadMensajesNoLeidos = mensajeria.contarNoLeidosDeEgresados(usuario.getIdUsuario());
-            interacciones = notificaciones.consultarInteraccionesAdmin(usuario.getIdUsuario());
+            mensajesNoLeidos = mensajeria.consultarNoLeidosRecibidos(usuario.getIdUsuario());
+            cantidadMensajesNoLeidos = mensajeria.contarNoLeidosRecibidos(usuario.getIdUsuario());
+            if ("Administrador".equals(usuario.getRol())) {
+                registrosPendientes = validacion.pendientesRegistro();
+                perfilesPendientes = validacion.pendientesPerfil();
+                interacciones = notificaciones.consultarInteraccionesAdmin(usuario.getIdUsuario());
+            } else {
+                registrosPendientes = Collections.emptyList();
+                perfilesPendientes = Collections.emptyList();
+                interacciones = Collections.emptyList();
+            }
             Set<String> solicitudes = new HashSet<>();
-            for (Notificacion nota : interacciones) {
+            for (Notificacion nota : getInteracciones()) {
                 solicitudes.add("interaccion:" + nota.getIdNotificacion());
             }
             for (Egresado registro : registrosPendientes) {
@@ -80,6 +86,15 @@ public class ANotificacionesAdmin implements Serializable {
     private Usuario usuarioActual() {
         return (Usuario) FacesContext.getCurrentInstance().getExternalContext()
                 .getSessionMap().get("usuarioPanel");
+    }
+
+    public boolean isCampanaDisponible() {
+        Usuario usuario = usuarioActual();
+        return usuario != null && puedeVerCampana(usuario);
+    }
+
+    private static boolean puedeVerCampana(Usuario usuario) {
+        return "Administrador".equals(usuario.getRol()) || "Vinculación".equals(usuario.getRol());
     }
 
     public boolean isAdministrador() {

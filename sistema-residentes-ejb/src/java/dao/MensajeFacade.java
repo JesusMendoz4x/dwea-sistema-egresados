@@ -68,7 +68,7 @@ public class MensajeFacade extends AbstractFacade<Mensaje> {
         return mapa;
     }
 
-    public java.util.List<Mensaje> consultarNoLeidosDeEgresados(Integer idUsuarioLector) {
+    public java.util.List<Mensaje> consultarNoLeidosRecibidos(Integer idUsuarioLector) {
         if (em == null || idUsuarioLector == null) {
             return java.util.Collections.emptyList();
         }
@@ -78,7 +78,7 @@ public class MensajeFacade extends AbstractFacade<Mensaje> {
                 + "JOIN FETCH m.idConversacion.idUsuario2 "
                 + "WHERE (m.idConversacion.idUsuario1.idUsuario = :usuario "
                 + "OR m.idConversacion.idUsuario2.idUsuario = :usuario) "
-                + "AND m.idUsuario.idUsuario <> :usuario AND m.idUsuario.rol = 'Egresado' "
+                + "AND m.idUsuario.idUsuario <> :usuario "
                 + "AND (m.leido = false OR m.leido IS NULL) "
                 + "ORDER BY m.fechaHoraEnvio DESC, m.idMensaje DESC", Mensaje.class)
                 .setParameter("usuario", idUsuarioLector)
@@ -86,7 +86,7 @@ public class MensajeFacade extends AbstractFacade<Mensaje> {
                 .getResultList();
     }
 
-    public long contarNoLeidosDeEgresados(Integer idUsuarioLector) {
+    public long contarNoLeidosRecibidos(Integer idUsuarioLector) {
         if (em == null || idUsuarioLector == null) {
             return 0;
         }
@@ -94,7 +94,7 @@ public class MensajeFacade extends AbstractFacade<Mensaje> {
                 "SELECT COUNT(m) FROM Mensaje m "
                 + "WHERE (m.idConversacion.idUsuario1.idUsuario = :usuario "
                 + "OR m.idConversacion.idUsuario2.idUsuario = :usuario) "
-                + "AND m.idUsuario.idUsuario <> :usuario AND m.idUsuario.rol = 'Egresado' "
+                + "AND m.idUsuario.idUsuario <> :usuario "
                 + "AND (m.leido = false OR m.leido IS NULL)", Long.class)
                 .setParameter("usuario", idUsuarioLector)
                 .getSingleResult();
