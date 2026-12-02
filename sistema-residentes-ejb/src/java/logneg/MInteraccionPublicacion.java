@@ -46,11 +46,7 @@ public class MInteraccionPublicacion {
     }
 
     public static String validarComentario(String contenido) {
-        String limpio = contenido == null ? "" : contenido.trim();
-        if (limpio.isEmpty() || limpio.length() > MAX_COMENTARIO) {
-            throw new IllegalArgumentException("Escribe un comentario de entre 1 y " + MAX_COMENTARIO + " caracteres.");
-        }
-        return limpio;
+        return ValidadorFormulario.textoObligatorio(contenido, "Comentario", MAX_COMENTARIO);
     }
 
     public static String normalizar(String texto) {

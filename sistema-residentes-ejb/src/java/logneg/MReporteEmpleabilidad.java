@@ -144,14 +144,16 @@ public class MReporteEmpleabilidad {
         }
     }
 
+    public static void validarAnioFiltro(Integer anio, String campo) {
+        int maximo = LocalDate.now(MVacante.ZONA_VIGENCIA).getYear() + 1;
+        if (anio != null && (anio < 1900 || anio > maximo)) {
+            throw new IllegalArgumentException(campo + ": escribe un año entre 1900 y " + maximo + ".");
+        }
+    }
+
     private void validarFiltros(String carrera, Integer anioDesde, Integer anioHasta) {
-        int anioActual = LocalDate.now(MVacante.ZONA_VIGENCIA).getYear();
-        if (anioDesde != null && (anioDesde < 1900 || anioDesde > anioActual + 1)) {
-            throw new IllegalArgumentException("El año inicial debe estar entre 1900 y " + (anioActual + 1) + ".");
-        }
-        if (anioHasta != null && (anioHasta < 1900 || anioHasta > anioActual + 1)) {
-            throw new IllegalArgumentException("El año final debe estar entre 1900 y " + (anioActual + 1) + ".");
-        }
+        validarAnioFiltro(anioDesde, "Año inicial");
+        validarAnioFiltro(anioHasta, "Año final");
         if (anioDesde != null && anioHasta != null && anioDesde > anioHasta) {
             throw new IllegalArgumentException("El año inicial no puede ser mayor que el año final.");
         }

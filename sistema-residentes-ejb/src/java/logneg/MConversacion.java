@@ -23,9 +23,7 @@ public class MConversacion {
     }
 
     public void guardar(Conversacion dato, Integer idUsuario1, Integer idUsuario2) {
-        if (dato.getAsunto() == null || dato.getAsunto().trim().isEmpty()) {
-            throw new IllegalArgumentException("Asunto es obligatorio.");
-        }
+        dato.setAsunto(ValidadorFormulario.textoObligatorio(dato.getAsunto(), "Asunto", 255));
         Usuario refidUsuario1 = idUsuario1 == null ? null : daoUsuario.find(idUsuario1);
         if (refidUsuario1 == null) {
             throw new IllegalArgumentException("Selecciona un registro existente para participante 1.");

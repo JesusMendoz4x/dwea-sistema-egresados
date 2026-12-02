@@ -25,6 +25,8 @@
                     <p:ajax event="keyup" delay="300" process="@this"
                             update=":noticiasForm:barraFiltros :noticiasForm:listaContenido"/>
                     <f:validateLength maximum="150"/>
+                    <f:attribute name="limiteFormulario" value="150"/>
+                    <f:validator validatorId="campoFormulario"/>
                 </p:inputText>
             </div>
         </h:form>
@@ -167,6 +169,8 @@
                                                          placeholder="Escribe un comentario (máximo 500 caracteres)..." required="true" validatorMessage="«comentario»: escribe un texto de hasta 500 caracteres que no sea solo espacios." label="comentario" requiredMessage="Completa el campo «comentario».">
                                             <f:validateLength maximum="500"/>
                                             <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                                            <f:attribute name="limiteFormulario" value="500"/>
+                                            <f:validator validatorId="campoFormulario"/>
                                         </p:inputTextarea>
                                         <p:commandButton validateClient="true" value="Comentar"
                                                          action="#{aNoticiasPortal.comentar(pub.idNotificacion)}"
@@ -283,6 +287,8 @@
                                                          placeholder="Escribe un comentario sobre este evento (máximo 500 caracteres)..." required="true" validatorMessage="«comentario»: escribe un texto de hasta 500 caracteres que no sea solo espacios." label="comentario" requiredMessage="Completa el campo «comentario».">
                                             <f:validateLength maximum="500"/>
                                             <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                                            <f:attribute name="limiteFormulario" value="500"/>
+                                            <f:validator validatorId="campoFormulario"/>
                                         </p:inputTextarea>
                                         <p:commandButton validateClient="true" value="Comentar"
                                                          action="#{aNoticiasPortal.comentarEvento(evento.idEvento)}"

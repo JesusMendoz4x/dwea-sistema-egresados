@@ -71,6 +71,8 @@
                         <p:ajax event="keyup" delay="250" process="@this"
                                 update=":auditoriaForm:tablaAuditoria :auditoriaForm:resumenConteo"/>
                         <f:validateLength maximum="150"/>
+                        <f:attribute name="limiteFormulario" value="150"/>
+                        <f:validator validatorId="campoFormulario"/>
                     </p:inputText>
                 </div>
 

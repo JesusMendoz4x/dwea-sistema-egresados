@@ -103,11 +103,8 @@ public class MMensaje {
         if (!"Abierta".equals(c.getEstadoConversacion())) {
             throw new IllegalArgumentException("Esta conversación está cerrada y no admite nuevos mensajes.");
         }
-        if (contenido == null || contenido.trim().isEmpty() || contenido.trim().length() > 1000) {
-            throw new IllegalArgumentException("Escribe un mensaje de entre 1 y 1000 caracteres.");
-        }
         Mensaje mensaje = new Mensaje();
-        mensaje.setContenido(contenido.trim());
+        mensaje.setContenido(ValidadorFormulario.textoObligatorio(contenido, "Mensaje", 1000));
         guardar(mensaje, conversacion, usuario);
     }
 

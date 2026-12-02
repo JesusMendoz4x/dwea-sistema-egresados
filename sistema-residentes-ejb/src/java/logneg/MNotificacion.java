@@ -280,17 +280,8 @@ public class MNotificacion {
         if (dato == null) {
             throw new IllegalArgumentException("Datos de publicación inválidos.");
         }
-        String titulo = dato.getTitulo() == null ? "" : dato.getTitulo().trim();
-        if (titulo.isEmpty() || titulo.length() > 255) {
-            throw new IllegalArgumentException("Título es obligatorio y debe tener máximo 255 caracteres.");
-        }
-        dato.setTitulo(titulo);
-
-        String cuerpo = dato.getCuerpo() == null ? "" : dato.getCuerpo().trim();
-        if (cuerpo.isEmpty() || cuerpo.length() > 1000) {
-            throw new IllegalArgumentException("Contenido es obligatorio y debe tener máximo 1000 caracteres.");
-        }
-        dato.setCuerpo(cuerpo);
+        dato.setTitulo(ValidadorFormulario.textoObligatorio(dato.getTitulo(), "Título", 255));
+        dato.setCuerpo(ValidadorFormulario.textoObligatorio(dato.getCuerpo(), "Contenido", 1000));
 
         String tipo = dato.getTipo() == null || dato.getTipo().trim().isEmpty()
                 ? "Aviso" : dato.getTipo().trim();

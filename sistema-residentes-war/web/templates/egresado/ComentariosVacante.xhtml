@@ -53,6 +53,8 @@
                                      rows="2" maxlength="500" required="true" validatorMessage="«Tu comentario»: escribe un texto de hasta 500 caracteres que no sea solo espacios." label="Tu comentario" requiredMessage="Completa el campo «Tu comentario».">
                         <f:validateLength maximum="500"/>
                         <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                        <f:attribute name="limiteFormulario" value="500"/>
+                        <f:validator validatorId="campoFormulario"/>
                     </p:inputTextarea>
                     <p:commandButton validateClient="true" value="Comentar" action="#{aPortalEgresado.comentar(vacante.idVacante)}"
                                      process="@form" update="contenidoComentarios totalComentarios" styleClass="portal-comentario-enviar"/>

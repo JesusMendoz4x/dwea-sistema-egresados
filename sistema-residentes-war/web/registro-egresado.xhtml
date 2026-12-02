@@ -33,6 +33,8 @@
                                 <f:validateLength maximum="255"/>
                                 <f:validateRegex pattern="^\s*[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ\u0300-\u036F .’'\-]*\s*$"/>
                                 <p:clientValidator event="blur"/>
+                                <f:attribute name="limiteFormulario" value="255"/>
+                                <f:validator validatorId="campoFormulario"/>
                             </p:inputText>
                             <p:message for="nombre"/>
                         </div>
@@ -44,6 +46,9 @@
                                 <f:validateLength maximum="255"/>
                                 <f:validateRegex pattern="^\s*[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+\s*$"/>
                                 <p:clientValidator event="blur"/>
+                                <f:attribute name="limiteFormulario" value="255"/>
+                                <f:attribute name="reglaFormulario" value="correo"/>
+                                <f:validator validatorId="campoFormulario"/>
                             </p:inputText>
                             <p:message for="correo"/>
                         </div>
@@ -72,6 +77,9 @@
                                             requiredMessage="Escribe tu contraseña." maxlength="128" redisplay="false"
                                             pt:autocomplete="new-password" validatorMessage="La contraseña debe tener entre 10 y 128 caracteres." label="Contraseña">
                                     <f:validateLength minimum="10" maximum="128"/>
+                                    <f:attribute name="limiteFormulario" value="128"/>
+                                    <f:attribute name="reglaFormulario" value="clave"/>
+                                    <f:validator validatorId="campoFormulario"/>
                                 </p:password>
                                 <button class="login-password-toggle" type="button" aria-controls="registro:clave"
                                         aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
@@ -86,6 +94,9 @@
                                             requiredMessage="Confirma tu contraseña." maxlength="128" redisplay="false"
                                             pt:autocomplete="new-password" validatorMessage="La contraseña debe tener entre 10 y 128 caracteres." label="Confirmar contraseña">
                                     <f:validateLength minimum="10" maximum="128"/>
+                                    <f:attribute name="limiteFormulario" value="128"/>
+                                    <f:attribute name="reglaFormulario" value="clave"/>
+                                    <f:validator validatorId="campoFormulario"/>
                                 </p:password>
                                 <button class="login-password-toggle" type="button" aria-controls="registro:confirmacion"
                                         aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>

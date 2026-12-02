@@ -56,6 +56,8 @@
                                     <f:validateLength maximum="255"/>
                                     <f:validateRegex pattern="^\s*[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ\u0300-\u036F .’'\-]*\s*$"/>
                                     <p:clientValidator event="blur"/>
+                                    <f:attribute name="limiteFormulario" value="255"/>
+                                    <f:validator validatorId="campoFormulario"/>
                                 </p:inputText>
                             </div>
                             <div>
@@ -64,6 +66,8 @@
                                              maxlength="30" pt:autocomplete="tel" required="true" validatorMessage="Escribe un teléfono de 7 a 30 caracteres con números, espacios, +, guiones o paréntesis." label="Teléfono" requiredMessage="Completa el campo «Teléfono».">
                                     <f:validateLength minimum="7" maximum="30"/>
                                     <f:validateRegex pattern="^\s*\+?[0-9() \-]*[0-9][0-9() \-]*\s*$"/>
+                                    <f:attribute name="limiteFormulario" value="30"/>
+                                    <f:validator validatorId="campoFormulario"/>
                                 </p:inputText>
                             </div>
                             <div>
@@ -72,6 +76,8 @@
                                              maxlength="120" required="true" validatorMessage="«Ciudad»: usa letras, acentos, espacios, apóstrofes o guiones. No escribas números." label="Ciudad" requiredMessage="Completa el campo «Ciudad».">
                                     <f:validateLength maximum="120"/>
                                     <f:validateRegex pattern="^\s*[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ\u0300-\u036F .’'\-]*\s*$"/>
+                                    <f:attribute name="limiteFormulario" value="120"/>
+                                    <f:validator validatorId="campoFormulario"/>
                                 </p:inputText>
                             </div>
                             <div>
@@ -95,6 +101,8 @@
                                 <p:inputTextarea id="resumen" value="#{aPerfilEgresado.perfil.resumen}"
                                                  rows="4" maxlength="1000" autoResize="false" label="Resumen profesional" validatorMessage="«Resumen profesional»: escribe hasta 1000 caracteres.">
                                     <f:validateLength maximum="1000"/>
+                                    <f:attribute name="limiteFormulario" value="1000"/>
+                                    <f:validator validatorId="campoFormulario"/>
                                 </p:inputTextarea>
                             </div>
                         </div>
@@ -111,6 +119,8 @@
                                         <p:inputText id="institucion" value="#{formacion.institucion}" maxlength="255"
                                                      label="Institución" validatorMessage="«Institución»: escribe hasta 255 caracteres.">
                                             <f:validateLength maximum="255"/>
+                                            <f:attribute name="limiteFormulario" value="255"/>
+                                            <f:validator validatorId="campoFormulario"/>
                                         </p:inputText>
                                     </div>
                                     <div>
@@ -118,12 +128,16 @@
                                         <p:inputText id="titulo" value="#{formacion.titulo}" maxlength="255"
                                                      label="Título" validatorMessage="«Título»: escribe hasta 255 caracteres.">
                                             <f:validateLength maximum="255"/>
+                                            <f:attribute name="limiteFormulario" value="255"/>
+                                            <f:validator validatorId="campoFormulario"/>
                                         </p:inputText>
                                     </div>
                                     <div>
                                         <p:outputLabel for="area" value="Área de estudio"/>
                                         <p:inputText id="area" value="#{formacion.area}" maxlength="255" label="Área de estudio" validatorMessage="«Área de estudio»: escribe hasta 255 caracteres.">
                                             <f:validateLength maximum="255"/>
+                                            <f:attribute name="limiteFormulario" value="255"/>
+                                            <f:validator validatorId="campoFormulario"/>
                                         </p:inputText>
                                     </div>
                                     <div>
@@ -161,6 +175,8 @@
                                         <p:inputText id="empresa" value="#{experiencia.empresa}" maxlength="255"
                                                      label="Empresa" validatorMessage="«Empresa»: escribe hasta 255 caracteres.">
                                             <f:validateLength maximum="255"/>
+                                            <f:attribute name="limiteFormulario" value="255"/>
+                                            <f:validator validatorId="campoFormulario"/>
                                         </p:inputText>
                                     </div>
                                     <div>
@@ -168,6 +184,8 @@
                                         <p:inputText id="puesto" value="#{experiencia.puesto}" maxlength="255"
                                                      label="Puesto" validatorMessage="«Puesto»: escribe hasta 255 caracteres.">
                                             <f:validateLength maximum="255"/>
+                                            <f:attribute name="limiteFormulario" value="255"/>
+                                            <f:validator validatorId="campoFormulario"/>
                                         </p:inputText>
                                     </div>
                                     <div>
@@ -193,6 +211,8 @@
                                         <p:inputTextarea id="descripcion" value="#{experiencia.descripcion}"
                                                          rows="3" maxlength="1000" autoResize="false" label="Descripción" validatorMessage="«Descripción»: escribe hasta 1000 caracteres.">
                                             <f:validateLength maximum="1000"/>
+                                            <f:attribute name="limiteFormulario" value="1000"/>
+                                            <f:validator validatorId="campoFormulario"/>
                                         </p:inputTextarea>
                                     </div>
                                 </div>
@@ -217,6 +237,8 @@
                                     <p:inputText id="nombreHabilidad" value="#{habilidad.nombre}" maxlength="120"
                                                  label="Habilidad" validatorMessage="«Habilidad»: escribe hasta 120 caracteres.">
                                         <f:validateLength maximum="120"/>
+                                        <f:attribute name="limiteFormulario" value="120"/>
+                                        <f:validator validatorId="campoFormulario"/>
                                     </p:inputText>
                                 </div>
                                 <div>
@@ -249,6 +271,8 @@
                                     <p:inputText id="nombreEnlace" value="#{enlace.nombre}" maxlength="120"
                                                  label="Nombre del enlace" validatorMessage="«Nombre del enlace»: escribe hasta 120 caracteres.">
                                         <f:validateLength maximum="120"/>
+                                        <f:attribute name="limiteFormulario" value="120"/>
+                                        <f:validator validatorId="campoFormulario"/>
                                     </p:inputText>
                                 </div>
                                 <div>
@@ -258,6 +282,9 @@
                                                  pt:placeholder="https://ejemplo.com/mi-portafolio" validatorMessage="Escribe un enlace válido que empiece con https:// o http://.">
                                         <f:validateLength maximum="500"/>
                                         <f:validateRegex pattern="^\s*https?://[^\s/@]+(?:/[^\s]*)?(?:[?#][^\s]*)?\s*$"/>
+                                        <f:attribute name="limiteFormulario" value="500"/>
+                                        <f:attribute name="reglaFormulario" value="enlace"/>
+                                        <f:validator validatorId="campoFormulario"/>
                                     </p:inputText>
                                 </div>
                                 <p:commandButton value="Quitar enlace" icon="ui-icon-trash"

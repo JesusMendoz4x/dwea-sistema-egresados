@@ -40,14 +40,20 @@
                             <p:calendar id="desde" value="#{aDashboard.desde}" pattern="dd/MM/yyyy"
                                         navigator="true" required="true" requiredMessage="Selecciona la fecha inicial."
                                         timeZone="#{aDashboard.zonaHoraria}" maxdate="#{aDashboard.hoy}"
-                                        converterMessage="«Desde»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026." label="Desde"/>
+                                        converterMessage="«Desde»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026." label="Desde">
+                                <f:attribute name="reglaFormulario" value="fechaHistorica"/>
+                                <f:validator validatorId="campoFormulario"/>
+                            </p:calendar>
                         </div>
                         <div>
                             <p:outputLabel for="hasta" value="Hasta"/>
                             <p:calendar id="hasta" value="#{aDashboard.hasta}" pattern="dd/MM/yyyy"
                                         navigator="true" required="true" requiredMessage="Selecciona la fecha final."
                                         timeZone="#{aDashboard.zonaHoraria}" maxdate="#{aDashboard.hoy}"
-                                        converterMessage="«Hasta»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026." label="Hasta"/>
+                                        converterMessage="«Hasta»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026." label="Hasta">
+                                <f:attribute name="reglaFormulario" value="fechaHistorica"/>
+                                <f:validator validatorId="campoFormulario"/>
+                            </p:calendar>
                         </div>
                         <p:commandButton validateClient="true" value="Consultar periodo" icon="ui-icon-search"
                                          action="#{aDashboard.consultar}" process="@this desde hasta" update="consultaContenido"

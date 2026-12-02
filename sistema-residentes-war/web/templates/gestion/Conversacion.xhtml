@@ -71,6 +71,8 @@
                                 maxlength="255" validatorMessage="«Asunto»: escribe un texto de hasta 255 caracteres que no sea solo espacios." requiredMessage="Completa el campo «Asunto».">
                                 <f:validateLength maximum="255"/>
                                 <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                                <f:attribute name="limiteFormulario" value="255"/>
+                                <f:validator validatorId="campoFormulario"/>
                             </p:inputText>
                         </div>
                     </div>

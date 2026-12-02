@@ -5,9 +5,6 @@ import dao.EgresadoFacade;
 import dao.UsuarioFacade;
 import java.time.Year;
 import java.util.Locale;
-import java.util.regex.Pattern;
-import javax.mail.internet.AddressException;
-import javax.mail.internet.InternetAddress;
 import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.ejb.TransactionAttribute;
@@ -20,8 +17,6 @@ import modelo.Usuario;
 @TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class MRegistroEgresado {
 
-    private static final Pattern CORREO = Pattern.compile(
-            "[^\\s@]+@[^\\s@]+\\.[^\\s@]+", Pattern.UNICODE_CHARACTER_CLASS);
     @EJB
     private UsuarioFacade usuarios;
     @EJB
@@ -32,19 +27,6 @@ public class MRegistroEgresado {
     private MCatalogo catalogos;
     @EJB
     private MTokensAcceso tokens;
-
-    private static boolean correoValido(String correo) {
-        if (!CORREO.matcher(correo).matches()) {
-            return false;
-        }
-        try {
-            InternetAddress direccion = new InternetAddress(correo, true);
-            direccion.validate();
-            return correo.equals(direccion.getAddress()) && direccion.getPersonal() == null;
-        } catch (AddressException ex) {
-            return false;
-        }
-    }
 
     public boolean isDisponible() {
         return usuarios.tieneIndiceCorreoUnico() && tokens.isDisponible();
@@ -57,7 +39,7 @@ public class MRegistroEgresado {
         if (nombre.matches("(?U)\\s*") || nombre.length() > 255) {
             throw new RegistroEgresadoException("Escribe tu nombre, con un máximo de 255 caracteres.");
         }
-        if (correo.length() > 255 || !correoValido(correo)) {
+        if (correo.length() > 255 || !ValidadorFormulario.correoValido(correo)) {
             throw new RegistroEgresadoException("Escribe un correo electrónico válido.");
         }
         if (anio == null || anio < 1900 || anio > Year.now(MVacante.ZONA_VIGENCIA).getValue()) {

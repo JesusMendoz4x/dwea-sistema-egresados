@@ -46,6 +46,9 @@
                             <f:validateLength maximum="255"/>
                             <f:validateRegex pattern="^\s*[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+\s*$"/>
                             <p:clientValidator event="blur"/>
+                            <f:attribute name="limiteFormulario" value="255"/>
+                            <f:attribute name="reglaFormulario" value="correo"/>
+                            <f:validator validatorId="campoFormulario"/>
                         </p:inputText>
                     </div>
 
@@ -57,6 +60,9 @@
                             <p:password id="password" value="#{aAcceso.clave}" required="true"
                                         label="Contraseña" pt:autocomplete="current-password" maxlength="128" requiredMessage="Completa el campo «Contraseña»." validatorMessage="«Contraseña»: escribe hasta 128 caracteres.">
                                 <f:validateLength maximum="128"/>
+                                <f:attribute name="limiteFormulario" value="128"/>
+                                <f:attribute name="reglaFormulario" value="clave"/>
+                                <f:validator validatorId="campoFormulario"/>
                             </p:password>
                             <button id="ver-contrasena" class="login-password-toggle" type="button"
                                     aria-controls="acceso:password" aria-label="Mostrar contraseña"

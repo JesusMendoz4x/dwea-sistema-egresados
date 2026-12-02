@@ -75,6 +75,8 @@
                             maxlength="255" validatorMessage="«Nombre»: escribe un texto de hasta 255 caracteres que no sea solo espacios." requiredMessage="Completa el campo «Nombre».">
                             <f:validateLength maximum="255"/>
                             <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                            <f:attribute name="limiteFormulario" value="255"/>
+                            <f:validator validatorId="campoFormulario"/>
                         </p:inputText>
                     </div>
                     <div>
@@ -91,6 +93,8 @@
                         <h:outputLabel for="ubicacion" value="Ubicación (municipio y estado)"/>
                         <p:inputText id="ubicacion" value="#{aEmpresa.actual.ubicacion}" maxlength="160" label="Ubicación (municipio y estado)" validatorMessage="«Ubicación (municipio y estado)»: escribe hasta 160 caracteres.">
                             <f:validateLength maximum="160"/>
+                            <f:attribute name="limiteFormulario" value="160"/>
+                            <f:validator validatorId="campoFormulario"/>
                         </p:inputText>
                     </div>
                     <div>
@@ -100,6 +104,9 @@
                             <f:validateLength maximum="254"/>
                             <f:validateRegex pattern="^\s*[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+\s*$"/>
                             <p:clientValidator event="blur"/>
+                            <f:attribute name="limiteFormulario" value="254"/>
+                            <f:attribute name="reglaFormulario" value="correo"/>
+                            <f:validator validatorId="campoFormulario"/>
                         </p:inputText>
                     </div>
                 </div>

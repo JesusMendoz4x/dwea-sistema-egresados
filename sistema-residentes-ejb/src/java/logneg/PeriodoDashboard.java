@@ -40,11 +40,15 @@ public class PeriodoDashboard implements Serializable {
         if (inicio.isAfter(fin)) {
             throw new IllegalArgumentException("La fecha inicial debe ser anterior o igual a la final.");
         }
-        if (fin.isAfter(LocalDate.now(MVacante.ZONA_VIGENCIA))) {
-            throw new IllegalArgumentException("La fecha final no puede ser posterior a hoy.");
-        }
+        validarFechaHastaHoy(fin, "Fecha final");
         if (ChronoUnit.YEARS.between(inicio, fin) >= 10) {
             throw new IllegalArgumentException("Selecciona un periodo menor a diez años.");
+        }
+    }
+
+    public static void validarFechaHastaHoy(LocalDate fecha, String campo) {
+        if (fecha.isAfter(LocalDate.now(MVacante.ZONA_VIGENCIA))) {
+            throw new IllegalArgumentException(campo + ": selecciona hoy o una fecha anterior.");
         }
     }
 

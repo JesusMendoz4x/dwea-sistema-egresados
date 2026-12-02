@@ -49,6 +49,8 @@
                     placeholder="Título, contenido o destinatario" maxlength="150" label="Buscar" validatorMessage="«Buscar»: escribe hasta 150 caracteres.">
                     <p:ajax event="keyup" delay="250" process="filtrosAvisos" update="registros"/>
                     <f:validateLength maximum="150"/>
+                    <f:attribute name="limiteFormulario" value="150"/>
+                    <f:validator validatorId="campoFormulario"/>
                 </p:inputText>
             </div>
             <div class="avisos-filtro-acciones">
@@ -200,8 +202,10 @@
                                 navigator="true"
                                 label="Fecha de publicación" converterMessage="«Fecha de publicación»: usa el formato dd/MM/yyyy, por ejemplo 15/12/2026."
                                 mindate="#{aFechaPublicacion.minima}"
-                                timeZone="#{aFechaPublicacion.zona}"
-                                validator="#{aFechaPublicacion.validar}"/>
+                                timeZone="#{aFechaPublicacion.zona}">
+                                <f:attribute name="reglaFormulario" value="fechaPublicacion"/>
+                                <f:validator validatorId="campoFormulario"/>
+                            </p:calendar>
                             <p:message for="campoFecha"/>
                         </div>
                     </div>
@@ -219,6 +223,8 @@
                                 maxlength="255" validatorMessage="«Título»: escribe un texto de hasta 255 caracteres que no sea solo espacios." requiredMessage="Completa el campo «Título».">
                                 <f:validateLength maximum="255"/>
                                 <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                                <f:attribute name="limiteFormulario" value="255"/>
+                                <f:validator validatorId="campoFormulario"/>
                             </p:inputText>
                         </div>
                         <div>
@@ -233,6 +239,8 @@
                                 autoResize="false" validatorMessage="«Contenido»: escribe un texto de hasta 1000 caracteres que no sea solo espacios." requiredMessage="Completa el campo «Contenido».">
                                 <f:validateLength maximum="1000"/>
                                 <f:validateRegex pattern="^[\s\S]*\S[\s\S]*$"/>
+                                <f:attribute name="limiteFormulario" value="1000"/>
+                                <f:validator validatorId="campoFormulario"/>
                             </p:inputTextarea>
                         </div>
                     </div>

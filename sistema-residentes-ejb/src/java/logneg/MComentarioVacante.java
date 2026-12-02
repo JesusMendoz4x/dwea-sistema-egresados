@@ -30,10 +30,7 @@ public class MComentarioVacante {
 
     public void comentar(Integer idVacante, Integer idUsuario, String texto) {
         Usuario autor = autorActivo(idUsuario);
-        String contenido = texto == null ? "" : texto.trim();
-        if (contenido.isEmpty() || contenido.length() > 500) {
-            throw new IllegalArgumentException("Escribe un comentario de entre 1 y 500 caracteres.");
-        }
+        String contenido = ValidadorFormulario.textoObligatorio(texto, "Comentario", 500);
         Vacante vacante = vacanteVigente(idVacante);
         em.persist(new ComentarioVacante(vacante, autor, contenido));
         notificaciones.registrarInteraccionVacante(autor, vacante, contenido);

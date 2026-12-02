@@ -33,6 +33,9 @@
                             <f:validateLength maximum="255"/>
                             <f:validateRegex pattern="^\s*[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+\s*$"/>
                             <p:clientValidator event="blur"/>
+                            <f:attribute name="limiteFormulario" value="255"/>
+                            <f:attribute name="reglaFormulario" value="correo"/>
+                            <f:validator validatorId="campoFormulario"/>
                         </p:inputText>
                     </div>
                     <p:commandButton validateClient="true" value="Enviar código" action="#{aTokensAcceso.solicitar}" ajax="false" styleClass="login-button"/>
@@ -48,6 +51,8 @@
                                          pt:inputmode="numeric" pt:autocomplete="one-time-code" styleClass="codigo-input" placeholder="00000000" label="Código recibido">
                                 <f:validateRegex pattern="[0-9]{8}"/>
                                 <f:validateLength maximum="8"/>
+                                <f:attribute name="limiteFormulario" value="8"/>
+                                <f:validator validatorId="campoFormulario"/>
                             </p:inputText>
                             <small>Vence en 10 minutos y se puede usar una sola vez.</small>
                         </div>
@@ -58,6 +63,9 @@
                                     <p:password id="clave" value="#{aTokensAcceso.clave}" required="true" maxlength="128" redisplay="false"
                                                 requiredMessage="Escribe tu nueva contraseña." pt:autocomplete="new-password" validatorMessage="La contraseña debe tener entre 10 y 128 caracteres." label="Nueva contraseña">
                                         <f:validateLength minimum="10" maximum="128"/>
+                                        <f:attribute name="limiteFormulario" value="128"/>
+                                        <f:attribute name="reglaFormulario" value="clave"/>
+                                        <f:validator validatorId="campoFormulario"/>
                                     </p:password>
                                     <button class="login-password-toggle" type="button" aria-controls="validar:clave" aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
                                 </div>
@@ -69,6 +77,9 @@
                                     <p:password id="confirmacion" value="#{aTokensAcceso.confirmacion}" required="true" maxlength="128" redisplay="false"
                                                 requiredMessage="Confirma la nueva contraseña." pt:autocomplete="new-password" validatorMessage="La contraseña debe tener entre 10 y 128 caracteres." label="Confirmar nueva contraseña">
                                         <f:validateLength minimum="10" maximum="128"/>
+                                        <f:attribute name="limiteFormulario" value="128"/>
+                                        <f:attribute name="reglaFormulario" value="clave"/>
+                                        <f:validator validatorId="campoFormulario"/>
                                     </p:password>
                                     <button class="login-password-toggle" type="button" aria-controls="validar:confirmacion" aria-label="Mostrar contraseña" hidden="hidden"><span class="login-eye" aria-hidden="true"></span></button>
                                 </div>
